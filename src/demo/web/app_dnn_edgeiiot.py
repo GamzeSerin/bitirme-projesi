@@ -51,7 +51,8 @@ class Verdict(BaseModel):
 
 @app.get("/")
 def index():
-    return FileResponse(os.path.join(HERE, "static", "index.html"))
+    # önbellek yok: tarayıcı (özellikle Safari) eski arayüzü göstermesin
+    return FileResponse(os.path.join(HERE, "static", "index.html"), headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/runs")
