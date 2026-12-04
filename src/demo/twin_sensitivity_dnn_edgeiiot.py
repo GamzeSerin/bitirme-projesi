@@ -103,11 +103,14 @@ def main():
     u = res["agreement_unique"]
     res["criteria"] = {"1_found": {"value": u["found"], "need": CRIT["found"], "met": u["found"] >= CRIT["found"]},
                        "2_label": {"value": u["label_if_found_in_all"], "need": CRIT["label"],
-                                   "met": u["label_if_found_in_all"] is None or u["label_if_found_in_all"] >= CRIT["label"]},
+                                   # beş havuzda da eşi olan vektör yoksa ölçüt TANIMSIZ (None), "sağlandı" sayılmaz
+                                   "met": None if u["label_if_found_in_all"] is None
+                                   else u["label_if_found_in_all"] >= CRIT["label"]},
                        "3_nearest_label": {"value": u["nearest_label"], "need": CRIT["nearest_label"],
                                            "met": u["nearest_label"] >= CRIT["nearest_label"]}}
-    res["decision"] = ("yaklaşık referans kullanılabilir (1 ve 2 sağlandı)"
-                       if res["criteria"]["1_found"]["met"] and res["criteria"]["2_label"]["met"]
+    c1, c2 = res["criteria"]["1_found"]["met"], res["criteria"]["2_label"]["met"]
+    res["decision"] = ("yaklaşık referans kullanılabilir (1 ve 2 sağlandı)" if c1 and c2 is True else
+                       "1 sağlandı, 2 TANIMSIZ (beş havuzda da eşi olan vektör yok): karar kullanıcıda" if c1 and c2 is None
                        else "ölçüt sağlanmadı: ikiz kontrolü eklenmez ya da yeniden eğitim (kullanıcı kararı)")
     out = a.out or f"outputs/dnn_edgeiiot/demo/twin_sensitivity_{a.scenario}.json"
     os.makedirs(os.path.dirname(out), exist_ok=True)

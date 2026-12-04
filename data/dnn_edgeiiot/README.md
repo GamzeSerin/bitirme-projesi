@@ -783,6 +783,31 @@ yeniden üretilmesi, bu bölümün güncellenmesi). Seçim sonuçtan sonra kulla
 **Sınırlılık:** Beş kural olası beraberlik bozuluşlarının tamamı değildir; uyum paketin havuzu için kanıt değil, güçlü
 gösterge sayılır.
 
+### XAI-3 ikiz kontrolü, havuz belirsizliği: sonuçlar (04.12.2026; WEB senaryosu, 29.10 paketi, 6 PCAP; çıktı `outputs/dnn_edgeiiot/demo/twin_sensitivity_WEB.json`)
+
+Uyarı paketi (içerikli ALARM/KONTROL) 15.665, tekil vektör 15.008: Modbus 13.225, SQL_injection 1.764, Password 11,
+Temperature 4, Water_Level 4, Heart_Rate 0. Beş havuzun fit satırı 203.399–207.405, tekil vektörü 61.988–66.176.
+
+| Ölçüt (önceden) | Gerekli | Sonuç | Durum |
+|---|---|---|---|
+| 1. Eşi var / yok beş havuzda aynı (tekil) | ≥ %99 | %99,95 (paket ağırlıklı %99,96) | sağlandı |
+| 2. Eşin etiketi aynı (beş havuzda da eşi olanlar) | ≥ %99 | beş havuzda da eşi olan vektör YOK | **tanımsız** |
+| 3. En yakın örneğin etiketi aynı | ≥ %95 | %55,6 | sağlanmadı |
+
+Okuma:
+- Uyarı vektörlerinin neredeyse hiçbirinin eğitimde birebir eşi yok: havuza göre %0–%0,02 (15.008'den 0–3 vektör).
+  Ölçüt 1'deki yüksek uyum bu yüzden: cevap hemen her yerde "yok". Havuzlar 15.008 vektörün 7'sinde ayrışıyor
+  (Modbus'ta 6, Temperature'da 1 / 4). Uyarıların eğitimde eşinin olmaması beklenen yönde: model bunları tanımadığı için
+  analiste gönderiyor; Modbus (yeni cihaz) ve SQL_injection (görülmemiş aile) eğitimde yok.
+- Ölçüt 2 ölçülemedi. Betiğin ilk koşusu bu durumu "sağlandı" yazdı (hatalı varsayılan); düzeltildi, artık "tanımsız".
+  Plandaki karar kuralı ("1 ve 2 sağlanırsa") bu durumu öngörmüyordu: karar kullanıcıya bırakıldı.
+- Ölçüt 3 sağlanmadı: en yakın eğitim örneğinin sınıfı havuza bağlı (sınıf başına örneklem de havuza göre değişiyor).
+  Plana göre analist kartında en yakın örnek GÖSTERİLMEZ.
+
+Öneri (karar kullanıcıda): tek "yaklaşık" havuz yerine beş havuzun referansı birlikte kullanılır; analist kartı "eşi yok
+(5 olası havuzun 5'inde)", "eşi var (5/5)" ya da "belirsiz (k/5)" der. Belirsizlik gizlenmez; bu veride vektörlerin
+%99,95'i "5'inde de yok". Model, eşikler ve demo sonuçları değişmez; yeniden eğitim gerekmez.
+
 ## Zaman bölmesinde iki sinyal kuralı. Analiz planı (sonuçlardan ÖNCE yazıldı, 29.10.2026)
 
 Soru: Tezin ana sonucu (iki sinyal kuralı; koşul C, q = %5'te sessiz kaçış %2,52 → %0,53) rastgele bölmeyle ölçüldü. Kapalı kümede

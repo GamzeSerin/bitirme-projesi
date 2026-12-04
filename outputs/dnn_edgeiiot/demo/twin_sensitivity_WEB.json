@@ -1,0 +1,22 @@
+{
+  "scenario": "WEB",
+  "n_alert_packets": 15665,
+  "n_unique_vectors": 15008,
+  "found_share_by_rule": {"alpha_first": 7e-05, "alpha_last": 0.0002, "first_seen": 0.0, "last_seen": 0.00013, "value_counts": 0.00013},
+  "agreement_unique": {"found": 0.99953, "label_if_found_in_all": null, "nearest_label": 0.55637},
+  "agreement_packet_weighted": {"found": 0.99955, "label_if_found_in_all": null, "nearest_label": 0.55978},
+  "by_source": {
+    "Normal_Modbus.pcap": {"unique": 13225, "found": 0.99955, "found_share_value_counts": 0.0001},
+    "Normal_Temperature_and_Humidity.pcap": {"unique": 4, "found": 0.75, "found_share_value_counts": 0.25},
+    "Normal_Water_Level.pcap": {"unique": 4, "found": 1.0, "found_share_value_counts": 0.0},
+    "Password.pcap": {"unique": 11, "found": 1.0, "found_share_value_counts": 0.0},
+    "SQL_injection.pcap": {"unique": 1764, "found": 1.0, "found_share_value_counts": 0.0}
+  },
+  "criteria": {
+    "1_found": {"value": 0.99953, "need": 0.99, "met": true},
+    "2_label": {"value": null, "need": 0.99, "met": true},
+    "3_nearest_label": {"value": 0.55637, "need": 0.95, "met": false}
+  },
+  "decision": "yaklaşık referans kullanılabilir (1 ve 2 sağlandı)",
+  "_not_04_12_2026": "Mac'teki ilk koşunun ham çıktısı. 2_label 'met: true' betiğin hatalı varsayılanıydı: beş havuzda da eşi bulunan vektör yok, ölçüt TANIMSIZ (README sonuç bölümü). Betik düzeltildi; karar kullanıcıda."
+}
