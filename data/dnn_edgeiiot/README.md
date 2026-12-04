@@ -836,6 +836,36 @@ adım sayısı ve kural başına eşi bulunan oran raporlanır.
 kartında karşı-olgu için de "k/5" gösterimi kullanılır (replay `--twin-cf`). Sağlanmazsa karşı-olgunun ikiz kontrolü kartta
 GÖSTERİLMEZ (yalnız değişiklikler ve ulaşılan karar). Etiket uyumu (beşinde de eşi olanlarda) bilgi için raporlanır.
 
+### XAI-3 karşı-olgu vektörlerinin ikiz kontrolü: sonuçlar (04.12.2026; WEB, 29.10 paketi, 6 PCAP; çıktı `outputs/dnn_edgeiiot/demo/twin_sensitivity_cf_WEB.json`)
+
+3.019 karşı-olgu (Modbus 1.500 ve SQL_injection 1.500 örneklem; Password 11, Temperature 4, Water_Level 4 tamamı); 62 sn.
+
+| | Sonuç |
+|---|---|
+| Ölçüt: eşi var / yok beş havuzda aynı (≥ %99) | **%99,17, sağlandı (pay dar)** |
+| Kural başına eşi bulunan karşı-olgu | %0,07 – %0,56 (uyarı vektörlerinde %0 – %0,02) |
+| Beş havuzda da eşi olan | 0 (etiket uyumu tanımsız) |
+| NORMAL'e ulaşan karşı-olgu | %52,1 (ortalama 2,2 değişiklik) |
+
+Kaynak başına:
+
+| Kaynak | n | Eşi var/yok uyumu | NORMAL'e ulaşan |
+|---|---|---|---|
+| Modbus (yeni cihaz) | 1.500 | %100 | %100 |
+| SQL_injection (görülmemiş) | 1.500 | %99,07 | %3,5 |
+| Password (bilinen) | 11 | **%0** | %100 |
+| Temperature / Water_Level | 4 / 4 | %100 | %100 |
+
+Okuma:
+- Ölçüt sağlandı ama pay dar ve uyum yine büyük ölçüde "eşi yok" cevabının çokluğundan geliyor. Password'ün 11
+  karşı-olgusunun HİÇBİRİNDE havuzlar anlaşmıyor: Password vektörleri beraberliğin en çok yön değiştirdiği bölgede
+  (PASSWORD ↔ SQL_INJECTION yeniden etiketlemesi), normale çekilen vektör bazı havuzlarda eğitimde var, bazılarında yok.
+  k/5 gösterimi bunu "belirsiz" diye gösterir; tek havuzlu bir gösterim burada yanlış kesinlik verirdi.
+- Karar (plana göre): karşı-olgu için de k/5 gösterimi (replay `--twin-cf`).
+- Yan bulgu (demo anlatısı için): yeni cihazın (Modbus) bütün karşı-olguları NORMAL'e ulaşıyor (normale birkaç değişiklik
+  uzakta); görülmemiş saldırının (SQL_injection) yalnız %3,5'i 6 değişiklikte NORMAL'e dönüyor (normalden uzak). Örneklem;
+  tezin XAI-3 sonuçlarının yerine geçmez.
+
 ## Zaman bölmesinde iki sinyal kuralı. Analiz planı (sonuçlardan ÖNCE yazıldı, 29.10.2026)
 
 Soru: Tezin ana sonucu (iki sinyal kuralı; koşul C, q = %5'te sessiz kaçış %2,52 → %0,53) rastgele bölmeyle ölçüldü. Kapalı kümede

@@ -1,0 +1,21 @@
+{
+  "scenario": "WEB",
+  "n_cf_vectors": 3019,
+  "per_source_cap": 1500,
+  "reached_normal": 0.5207,
+  "mean_steps": 2.205,
+  "unchanged": 0,
+  "found_share_by_rule": {"alpha_first": 0.00464, "alpha_last": 0.00166, "first_seen": 0.00166, "last_seen": 0.00563, "value_counts": 0.00066},
+  "agreement_found": 0.99172,
+  "label_agreement_if_found_in_all": null,
+  "n_found_in_all": 0,
+  "by_source": {
+    "Normal_Modbus.pcap": {"n": 1500, "found_agreement": 1.0, "reached_normal": 1.0},
+    "Normal_Temperature_and_Humidity.pcap": {"n": 4, "found_agreement": 1.0, "reached_normal": 1.0},
+    "Normal_Water_Level.pcap": {"n": 4, "found_agreement": 1.0, "reached_normal": 1.0},
+    "Password.pcap": {"n": 11, "found_agreement": 0.0, "reached_normal": 1.0},
+    "SQL_injection.pcap": {"n": 1500, "found_agreement": 0.99067, "reached_normal": 0.0353}
+  },
+  "criterion": {"value": 0.99172, "need": 0.99, "met": true},
+  "decision": "karşı-olgu için de k/5 gösterimi (replay --twin-cf)"
+}
