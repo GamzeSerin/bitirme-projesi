@@ -1,0 +1,84 @@
+# Yapılacaklar (güncel: 4 Aralık 2026 akşamı)
+
+Bu dosya iş listesidir. Sonuçlar ve analiz planları README'lerde kalır (`data/dnn_edgeiiot/README.md`); burada yalnız ne
+yapılacağı, sırası ve kimde olduğu durur. Teslim: 25 Aralık 2026.
+
+## Bitenler (bilgi için)
+- #12 Gülsu'ya mesaj · #13 PostgreSQL · #14 web arayüzü (Simurg; üç gösterge: saldırı yakalama %98,7, yanlış alarm %0,21,
+  yeni cihaz 63 soru; bağlantı çift sayım hatası düzeltildi)
+- #18 baz modeller · #24 sızıntı denetimi · #26 güven aralıkları · #27 yazılım sürümleri · #9 portsuz (E) zaman deneyi
+- Run 2 (konsey halkası gerçek üye oylarıyla) · XAI-2/XAI-3 kodu analist kartına bağlandı
+- İkiz kontrolü: paket havuzu birebir kurulamadı (353.159 ≠ 352.270; paket kaydedilmemiş ara kod sürümüyle üretilmiş).
+  Yeniden eğitim YOK; beş olası havuz pakette, kart "yenilik (5/5'te yok) / görüldü (5/5) / belirsiz (k/5)" diyor; en yakın
+  örnek gösterilmiyor (uyum %56). Uyarıların %99,95'i beş havuzun hiçbirinde yok.
+
+## Şu an (#15)
+1. Karşı-olgu vektörleri için beş havuz duyarlılık ölçümü → sonuç README'ye (TAMAMLANMA KOŞULU); ölçüt sağlanırsa kartta
+   "k/5" (replay `--twin-cf`), sağlanmazsa gösterilmez.
+2. Run 3: önce 50 bağlantılık deneme (süre), sonra tam oynatma. Tam Run 3 arka planda çalışırken A'ya geçilir.
+3. Önizleme sayfasını (sentetik veri) güncelle; sunum yedeği olarak da kullanılır. Her büyük arayüz değişikliğinden sonra tekrar.
+
+## Öncelik 1: danışmanın istediği yeni ana katkı ("ağ yerine olta", özelliklerin tersine mühendisliği)
+**A. Kapı oltası (port profili)**
+- Ön kontrol (Kaggle, tam PCAP'ler, CPU):
+  - İlk adım: Kaggle'da tshark kurulumu (31.10'da apt ile çalışmıştı) kısa bir denemeyle doğrulanır.
+  - Normal cihazların IP'leri ve kullandıkları HİZMET portları; saldırı PCAP'lerindeki hedeflerin bu IP'lerle örtüşmesi;
+    her saldırı ailesinin hangi hizmet portlarını kullandığı (yeni kapı mı, tanıdık kapı mı). Sade tabloyla anlatılır.
+  - TCP ve UDP birlikte; UDP AYRI satırda raporlanır (model UDP'yi hiç görmedi, replay UDP'yi atıyor).
+- Analiz planı + ölçüt (sonuçlardan önce, ayrı commit):
+  - Bağlantı = protokol + sırasız uç noktalar. Hizmet portu = SYN'i alan tarafın portu, yoksa ≤ 49151 olan; hangi
+    kuralın kaç bağlantıda kullanıldığı raporlanır (PCAP'ler 20.000 pakette kesildiği için SYN eksik olabilir).
+  - Profil = her cihaz için normal PCAP'lerin ilk kısmındaki (rol, protokol, hizmet portu); IP örtüşmesi yoksa ağ düzeyinde.
+  - Kural: profilde olmayan kapı → analiste.
+  - Ölçümler: normal trafiğin geri kalanında yanlış alarm; saldırı ailelerinde yakalama; içerik oltası + TabM ile birleşim.
+  - Negatif kontrol: ham port numarası (geçici port dahil) → yanlış alarmın patladığını göster.
+  - Ölçüt önerisi: normalde yanlış alarm ≤ %1; yeni kapı kullanan ailelerde (RECON / port tarama, MALWARE: backdoor,
+    ransomware) yüksek yakalama; web saldırılarının (port 80) yakalanmaması beklenen sınırlılık; Modbus "cihazı tanıt" ile
+    profile eklenince alarm kesilmeli.
+  - Sınırlılık cümlesi: normal ve saldırı trafiği ayrı kaydedildi; sonuç "bu veri setinde" bir izin listesi (allowlist)
+    gösterimidir, genellenebilirlik iddiası değildir (koşul E'de portların çıkarılma gerekçesiyle aynı risk).
+- Kod: `src/demo/port_profile_dnn_edgeiiot.py` (çıkarıcının meta alanları); çıktı `outputs/dnn_edgeiiot/port_profile/`.
+
+**B. Özellik denetimi tablosu:** 34 özelliğin her biri için protokolde ne ölçtüğü, sınıfı (kimlik izi / toplama izi /
+anlamlı davranış) ve kanıtı (#9, ablation, etiket karışıklığı, sızıntı denetimi, XAI). `tcp.dstport`'un hizmet portu ve
+geçici port olarak ikiye ayrılması burada açıklanır. Tezin bölümüne doğrudan girecek biçimde yazılır.
+
+## Öncelik 2: demoyu "fark et → sınırla → öğren" çerçevesine tamamla
+- **D. Öğren:** "cihazı tanıt" denince kapı profili güncellenir, sonraki alarm kesilir (Modbus sahnesi).
+- **C. Sınırla:** kartta "yeni kapıyı engelle / cihazı karantinaya al" kararı ve ekranda etkisi (gerçek ağ kontrolü yok;
+  karar kaydı ve gösterim). Takvim kayarsa İLK kesilecek iş budur (D hikâye için daha güçlü).
+- **E. Arayüz düzeltmeleri:**
+  - uyarı yönü saldırgan → hedef:hizmet portu (geçici port geri planda)
+  - "Tahmin" yerine "en yakın bilinen sınıf"
+  - "LIVE" yerine "REPLAY · kayıttan oynatma"
+  - tek dil: Türkçe (panel başlıkları dahil)
+  - olay günlüğünde her bağlantı tek satır + paket sayısı
+  - konsey sayıları ham değerle ("eşik 0,0020 · değer 0,0183"); IQR birimi ekranda yok, tezde açıklanır
+  - kapı oltası bitince topolojide her cihazın kapıları ve yeni kapı vurgusu
+- **F. #16 sunum:** 3–5 dk (normal → bilinen → görülmemiş → yeni cihaz; fark et → sınırla → öğren); en az iki prova;
+  YEDEK VİDEO KESİN (sunum günü Mac / tshark / PostgreSQL sorununa karşı). MALWARE senaryosu isteğe bağlı.
+
+## Öncelik 3: tez (demoyla paralel)
+- #25 canlıya alma kartı + değerlendirme kaydı.
+- #21 "hangi iddia hangi deneyle sınandı" tablosu (tez bölümüne doğrudan girecek biçimde).
+- #17 metin: hikâye "ağdan oltaya" (özelliklerin tersine mühendisliği, kimlik izlerinin ayıklanması, fark et → sınırla →
+  öğren, basit oltalar + arkada açık küme modeli); yöntem/veri bölümleri; GPT incelemesindeki 6 netleştirme; kavramlar
+  (distribution shift, decision policy, proxy features, subgroup reporting).
+- Kısa literatür taraması: IoT cihaz davranış profilleri / izin listeleri (MUD, RFC 8520), port tabanlı anomali tespiti;
+  yenilik iddiası buna göre sınırlanır.
+- Tekrarlanabilirlik notu: demo paketi kaydedilmemiş ara kod sürümüyle üretildi; ikiz kontrolü beş olası havuzla çözüldü;
+  #27'den sonra her sonuç dosyası yazılım sürümlerini taşıyor.
+
+## Gamze'de
+- #8 yeniden kalibrasyonun 3 JSON dosyası (Kaggle Output).
+
+## İsteğe bağlı / gelecek çalışma
+- Vakit kalırsa: #22 bağlantı kuralını PCAP'lerin orta/son parçalarında sına; #11 normal paketlerin çakışma diye atıldığını
+  ham sayılarla doğrula.
+- Tezde "gelecek çalışma": #10, #19 (bağlantı düzeyinde grup bölmesi), #23 (analist geri bildirim döngüsü deneyi), canlı ağda
+  gerçek engelleme.
+
+## Takvim
+- 4–7 Aralık: #15 kapanır; kapı oltası (A) + özellik denetimi (B).
+- 8–11 Aralık: öğren (D), sınırla (C), arayüz düzeltmeleri (E), sunum ve yedek video (F). **11 Aralık: demo donar.**
+- 12–25 Aralık: tez yazımı, prova, düzeltmeler.
