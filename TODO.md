@@ -25,6 +25,10 @@ yapılacağı, sırası ve kimde olduğu durur. Teslim: 25 Aralık 2026.
   - Normal cihazların IP'leri ve kullandıkları HİZMET portları; saldırı PCAP'lerindeki hedeflerin bu IP'lerle örtüşmesi;
     her saldırı ailesinin hangi hizmet portlarını kullandığı (yeni kapı mı, tanıdık kapı mı). Sade tabloyla anlatılır.
   - TCP ve UDP birlikte; UDP AYRI satırda raporlanır (model UDP'yi hiç görmedi, replay UDP'yi atıyor).
+  - Run 3 ekranından ipuçları (04.12): Temperature kaydı 192.168.0.x'te (sensör 192.168.0.101, MQTT sunucusu
+    192.168.0.128:1883); SQL injection aynı 192.168.0.128'i port 80'den hedefliyor. 0.128 normal trafikte 80'i HİÇ
+    kullanıyor mu? Kullanmıyorsa kapı oltası web saldırısını da yakalar ("port 80 yakalanmaz" sınırlılığı değişir).
+    Water_Level vb. 192.168.3.x / 4.x alt ağlarında: cihaz ya da ağ (alt ağ) bazlı profil kararı ön kontrolde verilir.
 - Analiz planı + ölçüt (sonuçlardan önce, ayrı commit):
   - Bağlantı = protokol + sırasız uç noktalar. Hizmet portu = SYN'i alan tarafın portu, yoksa ≤ 49151 olan; hangi
     kuralın kaç bağlantıda kullanıldığı raporlanır (PCAP'ler 20.000 pakette kesildiği için SYN eksik olabilir).
@@ -47,7 +51,9 @@ geçici port olarak ikiye ayrılması burada açıklanır. Tezin bölümüne do�
 - **D. Öğren:** "cihazı tanıt" denince kapı profili güncellenir, sonraki alarm kesilir (Modbus sahnesi).
 - **C. Sınırla:** kartta "yeni kapıyı engelle / cihazı karantinaya al" kararı ve ekranda etkisi (gerçek ağ kontrolü yok;
   karar kaydı ve gösterim). Takvim kayarsa İLK kesilecek iş budur (D hikâye için daha güçlü).
-- **E. Arayüz düzeltmeleri:**
+- **E. Arayüz düzeltmeleri** (04.12'de yapılanlar: REPLAY, Türkçe başlıklar, ham eşik/değer, uyarı yönü cihaz →
+  sunucu:hizmet kapısı, olay kaydında art arda aynı bağlantılar tek satır ×N, cihaz kartında hizmet kapısı / geçici port
+  ayrımı ve paket/bağlantı notu, konsey ve sapma grafiği yalnız içerikli paketler; kalanlar aşağıda):
   - uyarı yönü saldırgan → hedef:hizmet portu (geçici port geri planda)
   - "Tahmin" yerine "en yakın bilinen sınıf"
   - "LIVE" yerine "REPLAY · kayıttan oynatma"

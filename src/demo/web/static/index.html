@@ -120,7 +120,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lhead,.lrow{display:grid;grid-template-columns:62px 1fr 78px;gap:10px;align-items:center;padding:0 18px}
 .lhead{height:30px;font:500 10px var(--head);letter-spacing:.16em;color:var(--dim);border-bottom:1px solid var(--line)}
 #rows{flex:1;overflow:hidden}
-.lrow{height:34px;border-bottom:1px solid rgba(34,50,74,.6);font:400 11.5px var(--mono);cursor:pointer;animation:flash .9s ease-out}
+.lrow .cnt{font:400 10px var(--mono);color:var(--dim);margin-top:1px}
+.lrow{height:40px;border-bottom:1px solid rgba(34,50,74,.6);font:400 11.5px var(--mono);cursor:pointer;animation:flash .9s ease-out}
 .lrow:hover{background:var(--panel2)}
 .lrow.sel{background:rgba(76,141,255,.10)}
 .lrow .tm{color:var(--muted)}
@@ -223,14 +224,14 @@ button{font:inherit;color:inherit;cursor:pointer}
           <path d="M50 0 L 8 0 L 8 40 L 50 40 L 50 80 L 6 80"/><path d="M80 12 L 80 80"/><path d="M112 80 L 112 0 L 142 48 L 172 0 L 172 80"/>
           <path d="M198 0 L 198 80 L 254 80 L 254 0"/><path d="M282 80 L 282 0 L 338 0 L 338 42 L 282 42 M 312 42 L 340 80"/><path d="M420 0 L 350 0 L 350 80 L 420 80 L 420 44 L 392 44"/></g>
           <path d="M80 -14 L 87 -5 L 80 4 L 73 -5 Z" fill="#27D6C0"/></svg>
-        <div class="sub">IoT THREAT INTELLIGENCE</div>
+        <div class="sub">IoT SALDIRI TESPİTİ</div>
       </div>
       <div class="live off" id="live"><i></i><span>HAZIR</span></div>
     </div>
     <div class="runinfo">
-      <div class="kv"><div class="k">CURRENT RUN</div><div class="v" id="runname">—</div></div>
-      <div class="kv"><div class="k">DATE</div><div class="v" id="rundate">—</div></div>
-      <div class="kv"><div class="k">CONDITION</div><div class="v">C koşulu · TCP Seq/Ack yok</div></div>
+      <div class="kv"><div class="k">OYNATMA</div><div class="v" id="runname">—</div></div>
+      <div class="kv"><div class="k">TARİH</div><div class="v" id="rundate">—</div></div>
+      <div class="kv"><div class="k">KOŞUL</div><div class="v">C koşulu · TCP Seq/Ack yok</div></div>
     </div>
     <div class="ctrls">
       <div class="seg" id="scenes"></div>
@@ -241,9 +242,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 
   <!-- 02 -->
   <section id="metrics">
-    <div class="panel metric"><div class="k">TOTAL PACKETS</div><div class="v" id="m-pk">0</div><div class="s" id="m-cn">0 bağlantı</div></div>
-    <div class="panel metric"><div class="k"><i style="background:var(--amber)"></i>BLOCKED</div><div class="v" id="m-bl" style="color:var(--amber)">0</div><div class="s">sistem kendisi durdurdu</div></div>
-    <div class="panel metric"><div class="k"><i style="background:var(--red)"></i>TO ANALYST</div><div class="v" id="m-an" style="color:var(--red)">0</div><div class="s">tanımıyor / emin değil</div></div>
+    <div class="panel metric"><div class="k">TOPLAM PAKET</div><div class="v" id="m-pk">0</div><div class="s" id="m-cn">0 bağlantı</div></div>
+    <div class="panel metric"><div class="k"><i style="background:var(--amber)"></i>ENGELLENDİ</div><div class="v" id="m-bl" style="color:var(--amber)">0</div><div class="s">sistem kendisi durdurdu</div></div>
+    <div class="panel metric"><div class="k"><i style="background:var(--red)"></i>ANALİSTE</div><div class="v" id="m-an" style="color:var(--red)">0</div><div class="s">tanımıyor / emin değil</div></div>
     <div class="panel metric"><div class="k"><i style="background:var(--green)"></i>NORMAL</div><div class="v" id="m-no" style="color:var(--green)">0</div><div class="s">bağlantı</div></div>
     <div class="panel metric ind">
       <div class="row"><div class="k">SALDIRI YAKALAMA</div><div class="v" id="i-at" style="color:var(--turq)">—</div></div>
@@ -264,7 +265,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
   <!-- 03 -->
   <section class="panel" id="topo">
-    <div class="ph"><div class="pt">NETWORK TOPOLOGY</div><div class="ps" id="topo-sub">IoT cihazları · Modbus · sensörler · saldırı kaynakları</div></div>
+    <div class="ph"><div class="pt">AĞ HARİTASI</div><div class="ps" id="topo-sub">IoT cihazları · Modbus · sensörler · saldırı kaynakları</div></div>
     <svg id="topo-svg" viewBox="0 0 770 434" preserveAspectRatio="xMidYMid meet"></svg>
     <canvas id="topo-cv"></canvas>
     <div class="legend"><span><i style="background:var(--green)"></i>normal</span><span><i style="background:var(--amber)"></i>engellendi</span><span><i style="background:var(--red)"></i>analiste</span><span style="color:var(--dim)">kayıt zamanı sıkıştırıldı · paket sırası korunur</span></div>
@@ -272,10 +273,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 
   <!-- 04 -->
   <section class="panel" id="council">
-    <div class="ph"><div class="pt">MODEL CONSENSUS</div><div class="ps">TabM · 32 üye</div></div>
+    <div class="ph"><div class="pt">MODEL KONSEYİ</div><div class="ps">TabM · 32 üye</div></div>
     <div class="body">
       <div class="ringwrap"><svg id="ring" width="256" height="256" viewBox="0 0 300 300"></svg>
-        <div class="c"><div class="n">32</div><div class="m">MEMBERS</div></div></div>
+        <div class="c"><div class="n">32</div><div class="m">ÜYE</div></div></div>
       <div class="agree" id="agree">—</div>
       <div class="scores">
         <div class="score"><div class="k">ANLAŞMAZLIK</div><div class="v" id="dscore">—</div><div class="s" id="dsub">içerikli paket</div></div>
@@ -288,14 +289,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 
   <!-- 05 -->
   <section class="panel" id="timeline">
-    <div class="ph"><div class="pt">DEVIATION TIMELINE</div>
-      <div class="lg"><span><i style="background:var(--blue)"></i>disagreement</span><span><i style="background:var(--turq)"></i>energy</span><span><i style="background:var(--text);height:1px;border-top:1px dashed var(--text)"></i>eşik</span></div></div>
+    <div class="ph"><div class="pt">SAPMA ZAMAN ÇİZGİSİ</div>
+      <div class="lg"><span><i style="background:var(--blue)"></i>anlaşmazlık</span><span><i style="background:var(--turq)"></i>enerji</span><span><i style="background:var(--text);height:1px;border-top:1px dashed var(--text)"></i>eşik</span><span style="color:var(--dim)">içerikli paketler · tıklayıp sar</span></div></div>
     <canvas id="tl"></canvas>
   </section>
 
   <!-- 06 -->
   <section class="panel" id="log">
-    <div class="ph"><div class="pt">EVENT LOG</div>
+    <div class="ph"><div class="pt">OLAY KAYDI</div>
       <div class="filt" id="filt"><button data-f="all" class="on">Tümü</button><button data-f="analyst">Analiste</button><button data-f="blocked">Engellenen</button></div></div>
     <div class="lhead"><div>ZAMAN</div><div>KAYNAK → HEDEF</div><div>KARAR</div></div>
     <div id="rows"></div>
@@ -303,7 +304,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
   <!-- 07 -->
   <section class="panel" id="analyst">
-    <div class="ph"><div class="pt">ANALYST INVESTIGATION</div>
+    <div class="ph"><div class="pt">ANALİST İNCELEMESİ</div>
       <button class="follow on" id="follow" title="Açıksa yeni uyarılar otomatik açılır">● canlı takip</button></div>
     <div id="acard"><div class="placeholder">Henüz analiste giden olay yok.<br>Olay kaydından ya da haritadan bir öğe seçin.</div></div>
   </section>
@@ -618,7 +619,8 @@ function updateRing() {
     if (off) n++;
     S.ticks[k].setAttribute('stroke', !votes || mask < 0 ? C.line2 : off ? C.red : C.turq);
   }
-  const raw = i >= 0 && P.disagree ? P.disagree[i] : null, tau = S.D.run.tau_alarm, bad = am != null && am > 0;
+  const raw = i >= 0 && P.disagree ? P.disagree[i] : null, tau = S.D.run.tau_alarm;
+  const bad = raw != null && tau != null ? raw > tau : am != null && am > 0;   // ekrandaki sayılarla tutarlı
   $('#agree').innerHTML = votes && mask >= 0 ? `<b style="color:${C.turq}">${32 - n} üye aynı sınıf</b> · <b style="color:${n ? C.red : C.muted}">${n} üye farklı sınıf</b>` : 'üye oyları yok';
   $('#dscore').textContent = raw == null ? num(am) : raw.toLocaleString('tr-TR', {minimumFractionDigits: 4, maximumFractionDigits: 4});
   $('#dscore').style.color = bad ? C.red : C.text;
@@ -638,7 +640,7 @@ function drawTimeline() {
   const cv = $('#tl'), ctx = cv.getContext('2d'), dpr = devicePixelRatio, W = cv.width / dpr, H = cv.height / dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
   const D = S.D, sig = D.series.signal, L = 30, R = 16, top = 26, bot = 26, x = t => L + (W - L - R) * t / D.duration;
-  const lanes = [{key: 'disagree_q95', name: 'DISAGREEMENT', col: C.blue}, {key: 'energy_q95', name: 'ENERGY', col: C.turq}];
+  const lanes = [{key: 'disagree_q95', name: 'ANLAŞMAZLIK', col: C.blue}, {key: 'energy_q95', name: 'ENERJİ', col: C.turq}];
   const lh = (H - top - bot - 14) / 2;
   // sahneler
   ctx.font = '500 10px "Space Grotesk", system-ui, sans-serif'; ctx.textBaseline = 'middle';
@@ -669,7 +671,7 @@ function drawTimeline() {
   ctx.strokeStyle = C.text; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x(S.t), 20); ctx.lineTo(x(S.t), H - bot); ctx.stroke();
   ctx.fillStyle = C.text; ctx.font = '500 11px "IBM Plex Mono", ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.fillText(clock(S.t), Math.min(W - 40, Math.max(L + 24, x(S.t))), H - 11);
   ctx.textAlign = 'left'; ctx.fillStyle = C.dim; ctx.font = '400 10px Inter, system-ui, sans-serif';
-  ctx.fillText("son 1 sn'deki içerikli paketlerin %95'liği · kesikli çizgi eşik · grafiğe tıklayıp sarın", L, H - 11);
+  
   S.tlX = {L, R, W};
 }
 $('#tl').onclick = e => { const r = e.target.getBoundingClientRect(), {L, R, W} = S.tlX, f = ((e.clientX - r.left) / r.width * W - L) / (W - L - R);
@@ -677,7 +679,21 @@ $('#tl').onclick = e => { const r = e.target.getBoundingClientRect(), {L, R, W} 
 
 /* ---------------------------------------------------------------- 06 olay kaydı */
 const passes = c => S.logFilter === 'all' || (S.logFilter === 'analyst' ? c.to_analyst : c.blocked);
-function endp(c) { const d = S.devices.get(c.source_id); return `${esc(c.src || d?.name || '?')} <span>→</span> ${esc(c.dst || S.hubIp || '?')}`; }
+const SERVICES = {21: 'FTP', 22: 'SSH', 23: 'Telnet', 25: 'SMTP', 53: 'DNS', 80: 'HTTP', 443: 'HTTPS', 502: 'Modbus', 1883: 'MQTT', 8080: 'HTTP-alt', 8883: 'MQTT-TLS'};
+function split(e) { const m = /^(.*):(\d+)$/.exec(e || ''); return m ? {ip: m[1], port: +m[2]} : {ip: e || '?', port: null}; }
+// hizmet tarafı: portu ≤ 49151 olan; ikisi de öyleyse küçüğü (bağlantı yönünden bağımsız; geçici port istemcide)
+function sides(c) {
+  const a = split(c.src), b = split(c.dst);
+  const svcA = a.port != null && a.port <= 49151, svcB = b.port != null && b.port <= 49151;
+  const aIsServer = svcA && (!svcB || a.port < b.port);
+  return aIsServer ? {client: b, server: a} : {client: a, server: b};
+}
+const svcName = p => SERVICES[p] ? ` <span style="color:var(--dim)">${SERVICES[p]}</span>` : '';
+function endp(c) {
+  const {client, server} = sides(c);
+  return `${esc(client.ip)}<span>${client.port != null ? ':' + client.port : ''}</span> <span>→</span> ${esc(server.ip)}:${server.port ?? '?'}${svcName(server.port)}`;
+}
+function endpShort(c) { const {client, server} = sides(c); return `${esc(client.ip)} <span>→</span> ${esc(server.ip)}:${server.port ?? '?'}${svcName(server.port)}`; }
 function updateLog() {
   const hi = bsearch(S.connT, S.t), box = $('#rows');
   if (hi < S.logIdx) { S.logIdx = 0; box.innerHTML = ''; }
@@ -686,13 +702,21 @@ function updateLog() {
   S.logIdx = hi;
   const take = frag.slice(-14);
   for (const i of take) {
-    const c = S.D.connections[i], row = document.createElement('div');
-    row.className = 'lrow'; row.dataset.i = i;
-    row.innerHTML = `<div class="tm">${clock(c.t)}</div><div class="ep">${endp(c)}</div><div><span class="tag t-${c.outcome}">${c.outcome}</span></div>`;
-    row.onclick = () => selectConn(i, true);
+    const c = S.D.connections[i], {client, server} = sides(c), key = `${client.ip}|${server.ip}|${server.port}|${c.outcome}`;
+    const top = box.firstElementChild;
+    if (top && top.dataset.key === key) {           // aynı cihaz → aynı kapı, aynı karar: tek satırda topla
+      top.dataset.n = +top.dataset.n + 1; top.dataset.p = +top.dataset.p + (c.n_scene_packets || 0); top.dataset.i = i;
+      top.querySelector('.tm').textContent = clock(c.t);
+      top.querySelector('.cnt').textContent = `×${top.dataset.n} bağlantı · ${fmt(+top.dataset.p)} paket`;
+      continue;
+    }
+    const row = document.createElement('div');
+    row.className = 'lrow'; row.dataset.i = i; row.dataset.key = key; row.dataset.n = 1; row.dataset.p = c.n_scene_packets || 0;
+    row.innerHTML = `<div class="tm">${clock(c.t)}</div><div class="ep">${endpShort(c)}<div class="cnt">${fmt(c.n_scene_packets || 0)} paket</div></div><div><span class="tag t-${c.outcome}">${c.outcome}</span></div>`;
+    row.onclick = () => selectConn(+row.dataset.i, true);
     box.prepend(row);
   }
-  while (box.children.length > 16) box.lastChild.remove();
+  while (box.children.length > 13) box.lastChild.remove();
   box.querySelectorAll('.lrow').forEach(r => r.classList.toggle('sel', S.sel?.type === 'conn' && S.sel.i === +r.dataset.i));
 }
 document.querySelectorAll('#filt button').forEach(b => b.onclick = () => {
@@ -727,15 +751,15 @@ function renderAlert(a, c) {
   const d = S.devices.get(a.source_id), ex = a.explanation || {};
   const n = card(`
     <div class="ahead">
-      <div class="aid"><span class="n">ALERT #${String(a.id).padStart(3, '0')}</span><span class="tag t-${a.outcome}">${a.outcome}</span>
+      <div class="aid"><span class="n">UYARI #${String(a.id).padStart(3, '0')}</span><span class="tag t-${a.outcome}">${a.outcome}</span>
         ${a.blocked ? '<span class="tag t-SALDIRI">+ ENGELLENDİ</span>' : ''}<span class="status" style="margin-left:auto" id="ast">${statusTr(a.status)}</span></div>
       <div class="aep">${endp(a)}</div>
-      <div class="afacts">${fact('ZAMAN', clock(a.t))}${fact('KAYNAK', esc(d?.name || '?'))}${fact('TAHMİN', esc(a.pred || '—'))}${fact('PAKET', `${a.n_content}/${a.n_packets}`)}</div>
+      <div class="afacts">${fact('ZAMAN', clock(a.t))}${fact('KAYNAK', esc(d?.name || '?'))}${fact('EN YAKIN BİLİNEN SINIF', esc(a.pred || '—'))}${fact('PAKET', `${a.n_content}/${a.n_packets}`)}</div>
     </div>
     <div class="tabs">
-      <button data-t="xai1"><b>XAI-1</b><small>Detection signal</small></button>
-      <button data-t="xai2"><b>XAI-2</b><small>SHAP explanation</small></button>
-      <button data-t="xai3"><b>XAI-3</b><small>Counterfactual · twin</small></button>
+      <button data-t="xai1"><b>XAI-1</b><small>Tespit sinyali</small></button>
+      <button data-t="xai2"><b>XAI-2</b><small>Shapley açıklaması</small></button>
+      <button data-t="xai3"><b>XAI-3</b><small>Karşı-olgu · yenilik</small></button>
     </div>
     <div class="tabbody" id="tb"></div>
     <div class="actions">
@@ -752,7 +776,7 @@ const statusTr = s => ({acik: 'AÇIK', saldiri_onay: 'SALDIRI ONAYLANDI', yanlis
 function gauge(label, v, col) {
   const lo = -4, hi = 6, p = x => (Math.max(lo, Math.min(hi, x)) - lo) / (hi - lo) * 100, z = p(0);
   const fill = v == null ? '' : v >= 0 ? `left:${z}%;width:${p(v) - z}%;background:${C.red}` : `left:${p(v)}%;width:${z - p(v)}%;background:${col}`;
-  return `<div class="gauge"><div class="top"><span>${label}</span><b style="color:${v > 0 ? C.red : C.text}">${num(v)}</b></div>
+  return `<div class="gauge"><div class="top"><span>${label}</span><b style="color:${v > 0 ? C.red : C.text}">${v == null ? '—' : v > 0 ? 'eşiğin üstünde' : 'eşiğin altında'}</b></div>
     <div class="gbar"><div class="fill" style="${fill}"></div><div class="thr" style="left:${z}%"></div><div class="thrl" style="left:${z}%">eşik</div></div></div>`;
 }
 const TAB = {
@@ -760,14 +784,14 @@ const TAB = {
     const s = a.xai1;
     const sc = (k, t, sub) => `<div class="sc ${s === k ? 'on' : ''}"><b>${t}</b><small>${sub}</small></div>`;
     return `<div class="q">Hangi sinyal bu bağlantıyı analiste gönderdi?</div>
-      <div class="sigcards">${sc('anlasmazlik', 'Disagreement', '32 üye ayrıştı')}${sc('enerji', 'Energy', 'tanıdık değil')}${sc('ikisi', 'Both', 'iki sinyal birden')}</div>
+      <div class="sigcards">${sc('anlasmazlik', 'Anlaşmazlık', 'üyeler ayrıştı')}${sc('enerji', 'Enerji', 'tanıdık değil')}${sc('ikisi', 'İkisi', 'iki sinyal birden')}</div>
       ${gauge('Üye anlaşmazlığı · en yüksek paket', a.max_alarm_margin, C.blue)}
       ${gauge('Enerji (tanımazlık) · en yüksek paket', a.max_guard_margin, C.turq)}
       <div class="note">${s === 'enerji'
         ? 'Model bu trafiğe "normal" dedi ama enerjisi kalibrasyonda görülen normal trafiğin dışında: tanıdık gelmiyor. Bekçi kuralı bu yüzden insana sordu.'
-        : 'Topluluğun 32 üyesi bu bağlantıdaki en az bir içerikli pakette farklı sınıflar söyledi; ayrışma, bilinen trafikte görülenin %95\'ini aştı. Sistem karar vermek yerine analiste getirdi.'}
+        : 'Bu bağlantının en az bir içerikli paketinde 32 üyenin kararları, bilinen trafikte görülenin %95\'inden fazla ayrıştı: ya bazı üyeler farklı sınıf seçti ya da hepsi aynı sınıfı çok farklı güvenle seçti. Sistem karar vermek yerine analiste getirdi.'}
         ${a.blocked ? '<br><br>Aynı bağlantıdaki bazı paketleri model bilinen bir saldırıya benzetip durdurdu (amber); şüpheli kısım yine de size geldi.' : ''}
-        <br><br><span class="mono" style="font-size:11px">Değerler eşiğe uzaklıktır, kalibrasyon IQR'si biriminde; 0'ın üstü eşik aşıldı demektir.</span></div>`;
+        <br><br><span style="font-size:11px;color:var(--dim)">Çubuklar sinyalin eşiğe göre yerini gösterir; dikey çizgi eşiktir.</span></div>`;
   },
   xai2(a, ex) {
     const sh = ex.shap;
@@ -839,26 +863,36 @@ function renderConn(c) {
   const d = S.devices.get(c.source_id);
   card(`<div class="ahead"><div class="aid"><span class="n">BAĞLANTI</span><span class="tag t-${c.outcome}">${c.outcome}</span></div>
       <div class="aep">${endp(c)}</div>
-      <div class="afacts">${fact('ZAMAN', clock(c.t))}${fact('KAYNAK', esc(d?.name || '?'))}${fact('TAHMİN', esc(c.pred || '—'))}${fact('ROL', ROLE_TR[c.role] || '—')}</div></div>
+      <div class="afacts">${fact('ZAMAN', clock(c.t))}${fact('KAYNAK', esc(d?.name || '?'))}${fact('EN YAKIN BİLİNEN SINIF', esc(c.pred || '—'))}${fact('ROL', ROLE_TR[c.role] || '—')}</div></div>
     <div class="tabbody">${gauge('Üye anlaşmazlığı · en yüksek paket', c.max_alarm_margin, C.blue)}${gauge('Enerji · en yüksek paket', c.max_guard_margin, C.turq)}
     <div class="note">${c.outcome === 'SALDIRI' ? 'Model bu trafiği bildiği bir saldırı ailesine benzetti ve kendisi durdurdu; analiste gerek görmedi.'
       : 'İki sinyal de eşiğin altında: model bu bağlantıyı tanıdı ve normal saydı.'}</div></div>`);
 }
 function renderDevice(d) {
   let tot = 0; const cnt = {NORMAL: 0, SALDIRI: 0, KONTROL: 0, ALARM: 0};
-  for (const s of S.D.scenes) for (const x of s.sources) if (x.source_id === d.source_id) { tot += x.n_packets; for (const k in cnt) cnt[k] += x.counts[k] || 0; }
-  const eps = new Map(); let nconn = 0, nan = 0;
-  for (const c of S.D.connections) if (c.source_id === d.source_id) { nconn++; nan += c.to_analyst; for (const e of [c.src, c.dst]) if (e) eps.set(e, (eps.get(e) || 0) + 1); }
-  const top = [...eps].sort((p, q) => q[1] - p[1]).slice(0, 6);
-  const ports = [...new Set(top.map(([e]) => e.split(':').pop()))].join(', ');
+  for (const sc of S.D.scenes) for (const x of sc.sources) if (x.source_id === d.source_id) { tot += x.n_packets; for (const k in cnt) cnt[k] += x.counts[k] || 0; }
+  const svc = new Map(), eph = new Set(), clients = new Set(); let nconn = 0, nan = 0;
+  for (const c of S.D.connections) if (c.source_id === d.source_id) {
+    nconn++; nan += c.to_analyst;
+    const {client, server} = sides(c);
+    const k = `${server.ip}:${server.port}`; svc.set(k, (svc.get(k) || 0) + 1);
+    if (client.port != null) eph.add(client.port); clients.add(client.ip);
+  }
+  const svcs = [...svc].sort((p, q) => q[1] - p[1]);
+  const ports = [...new Set(svcs.map(([e]) => +e.split(':').pop()))];
   card(`<div class="ahead"><div class="aid"><span class="n">${esc(d.name)}</span></div>
-      <div class="aep"><span>${ROLE_TR[d.role]}</span>${d.label ? ' · ' + esc(d.label) : ''}</div>
-      <div class="afacts">${fact('PAKET', fmt(tot))}${fact('KAYIT', fmt(d.record_seconds) + ' sn')}${fact('ANALİSTE', fmt(nan))}${fact('PORT', esc(ports || '—'))}</div></div>
-    <div class="tabbody"><div class="sub2">KARARLAR (PAKET)</div><div class="dlist">
-      ${Object.entries(cnt).map(([k, v]) => `<div><span class="tag t-${k}">${k}</span>${fmt(v)}</div>`).join('')}</div>
-      <div class="sub2" style="margin-top:18px">EN SIK UÇ NOKTALAR</div><div class="dlist">
-      ${top.map(([e, n]) => `<div><span>${esc(e)}</span>${fmt(n)}</div>`).join('')}</div>
-      <div class="note">Paket sayıları tam kayıttan; uç noktalar ekranda gösterilen bağlantılardan (${fmt(nconn)}).</div></div>`);
+      <div class="aep"><span>${ROLE_TR[d.role]}</span>${d.label && d.role !== 'normal' ? ' · ' + esc(d.label) : ''}</div>
+      <div class="afacts">${fact('PAKET', fmt(tot))}${fact('KAYIT', fmt(d.record_seconds) + ' sn')}${fact('ANALİSTE', fmt(nan) + ' bağlantı')}${fact('BAĞLANTI', fmt(nconn))}</div></div>
+    <div class="tabbody">
+      <div class="sub2">KAPILAR</div><div class="dlist">
+        <div><span>Hizmet kapısı</span><b>${ports.slice(0, 4).map(p => p + (SERVICES[p] ? ' (' + SERVICES[p] + ')' : '')).join(', ') || '—'}</b></div>
+        <div><span>Geçici portlar (istemci tarafı)</span>${fmt(eph.size)} farklı değer · dikkate alınmıyor</div>
+        ${svcs.slice(0, 4).map(([e, n]) => `<div><span>${esc(e)}</span>${fmt(n)} bağlantı</div>`).join('')}</div>
+      <div class="sub2" style="margin-top:18px">PAKET KARARLARI</div><div class="dlist">
+        ${Object.entries(cnt).map(([k, v]) => `<div><span class="tag t-${k}">${k}</span>${fmt(v)}</div>`).join('')}</div>
+      <div class="note">Paket kararları her paket için ayrı (tam kayıt). Bağlantı kuralından sonra analiste giden: <b>${fmt(nan)} bağlantı</b>
+        (içerik taşımayan paketlere verilen ALARM/KONTROL tek başına saymaz). Hizmet kapısı: bağlantıda portu ≤ 49151 olan taraf;
+        diğer taraftaki geçici portlar her bağlantıda rastgele seçilir, anlam taşımaz. Kapılar ekranda gösterilen ${fmt(nconn)} bağlantıdan.</div></div>`);
 }
 let toastT; function toast(m, err) { const t = $('#toast'); t.textContent = m; t.className = 'show' + (err ? ' err' : ''); clearTimeout(toastT); toastT = setTimeout(() => t.className = '', 2600); }
 
