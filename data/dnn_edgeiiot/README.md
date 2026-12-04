@@ -897,6 +897,35 @@ yeni cihaz kaynağından. Kod:
 **Beklenti (sınanacak, ölçüt değil):** saldırı kaynaklarında yük birkaç kat düşer (aynı saldırganın tekrarlayan
 bağlantıları); Modbus kaydı 16 güne yayıldığı için orada olay sayısı bağlantı sayısına yakın kalabilir.
 
+### Olay düzeyi ve analist yükü: sonuçlar (04.12.2026; Run 3, WEB senaryosu, 6 PCAP; çıktı `outputs/dnn_edgeiiot/demo/incident_load_run3.json`)
+
+Analiste giden bağlantı ve olay, W = 60 sn (varsayılan):
+
+| Kaynak (gerçek rol) | Analiste giden bağlantı | Analiste giden olay | Sıkıştırma | Engellenen bağlantı (olay) |
+|---|---|---|---|---|
+| Normal cihazlar (Temperature, Water_Level, Heart_Rate) | 8 | 4 | 2× | 0 |
+| Yeni cihaz (Modbus) | 63 | 7 | 9× | 0 |
+| Bilinen saldırı (Password) | 11 | 1 | 11× | 1.774 (1) |
+| Görülmemiş saldırı (SQL_injection) | 1.698 | 1 | 1.698× | 1.710 (1) |
+| **Toplam** | **1.780** (7.832 bağlantının %22,7'si) | **13** | **137×** | |
+
+W duyarlılığı: W = 10 sn → 30 olay (görülmemiş 2, yeni cihaz 23); W = 60 sn → 13; W = 300 sn → 7 (normal 2, yeni cihaz 3).
+Görülmemiş ve bilinen saldırı W'den bağımsız (tek saldırgan, sürekli bağlantılar); yeni cihaz W'ye duyarlı çünkü Modbus kaydı
+16 güne yayılıyor (seyrek bağlantılar ayrı olaylara düşüyor).
+
+Kategori × gerçek rol (W = 60):
+- "Saldırı izi olan olay" 2: 1 bilinen (Password, 11 bağlantı) + 1 görülmemiş (SQL_injection, 1.698 bağlantı). Saldırı
+  kaynağından gelme oranı %100; ama **bilinen ile görülmemiş saldırı bu kategoride karışıyor**, sistem ikisini ayıramıyor
+  (beklendiği gibi; plan düzeltmesi). Analist ikisini aynı türde, kaynak ve kapıyla görür.
+- "Saldırı izi olmayan tanımadık trafik" 11: 7 yeni cihaz (Modbus) + 4 normal cihaz (8 bağlantı; yanlış alarm). Normal /
+  yeni cihaz kaynağından gelme oranı %100; saldırı bu kategoriye hiç düşmedi.
+- Her iki yönde de kategoriler gerçek rolleri karıştırmadı; tek karışma beklenen bilinen ↔ görülmemiş karışması.
+
+Okuma: bağlantı düzeyinde analist 1.780 kayıt görürdü; olay düzeyinde 13 (W = 60). Yükün çoğu tek bir görülmemiş saldırı
+olayıydı. Kalan yük: 7 yeni cihaz olayı ("cihazı tanıt" ile kapanması beklenir, TODO D) ve 4 yanlış alarm olayı.
+Beklenti (saldırı kaynaklarında yükün birkaç kat düşmesi) aşıldı: 11× ve 1.698×; Modbus'ta bağlantı sayısına yakın kalma
+beklentisi W = 10'da doğru (2,7×), W = 60'ta değil (9×).
+
 ## Zaman bölmesinde iki sinyal kuralı. Analiz planı (sonuçlardan ÖNCE yazıldı, 29.10.2026)
 
 Soru: Tezin ana sonucu (iki sinyal kuralı; koşul C, q = %5'te sessiz kaçış %2,52 → %0,53) rastgele bölmeyle ölçüldü. Kapalı kümede

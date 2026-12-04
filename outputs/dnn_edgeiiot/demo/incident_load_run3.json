@@ -1,0 +1,206 @@
+{
+  "run": 3,
+  "windows": {
+    "10": {
+      "by_role": {
+        "normal": {
+          "analyst_connections": 8,
+          "analyst_incidents": 4,
+          "compression": 2.0,
+          "known_blocked_incidents": 0,
+          "blocked_connections": 0
+        },
+        "newdev": {
+          "analyst_connections": 63,
+          "analyst_incidents": 23,
+          "compression": 2.74,
+          "known_blocked_incidents": 0,
+          "blocked_connections": 0
+        },
+        "known": {
+          "analyst_connections": 11,
+          "analyst_incidents": 1,
+          "compression": 11.0,
+          "known_blocked_incidents": 1,
+          "blocked_connections": 1774
+        },
+        "unseen": {
+          "analyst_connections": 1698,
+          "analyst_incidents": 2,
+          "compression": 849.0,
+          "known_blocked_incidents": 11,
+          "blocked_connections": 1710
+        }
+      },
+      "total": {
+        "analyst_connections": 1780,
+        "analyst_incidents": 30,
+        "compression": 59.33,
+        "connections_all": 7832
+      },
+      "load_share": {
+        "per_connection": 0.2273
+      },
+      "category_vs_role": {
+        "attack_trace|known": 1,
+        "attack_trace|unseen": 2,
+        "unfamiliar|newdev": 23,
+        "unfamiliar|normal": 4
+      },
+      "category_agreement": {
+        "attack_trace_from_attack_source": 1.0,
+        "attack_trace_by_true_role": {
+          "known": 1,
+          "unseen": 2
+        },
+        "attack_trace_connections_by_true_role": {
+          "normal": 0,
+          "newdev": 0,
+          "known": 11,
+          "unseen": 1698
+        },
+        "unfamiliar_from_normal_or_newdev": 1.0,
+        "unfamiliar_by_true_role": {
+          "normal": 4,
+          "newdev": 23
+        },
+        "n_attack_trace": 3,
+        "n_unfamiliar": 27
+      }
+    },
+    "60": {
+      "by_role": {
+        "normal": {
+          "analyst_connections": 8,
+          "analyst_incidents": 4,
+          "compression": 2.0,
+          "known_blocked_incidents": 0,
+          "blocked_connections": 0
+        },
+        "newdev": {
+          "analyst_connections": 63,
+          "analyst_incidents": 7,
+          "compression": 9.0,
+          "known_blocked_incidents": 0,
+          "blocked_connections": 0
+        },
+        "known": {
+          "analyst_connections": 11,
+          "analyst_incidents": 1,
+          "compression": 11.0,
+          "known_blocked_incidents": 1,
+          "blocked_connections": 1774
+        },
+        "unseen": {
+          "analyst_connections": 1698,
+          "analyst_incidents": 1,
+          "compression": 1698.0,
+          "known_blocked_incidents": 1,
+          "blocked_connections": 1710
+        }
+      },
+      "total": {
+        "analyst_connections": 1780,
+        "analyst_incidents": 13,
+        "compression": 136.92,
+        "connections_all": 7832
+      },
+      "load_share": {
+        "per_connection": 0.2273
+      },
+      "category_vs_role": {
+        "attack_trace|known": 1,
+        "attack_trace|unseen": 1,
+        "unfamiliar|newdev": 7,
+        "unfamiliar|normal": 4
+      },
+      "category_agreement": {
+        "attack_trace_from_attack_source": 1.0,
+        "attack_trace_by_true_role": {
+          "known": 1,
+          "unseen": 1
+        },
+        "attack_trace_connections_by_true_role": {
+          "normal": 0,
+          "newdev": 0,
+          "known": 11,
+          "unseen": 1698
+        },
+        "unfamiliar_from_normal_or_newdev": 1.0,
+        "unfamiliar_by_true_role": {
+          "normal": 4,
+          "newdev": 7
+        },
+        "n_attack_trace": 2,
+        "n_unfamiliar": 11
+      }
+    },
+    "300": {
+      "by_role": {
+        "normal": {
+          "analyst_connections": 8,
+          "analyst_incidents": 2,
+          "compression": 4.0,
+          "known_blocked_incidents": 0,
+          "blocked_connections": 0
+        },
+        "newdev": {
+          "analyst_connections": 63,
+          "analyst_incidents": 3,
+          "compression": 21.0,
+          "known_blocked_incidents": 0,
+          "blocked_connections": 0
+        },
+        "known": {
+          "analyst_connections": 11,
+          "analyst_incidents": 1,
+          "compression": 11.0,
+          "known_blocked_incidents": 1,
+          "blocked_connections": 1774
+        },
+        "unseen": {
+          "analyst_connections": 1698,
+          "analyst_incidents": 1,
+          "compression": 1698.0,
+          "known_blocked_incidents": 1,
+          "blocked_connections": 1710
+        }
+      },
+      "total": {
+        "analyst_connections": 1780,
+        "analyst_incidents": 7,
+        "compression": 254.29,
+        "connections_all": 7832
+      },
+      "load_share": {
+        "per_connection": 0.2273
+      },
+      "category_vs_role": {
+        "attack_trace|known": 1,
+        "attack_trace|unseen": 1,
+        "unfamiliar|newdev": 3,
+        "unfamiliar|normal": 2
+      },
+      "category_agreement": {
+        "attack_trace_from_attack_source": 1.0,
+        "attack_trace_by_true_role": {
+          "known": 1,
+          "unseen": 1
+        },
+        "attack_trace_connections_by_true_role": {
+          "normal": 0,
+          "newdev": 0,
+          "known": 11,
+          "unseen": 1698
+        },
+        "unfamiliar_from_normal_or_newdev": 1.0,
+        "unfamiliar_by_true_role": {
+          "normal": 2,
+          "newdev": 3
+        },
+        "n_attack_trace": 2,
+        "n_unfamiliar": 5
+      }
+    }
+  }
+}
