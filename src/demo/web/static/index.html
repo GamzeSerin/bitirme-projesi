@@ -225,7 +225,7 @@ button{font:inherit;color:inherit;cursor:pointer}
           <path d="M80 -14 L 87 -5 L 80 4 L 73 -5 Z" fill="#27D6C0"/></svg>
         <div class="sub">IoT THREAT INTELLIGENCE</div>
       </div>
-      <div class="live off" id="live"><i></i><span>PAUSED</span></div>
+      <div class="live off" id="live"><i></i><span>HAZIR</span></div>
     </div>
     <div class="runinfo">
       <div class="kv"><div class="k">CURRENT RUN</div><div class="v" id="runname">—</div></div>
@@ -278,8 +278,8 @@ button{font:inherit;color:inherit;cursor:pointer}
         <div class="c"><div class="n">32</div><div class="m">MEMBERS</div></div></div>
       <div class="agree" id="agree">—</div>
       <div class="scores">
-        <div class="score"><div class="k">DISAGREEMENT SCORE</div><div class="v" id="dscore">—</div><div class="s">eşiğe uzaklık · IQR</div></div>
-        <div class="score"><div class="k">THRESHOLD</div><div class="v">0,00</div><div class="s">kalibrasyonun %95'i</div></div>
+        <div class="score"><div class="k">ANLAŞMAZLIK</div><div class="v" id="dscore">—</div><div class="s" id="dsub">içerikli paket</div></div>
+        <div class="score"><div class="k">EŞİK</div><div class="v" id="dtau">—</div><div class="s">bilinen trafiğin %95'i</div></div>
       </div>
       <div class="sigstate ok" id="sigstate">UZLAŞI</div>
       <div class="novotes" id="novotes" hidden>Bu kayıtta üye oyları yok; halka çizilemiyor. Replay'i yeniden çalıştırın (04.12 sürümü ayrılan üyeleri yazar).</div>
@@ -406,6 +406,7 @@ function init() {
   $('#rundate').textContent = (S.run && S.run.created_at ? String(S.run.created_at).slice(0, 16).replace('T', ' ') : '—');
   buildScenes(); buildSpeeds(); buildTopo(); buildRing(); sizeCanvases();
   $('#novotes').hidden = !!D.run.has_member_votes;
+  $('#dtau').textContent = D.run.tau_alarm == null ? '—' : D.run.tau_alarm.toLocaleString('tr-TR', {minimumFractionDigits: 4, maximumFractionDigits: 4});
   $('#loading').remove();
   setTime(0); render(true);
   requestAnimationFrame(loop);
@@ -437,7 +438,7 @@ function play(on) {
   S.playing = on;
   $('#play').innerHTML = on ? `<svg width="14" height="14"><rect x="2" y="1" width="3.5" height="12" fill="${C.text}"/><rect x="8.5" y="1" width="3.5" height="12" fill="${C.text}"/></svg>`
                             : `<svg width="14" height="14"><path d="M3 1 L13 7 L3 13 Z" fill="${C.turq}"/></svg>`;
-  const lv = $('#live'); lv.className = 'live ' + (on ? 'on' : 'off'); lv.querySelector('span').textContent = on ? 'LIVE' : (S.t > 0 ? 'PAUSED' : 'READY');
+  const lv = $('#live'); lv.className = 'live ' + (on ? 'on' : 'off'); lv.querySelector('span').textContent = on ? 'REPLAY · kayıttan oynatma' : (S.t > 0 ? 'DURAKLATILDI' : 'HAZIR');
 }
 $('#play').onclick = () => play(!S.playing);
 addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); play(!S.playing); } });
@@ -595,11 +596,18 @@ function buildRing() {
       stroke: C.line2, 'stroke-width': 11, style: 'transition:stroke .25s'}, svg));
   }
 }
-function currentPacket() {   // son 0,6 sn'deki en şüpheli paket; yoksa son paket
+function currentPacket() {   // yalnız İÇERİKLİ paketler (bağlantı kuralıyla tutarlı): son 0,6 sn'deki en şüphelisi; yoksa son içerikli paket
   const P = S.D.packets, hi = bsearch(S.pkT, S.t); if (!hi) return -1;
-  let best = -1, bm = -Infinity;
-  for (let i = hi - 1; i >= 0 && S.pkT[i] > S.t - 0.6; i--) if (P.decision[i] !== 'NORMAL' && (P.alarm_margin[i] ?? -99) > bm) { bm = P.alarm_margin[i] ?? -99; best = i; }
-  return best >= 0 ? best : hi - 1;
+  let best = -1, bm = -Infinity, lastC = -1;
+  for (let i = hi - 1; i >= 0 && S.pkT[i] > S.t - 0.6; i--) {
+    if (!(P.tcp_len[i] > 0)) continue;
+    if (lastC < 0) lastC = i;
+    if (P.decision[i] !== 'NORMAL' && (P.alarm_margin[i] ?? -99) > bm) { bm = P.alarm_margin[i] ?? -99; best = i; }
+  }
+  if (best >= 0) return best;
+  if (lastC >= 0) return lastC;
+  for (let i = hi - 1; i >= 0 && i > hi - 400; i--) if (P.tcp_len[i] > 0) return i;
+  return -1;
 }
 function updateRing() {
   const P = S.D.packets, i = currentPacket(), votes = S.D.run.has_member_votes;
@@ -610,10 +618,14 @@ function updateRing() {
     if (off) n++;
     S.ticks[k].setAttribute('stroke', !votes || mask < 0 ? C.line2 : off ? C.red : C.turq);
   }
-  $('#agree').innerHTML = votes && mask >= 0 ? `<b style="color:${C.turq}">${32 - n} agreed</b> · <b style="color:${n ? C.red : C.muted}">${n} disagreed</b>` : 'üye oyları yok';
-  $('#dscore').textContent = num(am); $('#dscore').style.color = am > 0 ? C.red : C.text;
-  const st = $('#sigstate'), bad = am != null && am > 0;
-  st.className = 'sigstate ' + (bad ? 'bad' : 'ok'); st.textContent = bad ? 'ANLAŞMAZLIK SİNYALİ AKTİF' : 'UZLAŞI · EŞİK ALTINDA';
+  const raw = i >= 0 && P.disagree ? P.disagree[i] : null, tau = S.D.run.tau_alarm, bad = am != null && am > 0;
+  $('#agree').innerHTML = votes && mask >= 0 ? `<b style="color:${C.turq}">${32 - n} üye aynı sınıf</b> · <b style="color:${n ? C.red : C.muted}">${n} üye farklı sınıf</b>` : 'üye oyları yok';
+  $('#dscore').textContent = raw == null ? num(am) : raw.toLocaleString('tr-TR', {minimumFractionDigits: 4, maximumFractionDigits: 4});
+  $('#dscore').style.color = bad ? C.red : C.text;
+  $('#dsub').textContent = raw == null || !tau ? '' : bad ? `eşiğin ${(raw / tau).toLocaleString('tr-TR', {maximumFractionDigits: 1})} katı` : 'eşiğin altında';
+  const st = $('#sigstate');
+  st.className = 'sigstate ' + (bad ? 'bad' : 'ok');
+  st.textContent = bad ? (n ? 'ANLAŞMAZLIK · ÜYELER AYRIŞTI' : 'ANLAŞMAZLIK · AYNI SINIF, GÜVENLER AYRIŞTI') : 'UZLAŞI · EŞİĞİN ALTINDA';
 }
 
 /* ---------------------------------------------------------------- 05 sapma zaman çizgisi */
@@ -657,7 +669,7 @@ function drawTimeline() {
   ctx.strokeStyle = C.text; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x(S.t), 20); ctx.lineTo(x(S.t), H - bot); ctx.stroke();
   ctx.fillStyle = C.text; ctx.font = '500 11px "IBM Plex Mono", ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.fillText(clock(S.t), Math.min(W - 40, Math.max(L + 24, x(S.t))), H - 11);
   ctx.textAlign = 'left'; ctx.fillStyle = C.dim; ctx.font = '400 10px Inter, system-ui, sans-serif';
-  ctx.fillText("son 1 sn'deki paketlerin %95'liği · eşiğe uzaklık (IQR) · grafiğe tıklayıp sarın", L, H - 11);
+  ctx.fillText("son 1 sn'deki içerikli paketlerin %95'liği · kesikli çizgi eşik · grafiğe tıklayıp sarın", L, H - 11);
   S.tlX = {L, R, W};
 }
 $('#tl').onclick = e => { const r = e.target.getBoundingClientRect(), {L, R, W} = S.tlX, f = ((e.clientX - r.left) / r.width * W - L) / (W - L - R);

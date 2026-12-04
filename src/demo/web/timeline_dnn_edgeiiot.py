@@ -43,11 +43,14 @@ Simurg arayüzü için eklenenler (04.12.2026; hepsi tam paketlerden, seyreltmed
                   olabilir, "normal" ikisi de olmayandır. yakalandı = engellendi VEYA analiste = bağlantı kuralı (flagged).
                   Arayüzün üç göstergesi (04.12.2026): saldırı yakalama = (known+unseen)_caught / (known+unseen)_conn;
                   normal trafikte yanlış alarm = normal_caught / normal_conn; yeni cihaz = newdev_caught (newdev_conn içinde).
-  series.signal   saniye başına (son 1 sn) alarm_margin ve guard_margin'in %95'liği. İkisi de eşiğe uzaklıktır, kalibrasyon
+  series.signal   saniye başına (son 1 sn) İÇERİKLİ (tcp.len > 0) paketlerin alarm_margin ve guard_margin %95'liği
+                  (04.12.2026: boş paketler çıkarıldı; normal trafikteki ALARM'ların çoğu boş ACK/SYN, bağlantı kuralı onları
+                  saymıyor, grafik de saymamalı). İkisi de eşiğe uzaklıktır, kalibrasyon
                   IQR'si biriminde; 0 = eşik (alarm: anlaşmazlık > kalibrasyonun %95'i; bekçi: enerji eşiği). Arayüzün
                   sapma grafiği bu iki seriyi ve 0 çizgisini çizer.
   by_role         rol başına (normal / yeni cihaz / bilinen / görülmemiş) bağlantı, engellendi, analiste, yakalandı
                   (= engellendi VEYA analiste). Kapanış ekranındaki "görülmemiş saldırı yakalama" = unseen.caught / connections.
+  packets.disagree      ham üye anlaşmazlığı (H(ortalama P) − ortalama H(üye P)); run.tau_alarm ile karşılaştırılır.
   packets.dissent_mask  ayrılan üyeler maskesi (replay 04.12.2026'dan itibaren yazar; eski kayıtlarda -1 = bilinmiyor).
   bağlantıda xai1  hangi sinyal: 'anlasmazlik' (ALARM paketi var), 'enerji' (KONTROL var, ALARM yok), ikisi de eşik
                   üstündeyse 'ikisi' (içerikli paketlerden birinde alarm_margin > 0 VE bir başkasında/aynısında guard_margin > 0).
@@ -137,7 +140,7 @@ def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_sc
                     ["id", "pcap", "label", "family", "kind", "n_packets"]), newdev_pattern)
     novel_col = has_column(db, "packets", "novel")
     mask_col = has_column(db, "packets", "dissent_mask")
-    pcols = ["source_id", "t_rel", "decision", "pred_class", "alarm_margin", "guard_margin", "tcp_len",
+    pcols = ["source_id", "t_rel", "decision", "pred_class", "alarm_margin", "guard_margin", "disagree", "tcp_len",
              "conn_key"] + (["novel"] if novel_col else []) + (["dissent_mask"] if mask_col else [])
     pk = _df(db, f"SELECT {', '.join(pcols)} FROM packets WHERE run_id = ?", (run_id,), pcols)
     conn = _df(db, "SELECT id, source_id, conn_key, end_a, end_b, n_packets, n_content, n_saldiri, n_kontrol, n_alarm, "
@@ -247,7 +250,9 @@ def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_sc
     for role in ("normal", "newdev", "known", "unseen"):
         m = (gc["role"] == role).to_numpy()
         counts[f"{role}_conn"], counts[f"{role}_caught"] = cum(m), cum(m & (gu | gs))
-    am_all, gm_all = pk["alarm_margin"].to_numpy(float), pk["guard_margin"].to_numpy(float)
+    content = pk["tcp_len"].to_numpy() > 0          # yalnız içerikli paketler (bağlantı kuralıyla tutarlı; docstring)
+    am_all = np.where(content, pk["alarm_margin"].to_numpy(float), np.nan)
+    gm_all = np.where(content, pk["guard_margin"].to_numpy(float), np.nan)
     sig = {"t": secs.tolist(), "disagree_q95": [], "energy_q95": []}
     for s in secs:
         lo, hi = np.searchsorted(pt, s - 1.0, side="right"), np.searchsorted(pt, s, side="right")
@@ -280,7 +285,8 @@ def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_sc
 
     devices = [{"source_id": int(r.id), "name": device_name(r.pcap), "role": r.role, "label": r.label,
                 "record_seconds": round(float(span.get(r.id, 0.0)), 1)} for r in src.itertuples(index=False)]
-    cols = ["t", "source_id", "decision", "pred_class", "alarm_margin", "guard_margin", "tcp_len", "scene", "dissent_mask"]
+    cols = ["t", "source_id", "decision", "pred_class", "alarm_margin", "guard_margin", "disagree", "tcp_len", "scene",
+            "dissent_mask"]
     packets = {c: tl[c].round(3).tolist() if tl[c].dtype.kind == "f" else tl[c].tolist() for c in cols}
     for c in ("source_id", "tcp_len", "scene", "dissent_mask"):
         packets[c] = [int(x) for x in packets[c]]
