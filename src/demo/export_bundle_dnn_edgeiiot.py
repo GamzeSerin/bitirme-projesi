@@ -6,6 +6,8 @@ Demo yerel bilgisayarda veri seti olmadan çalışacağı için gereken her şey
   background.npy      Shapley tabanı: bilinen normal eğitim trafiğinden 50 satır (XAI-2 ile aynı seçim)
   grid.npy            XAI-3 araması için her özelliğin normal trafikteki yüzdelikleri (%5 … %95)
   cal_scores.npz      kalibrasyondaki bilinen trafiğin skorları (analist kartında "yüzdelik" göstermek için)
+  twin_ref.npz        XAI-3 ikiz kontrolü: modelin fit satırlarının özeti (twin_reference_dnn_edgeiiot.make_ref; 04.12.2026).
+                      Modelle AYNI çalıştırmada, aynı satırlardan yazılır; ayrı yeniden kurulumla ayrışamaz.
 
 Eşikler deneylerle birebir aynı tanımla (two_signal.py / xai_unknown_decision.py):
   tau_alarm = kalibrasyondaki bilinen trafiğin üye anlaşmazlığının %95'liği
@@ -27,6 +29,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import joblib
 import numpy as np
@@ -38,6 +41,7 @@ import model_ml as shared
 from common import open_set_registry as registry
 from common.taxonomy import COMMON_CLASSES
 from open_set_lofo import model_scores
+from twin_reference_dnn_edgeiiot import make_ref
 
 PCTS = list(range(5, 100, 10))
 
@@ -87,6 +91,10 @@ def main():
     present = [c for c in COMMON_CLASSES if c in cats] + sorted(cats - set(COMMON_CLASSES))
     benign = spec["benign"]
     idx_tr, idx_te = train_test_split(np.arange(len(category)), test_size=0.2, stratify=fine, random_state=args.seed)
+    stats_json = json.dumps({k: v for k, v in data_stats.items() if k != "dropped_columns"}, ensure_ascii=False)
+    import pandas as pd
+    import sklearn
+    env = {"numpy": np.__version__, "pandas": pd.__version__, "sklearn": sklearn.__version__}
     print(f"Edge-IIoTset: {len(category)} satır, koşul {args.condition}, {len(cols)} özellik; TabM ayarları {params_src}")
 
     summary = {}
@@ -145,6 +153,8 @@ def main():
         joblib.dump(tabm, os.path.join(d, "model.joblib"))
         np.save(os.path.join(d, "background.npy"), background)
         np.save(os.path.join(d, "grid.npy"), grid)
+        np.savez_compressed(os.path.join(d, "twin_ref.npz"),
+                            **make_ref(Xfit_np, yfit, known, cols, stats_json, seed=args.seed))
         known_cal = ~np.isin(category[tr_cal], fam_cats)
         np.savez_compressed(os.path.join(d, "cal_scores.npz"), disagree=S_cal["disagree"][known_cal].astype(np.float32),
                             energy=S_cal["energy"][ref].astype(np.float32))
@@ -153,7 +163,8 @@ def main():
                 "features": cols, "known_classes": known, "benign_index": b, "seed": args.seed,
                 "target": args.target, "q": args.q, "tau_alarm": tau_alarm, "tau_guard": tau_guard,
                 "tau_guard_dss": tau_guard_dss, "score_iqr": iqr, "grid_percentiles": PCTS,
-                "tabm_params_source": params_src, "test_check": check,
+                "tabm_params_source": params_src, "test_check": check, "env": env,
+                "twin_ref": "twin_ref.npz: bu modelin fit satırlarının özeti (aynı çalıştırma)",
                 "data": ("KULLANIM MODELİ: koşul C'de çoğunluk etiketi, tekrarlar korunur (usage_data_dnn_edgeiiot.py); "
                          "test_check sayıları sızıntılı, başarı ölçüsü değildir" if args.usage_data else
                          "asıl deney verisi (model_dnn_edgeiiot.load_data, çakışmalar atılır, tekrarlar silinir)"),

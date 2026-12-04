@@ -11,6 +11,9 @@ Kural (kullanım modeli):
   1) Temizlik modelin gördüğü özelliklerle (koşul C, 32 özellik) yapılır; hizasız satırlar ve eksik değerler yine atılır.
   2) Tekrarlar SİLİNMEZ: her ince etiketten ham satırlar rastgele çekilir (en fazla cap); sık paket tipleri örneklemde de sıktır.
   3) Çakışmalar ATILMAZ: aynı 32 özellikli vektör birden çok ince etiketle geçiyorsa ham verideki en sık etiketini alır (çoğunluk).
+     BERABERLİK (04.12.2026): en sık iki etiket eşit sayıdaysa alfabetik olarak ilki kazanır (kararlı sıralama). Önceden
+     beraberliği pandas'ın kararsız sıralaması bozuyordu; ortam değişince (Kaggle güncellemesi) aynı veriden farklı havuz
+     çıktı (29.10 paketi 352.270 satır, 04.12 yeniden kurulum 353.159; ikiz referansı denetimi yakaladı).
      Bedeli: ayırt edilemeyen saldırı paketleri (ör. saldırı oturumunun boş ACK'i) normal öğrenilir; bunları paket düzeyinde
      hiçbir dedektör ayıramıyordu (ikiz kontrolü). Saldırıyı ele veren içerikli paketler etiketini korur.
   4) Örneklem çoğunluk etiketine göre yapılır (yeniden etiketlenen satır yeni etiketinin havuzuna girer).
@@ -39,7 +42,8 @@ def load_usage_data(data_file, cap, seed, drop_conflicts=True):
     feats = json.load(open(MANIFEST, encoding="utf-8"))["features"]
     print(f"Okunuyor (kullanım verisi): {data_file}")
     df = pd.read_csv(data_file, low_memory=False, usecols=lambda c: c in feats or c in (LABEL, "frame.time"))
-    stats = {"rule": "kullanım modeli: koşul C'de çoğunluk etiketi, tekrarlar korunur", "rows_raw": int(len(df))}
+    stats = {"rule": "kullanım modeli: koşul C'de çoğunluk etiketi, tekrarlar korunur",
+             "tie_rule": "eşit sayıda en sık etiket: alfabetik ilk (kararlı sıralama, 04.12.2026)", "rows_raw": int(len(df))}
     bad = misaligned_mask(df)
     df = df[~bad]
     stats["rows_misaligned_dropped"] = int(bad.sum())
@@ -51,7 +55,8 @@ def load_usage_data(data_file, cap, seed, drop_conflicts=True):
     colsC = [f for f in feats if f not in DROP_C]
     h = pd.util.hash_pandas_object(X[colsC].astype(np.float32), index=False).to_numpy()
     counts = pd.DataFrame({"h": h, "y": lab}).value_counts().reset_index(name="n")
-    major = counts.sort_values(["h", "n"], ascending=[True, False]).drop_duplicates("h").set_index("h")["y"]
+    major = (counts.sort_values(["h", "n", "y"], ascending=[True, False, True], kind="mergesort")
+             .drop_duplicates("h").set_index("h")["y"])
     n_labels = counts.groupby("h")["y"].nunique()
     new = pd.Series(h).map(major).to_numpy()
     changed = new != lab

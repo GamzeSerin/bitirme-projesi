@@ -22,7 +22,12 @@ npz içeriği (aile başına):
   features, known_classes, data_stats (JSON), n_fit
 Ham veri satırı DIŞARI ÇIKMAZ yalnız özetler ve örneklem; dosya GitHub'a girmez (*.npz, *.zip gitignore'da).
 
-Kaggle (Edge-IIoTset ekli):
+ÖNERİLEN YOL (04.12.2026): referans paketle AYNI çalıştırmada üretilir; export_bundle_dnn_edgeiiot.py --usage-data her
+ailenin klasörüne twin_ref.npz'yi modelin fit satırlarından yazar (make_ref). Ayrı yeniden kurulum (aşağıdaki main) yalnız
+ortam birebir aynıysa tutar: 04.12'de Kaggle'ın pandas'ı değiştiği için kullanım verisindeki etiket beraberlikleri farklı
+bozuldu ve havuz 29.10 paketininkinden ayrıştı (check_bundle yakaladı); beraberlik kuralı artık kararlı.
+
+Ayrı kurulum (Kaggle, Edge-IIoTset ekli):
   python src/demo/twin_reference_dnn_edgeiiot.py --data-file <DNN-EdgeIIoT-dataset.csv>
   → outputs/dnn_edgeiiot/demo/twin_ref/<AİLE>/twin_ref.npz ve twin_ref.zip (zip'i bundle klasörüne açınca yerine oturur)
 """
@@ -44,6 +49,34 @@ import pandas as pd
 def row_hash(X):
     """Satır özeti (uint64). usage_data_dnn_edgeiiot ile aynı: float32 değerler, sütun adları ve indeks dahil değil."""
     return pd.util.hash_pandas_object(pd.DataFrame(np.asarray(X, dtype=np.float32)), index=False).to_numpy(np.uint64)
+
+
+def make_ref(Xf, y, known, cols, stats_json, n_sample=4000, seed=42):
+    """Modelin fit satırları (Xf float32, y bilinen sınıf indeksi) → twin_ref.npz içeriği (docstring)."""
+    Xf = np.asarray(Xf, np.float32)
+    y = np.asarray(y, np.int16)
+    h = row_hash(Xf)
+    df = pd.DataFrame({"h": h, "y": y})
+    cnt = df.value_counts().reset_index(name="n").sort_values(["h", "n", "y"], ascending=[True, False, True],
+                                                               kind="mergesort")
+    nlab = cnt.groupby("h")["y"].nunique()
+    top = cnt.drop_duplicates("h").set_index("h")
+    tot = df.groupby("h").size()
+    uh = np.sort(top.index.to_numpy(np.uint64))
+    rng = np.random.default_rng(seed)
+    first = pd.Series(np.arange(len(h))).groupby(h).first().reindex(uh).to_numpy()
+    sx, sy = [], []
+    for k in range(len(known)):
+        ix = first[y[first] == k]
+        if len(ix) > n_sample:
+            ix = rng.choice(ix, n_sample, replace=False)
+        sx.append(Xf[ix]), sy.append(np.full(len(ix), k, np.int16))
+    q75, q25 = np.percentile(Xf, [75, 25], axis=0)
+    scale = np.where((q75 - q25) > 0, q75 - q25, 1.0).astype(np.float32)
+    return dict(hash=uh, label=top.loc[uh, "y"].to_numpy(np.int16), count=tot.reindex(uh).to_numpy(np.int32),
+                n_labels=nlab.reindex(uh).to_numpy(np.int16), sample_X=np.concatenate(sx), sample_y=np.concatenate(sy),
+                scale=scale, features=np.array(cols), known_classes=np.array(known),
+                data_stats=np.array(stats_json), n_fit=np.array(len(Xf)))
 
 
 def build(data_file, families, cap=40000, seed=42, condition="C_seq_ack_yok", n_sample=4000, out_dir=None):
@@ -70,34 +103,13 @@ def build(data_file, families, cap=40000, seed=42, condition="C_seq_ack_yok", n_
         tr_fit, _ = train_test_split(tr, test_size=0.1, stratify=fine[tr], random_state=seed)
         Xf = X.iloc[tr_fit].to_numpy(np.float32)
         y = np.array([known.index(c) for c in category[tr_fit]], dtype=np.int16)
-        h = row_hash(Xf)
-        df = pd.DataFrame({"h": h, "y": y})
-        cnt = df.value_counts().reset_index(name="n").sort_values(["h", "n"], ascending=[True, False])
-        nlab = cnt.groupby("h")["y"].nunique()
-        top = cnt.drop_duplicates("h").set_index("h")
-        tot = df.groupby("h").size()
-        uh = np.sort(top.index.to_numpy(np.uint64))
-        # en yakın örnek için: sınıf başına tekil vektörlerden örneklem
-        rng = np.random.default_rng(seed)
-        first = pd.Series(np.arange(len(h))).groupby(h).first().reindex(uh).to_numpy()
-        sx, sy = [], []
-        for k in range(len(known)):
-            ix = first[y[first] == k]
-            if len(ix) > n_sample:
-                ix = rng.choice(ix, n_sample, replace=False)
-            sx.append(Xf[ix]), sy.append(np.full(len(ix), k, np.int16))
-        q75, q25 = np.percentile(Xf, [75, 25], axis=0)
-        scale = np.where((q75 - q25) > 0, q75 - q25, 1.0).astype(np.float32)
-        res = dict(hash=uh, label=top.loc[uh, "y"].to_numpy(np.int16), count=tot.reindex(uh).to_numpy(np.int32),
-                   n_labels=nlab.reindex(uh).to_numpy(np.int16), sample_X=np.concatenate(sx), sample_y=np.concatenate(sy),
-                   scale=scale, features=np.array(cols), known_classes=np.array(known),
-                   data_stats=np.array(stats_json), n_fit=np.array(len(tr_fit)))
+        res = make_ref(Xf, y, known, cols, stats_json, n_sample, seed)
         out[fam] = res
         if out_dir:
             d = os.path.join(out_dir, fam)
             os.makedirs(d, exist_ok=True)
             np.savez_compressed(os.path.join(d, "twin_ref.npz"), **res)
-        print(f"[{fam}] fit {len(tr_fit)} satır, tekil vektör {len(uh)}, örneklem {len(res['sample_y'])}; "
+        print(f"[{fam}] fit {len(tr_fit)} satır, tekil vektör {len(res['hash'])}, örneklem {len(res['sample_y'])}; "
               f"bilinen {known}")
     return out
 
