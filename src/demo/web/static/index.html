@@ -64,7 +64,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .iconbtn:hover{border-color:var(--turq)}
 
 /* 02 sayaçlar */
-#metrics{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr) 1.35fr;gap:16px}
+#metrics{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr) 1.25fr 1.25fr 1.25fr;gap:16px}
+.metric.ind{border-color:var(--line2)}
+.metric.ind .v{font-size:28px}
 .metric{padding:16px 20px;display:flex;flex-direction:column;justify-content:space-between}
 .metric .k{font:500 11px var(--head);letter-spacing:.2em;color:var(--muted);display:flex;align-items:center;gap:8px}
 .metric .k i{width:8px;height:8px;border-radius:2px}
@@ -240,13 +242,23 @@ button{font:inherit;color:inherit;cursor:pointer}
   <!-- 02 -->
   <section id="metrics">
     <div class="panel metric"><div class="k">TOTAL PACKETS</div><div class="v" id="m-pk">0</div><div class="s" id="m-cn">0 bağlantı</div></div>
-    <div class="panel metric"><div class="k"><i style="background:var(--amber)"></i>BLOCKED</div><div class="v" id="m-bl" style="color:var(--amber)">0</div><div class="s">bilinen saldırı · sistem durdurdu</div></div>
+    <div class="panel metric"><div class="k"><i style="background:var(--amber)"></i>BLOCKED</div><div class="v" id="m-bl" style="color:var(--amber)">0</div><div class="s">sistem kendisi durdurdu</div></div>
     <div class="panel metric"><div class="k"><i style="background:var(--red)"></i>TO ANALYST</div><div class="v" id="m-an" style="color:var(--red)">0</div><div class="s">tanımıyor / emin değil</div></div>
     <div class="panel metric"><div class="k"><i style="background:var(--green)"></i>NORMAL</div><div class="v" id="m-no" style="color:var(--green)">0</div><div class="s">bağlantı</div></div>
-    <div class="panel metric">
-      <div class="row"><div class="k">ANALYST LOAD</div><div class="v" id="m-ld" style="font-size:26px">0,0%</div></div>
-      <div class="loadbar"><b id="m-ldb" style="width:0"></b></div>
-      <div class="s">analiste giden bağlantı / tüm bağlantılar</div>
+    <div class="panel metric ind">
+      <div class="row"><div class="k">SALDIRI YAKALAMA</div><div class="v" id="i-at" style="color:var(--turq)">—</div></div>
+      <div class="loadbar"><b id="i-atb" style="width:0;background:var(--turq)"></b></div>
+      <div class="s" id="i-ats">saldırı bağlantısı · durduruldu ya da analiste</div>
+    </div>
+    <div class="panel metric ind">
+      <div class="row"><div class="k">YANLIŞ ALARM</div><div class="v" id="i-fa">—</div></div>
+      <div class="loadbar"><b id="i-fab" style="width:0"></b></div>
+      <div class="s" id="i-fas">bilinen normal cihazlar</div>
+    </div>
+    <div class="panel metric ind">
+      <div class="row"><div class="k">YENİ CİHAZ SORULDU</div><div class="v" id="i-nd" style="color:var(--blue)">—</div></div>
+      <div class="loadbar"><b id="i-ndb" style="width:0;background:var(--blue)"></b></div>
+      <div class="s" id="i-nds">tanımadığı cihaz · yanlış alarm değil</div>
     </div>
   </section>
 
@@ -303,10 +315,10 @@ button{font:inherit;color:inherit;cursor:pointer}
     <svg id="clogo" width="150" height="150" viewBox="0 0 400 400"></svg>
     <svg width="380" height="88" viewBox="-12 -18 452 106"><use href="#wm"/><path d="M80 -14 L 87 -5 L 80 4 L 73 -5 Z" fill="#27D6C0"/></svg>
     <div class="ccards">
-      <div class="cc"><div class="k">ENGELLENEN SALDIRILAR</div><div class="v" id="c-bl" style="color:var(--amber)">0</div><div class="s">bilinen saldırı sanılıp sistemin kendisinin durdurduğu bağlantı</div></div>
-      <div class="cc"><div class="k">ANALİSTE YÖNLENDİRİLEN</div><div class="v" id="c-an" style="color:var(--red)">0</div><div class="s">modelin "tanımıyorum / emin değilim" dediği bağlantı</div></div>
+      <div class="cc"><div class="k">SALDIRI YAKALAMA</div><div class="v" id="c-at" style="color:var(--turq)">—</div><div class="s" id="c-ats"></div></div>
       <div class="cc"><div class="k">GÖRÜLMEMİŞ SALDIRI YAKALAMA</div><div class="v" id="c-un" style="color:var(--turq)">—</div><div class="s" id="c-uns">eğitimde hiç görülmeyen ailenin bağlantıları</div></div>
-      <div class="cc"><div class="k">ANALİST YÜKÜ</div><div class="v" id="c-ld">—</div><div class="s">analiste giden / tüm bağlantılar</div></div>
+      <div class="cc"><div class="k">NORMALDE YANLIŞ ALARM</div><div class="v" id="c-fa" style="color:var(--green)">—</div><div class="s" id="c-fas"></div></div>
+      <div class="cc"><div class="k">YENİ CİHAZ SORULDU</div><div class="v" id="c-nd" style="color:var(--blue)">—</div><div class="s" id="c-nds"></div></div>
     </div>
     <div class="slogan">"Bilmediğini bilen sistem."</div>
     <div class="cbtns"><button class="pri" id="replay">↻ Yeniden oynat</button><button id="closeclose">Kapat</button></div>
@@ -457,15 +469,30 @@ function sAt(key) { const c = S.D.series.counts, i = Math.min(c.t.length - 1, Ma
   const a = c[key][i], b = c[key][Math.min(i + 1, c.t.length - 1)]; return a + (b - a) * f; }
 function updateCounters() {
   S.target = {pk: sAt('packets'), cn: sAt('connections'), bl: sAt('blocked'), an: sAt('to_analyst'), no: sAt('normal')};
+  // üç gösterge (timeline docstring'i): bağlantı tek kez sayılır; yakalandı = engellendi VEYA analiste
+  const c = S.D.series.counts, i = Math.min(c.t.length - 1, Math.floor(S.t)), g = k => c[k] ? c[k][i] : 0;
+  const atN = g('known_conn') + g('unseen_conn'), atC = g('known_caught') + g('unseen_caught');
+  ind('#i-at', atC, atN, `${fmt(atC)} / ${fmt(atN)} saldırı bağlantısı`, 1);
+  ind('#i-fa', g('normal_caught'), g('normal_conn'), `${fmt(g('normal_caught'))} / ${fmt(g('normal_conn'))} normal cihaz bağlantısı`, 20, true);
+  const nN = g('newdev_conn'), nC = g('newdev_caught');
+  $('#i-nd').textContent = nN ? fmt(nC) : '—'; $('#i-ndb').style.width = (nN ? nC / nN * 100 : 0) + '%';
+  $('#i-nds').textContent = nN ? `${fmt(nN)} bağlantının ${pct(nC / nN)}'i` : 'yeni cihaz sahnesi henüz gelmedi';
 }
+function ind(id, num_, den, sub, scale, warn) {
+  const v = den ? num_ / den : null;
+  $(id).textContent = v == null ? '—' : pct2(v);
+  if (warn) $(id).style.color = v > 0.05 ? C.red : C.green;
+  $(id + 'b').style.width = (v == null ? 0 : Math.min(100, v * 100 * scale)) + '%';
+  if (warn) $(id + 'b').style.background = v > 0.05 ? C.red : C.green;
+  $(id + 's').textContent = den ? sub : 'henüz bağlantı yok';
+}
+const pct2 = x => (x * 100).toLocaleString('tr-TR', {minimumFractionDigits: x < 0.1 && x > 0 ? 2 : 1, maximumFractionDigits: x < 0.1 && x > 0 ? 2 : 1}) + '%';
 function tweenCounters() {
   if (!S.target) return;
   for (const k in S.target) S.shown[k] += (S.target[k] - S.shown[k]) * 0.22;
   const s = S.shown;
   $('#m-pk').textContent = fmt(s.pk); $('#m-cn').textContent = fmt(s.cn) + ' bağlantı';
   $('#m-bl').textContent = fmt(s.bl); $('#m-an').textContent = fmt(s.an); $('#m-no').textContent = fmt(s.no);
-  const ld = S.target.cn > 0 ? S.target.an / S.target.cn : 0;
-  $('#m-ld').textContent = pct(ld); $('#m-ldb').style.width = Math.min(100, ld * 100 * 4) + '%';   // çubuk: %25 = dolu
 }
 
 /* ---------------------------------------------------------------- 03 harita */
@@ -800,11 +827,17 @@ let toastT; function toast(m, err) { const t = $('#toast'); t.textContent = m; t
 
 /* ---------------------------------------------------------------- 08 kapanış */
 function showClosing() {
-  const c = S.D.series.counts, L = c.t.length - 1, un = S.D.by_role?.unseen;
-  $('#c-bl').textContent = fmt(c.blocked[L]); $('#c-an').textContent = fmt(c.to_analyst[L]);
-  $('#c-ld').textContent = pct(c.to_analyst[L] / Math.max(1, c.connections[L]));
-  if (un && un.connections) { $('#c-un').textContent = pct(un.caught / un.connections);
-    $('#c-uns').textContent = `${fmt(un.caught)} / ${fmt(un.connections)} bağlantı durduruldu ya da analiste gitti (analiste: ${fmt(un.to_analyst)})`; }
+  const R = S.D.by_role || {}, z = {connections: 0, caught: 0, blocked: 0, to_analyst: 0};
+  const kn = R.known || z, un = R.unseen || z, no = R.normal || z, nd = R.newdev || z;
+  const atN = kn.connections + un.connections, atC = kn.caught + un.caught;
+  $('#c-at').textContent = atN ? pct2(atC / atN) : '—';
+  $('#c-ats').textContent = `${fmt(atC)} / ${fmt(atN)} saldırı bağlantısı durduruldu (${fmt(kn.blocked + un.blocked)}) ya da analiste gitti (${fmt(kn.to_analyst + un.to_analyst)})`;
+  $('#c-un').textContent = un.connections ? pct2(un.caught / un.connections) : '—';
+  $('#c-uns').textContent = `${fmt(un.caught)} / ${fmt(un.connections)} bağlantı; modelin "tanımıyorum" dediği: ${fmt(un.to_analyst)}`;
+  $('#c-fa').textContent = no.connections ? pct2(no.caught / no.connections) : '—';
+  $('#c-fas').textContent = `${fmt(no.caught)} / ${fmt(no.connections)} bilinen normal cihaz bağlantısı boşuna analiste gitti`;
+  $('#c-nd').textContent = nd.connections ? fmt(nd.caught) : '—';
+  $('#c-nds').textContent = nd.connections ? `${fmt(nd.connections)} bağlantının ${pct2(nd.caught / nd.connections)}'i: sistem tanımadığı cihazı sordu` : '';
   $('#closing').classList.add('show');
 }
 function hideClosing() { $('#closing').classList.remove('show'); }

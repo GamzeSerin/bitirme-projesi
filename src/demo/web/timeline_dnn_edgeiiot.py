@@ -37,9 +37,12 @@ Analist kararı: alerts.status ('acik' → 'saldiri_onay' / 'yanlis_alarm' / 'in
 analyst_note.
 
 Simurg arayüzü için eklenenler (04.12.2026; hepsi tam paketlerden, seyreltmeden önce):
-  series.counts   saniye başına BİRİKİMLİ sayılar: paket, bağlantı, engellendi, analiste giden, normal (canlı sayaçlar).
-                  Bağlantı, ilk paketinin sunum zamanında sayılır; "analiste" ve "engellendi" aynı bağlantıda birlikte
-                  olabilir (yukarıda), "normal" ikisi de olmayan bağlantıdır.
+  series.counts   saniye başına BİRİKİMLİ sayılar: paket, bağlantı, engellendi, analiste giden, normal; rol başına
+                  bağlantı ve yakalanan (<rol>_conn, <rol>_caught). Bağlantı (kaynak, anahtar) başına BİR KEZ, ilk paketinin
+                  sunum zamanında sayılır (sahneye bölünme çift saymaz); "analiste" ve "engellendi" aynı bağlantıda birlikte
+                  olabilir, "normal" ikisi de olmayandır. yakalandı = engellendi VEYA analiste = bağlantı kuralı (flagged).
+                  Arayüzün üç göstergesi (04.12.2026): saldırı yakalama = (known+unseen)_caught / (known+unseen)_conn;
+                  normal trafikte yanlış alarm = normal_caught / normal_conn; yeni cihaz = newdev_caught (newdev_conn içinde).
   series.signal   saniye başına (son 1 sn) alarm_margin ve guard_margin'in %95'liği. İkisi de eşiğe uzaklıktır, kalibrasyon
                   IQR'si biriminde; 0 = eşik (alarm: anlaşmazlık > kalibrasyonun %95'i; bekçi: enerji eşiği). Arayüzün
                   sapma grafiği bu iki seriyi ve 0 çizgisini çizer.
@@ -229,15 +232,21 @@ def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_sc
                       "warn": bool(ar > ALERT_HI and ns > NOVEL_HI)})
 
     # ---- Simurg: birikimli sayaçlar ve iki sinyal (saniyelik, tam veriden; docstring)
+    # Bağlantı TEK KEZ sayılır: (kaynak, bağlantı anahtarı) başına, sahnelerden bağımsız (normal kaynaklar 4 sahneye
+    # bölündüğünden bir bağlantı iki sahnede görünebilir). Sonuç bütün paketlerinden; ilk paketinin zamanında sayılır.
+    # yakalandı = engellendi VEYA analiste = veritabanındaki bağlantı kuralı (flagged), terminal özetiyle aynı.
     secs = np.arange(0, int(np.ceil(total)) + 1)
-    cb = np.array([c["blocked"] for c in all_conn], bool)
-    order = np.argsort(ct, kind="stable")
-    cts, cfs, cbs = ct[order], cf[order], cb[order]
-    upto = np.searchsorted(cts, secs, side="right")
-    cum = lambda m: np.concatenate([[0], np.cumsum(m)])[upto]
+    gc = pk.groupby(["source_id", "conn_key"]).agg(t0=("t", "min"), unk=("_unk", "any"), sal=("_sal", "any")).reset_index()
+    gc["role"] = gc["source_id"].map(role_of)
+    gc = gc.sort_values("t0", kind="stable")
+    upto = np.searchsorted(gc["t0"].to_numpy(), secs, side="right")
+    cum = lambda m: np.concatenate([[0], np.cumsum(np.asarray(m, int))])[upto].tolist()
+    gu, gs = gc["unk"].to_numpy(bool), gc["sal"].to_numpy(bool)
     counts = {"t": secs.tolist(), "packets": np.searchsorted(pt, secs, side="right").tolist(),
-              "connections": upto.tolist(), "blocked": cum(cbs).tolist(), "to_analyst": cum(cfs).tolist(),
-              "normal": cum(~cbs & ~cfs).tolist()}
+              "connections": upto.tolist(), "blocked": cum(gs), "to_analyst": cum(gu), "normal": cum(~gs & ~gu)}
+    for role in ("normal", "newdev", "known", "unseen"):
+        m = (gc["role"] == role).to_numpy()
+        counts[f"{role}_conn"], counts[f"{role}_caught"] = cum(m), cum(m & (gu | gs))
     am_all, gm_all = pk["alarm_margin"].to_numpy(float), pk["guard_margin"].to_numpy(float)
     sig = {"t": secs.tolist(), "disagree_q95": [], "energy_q95": []}
     for s in secs:
@@ -247,13 +256,12 @@ def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_sc
             v = v[np.isfinite(v)]
             sig[k_].append(round(float(np.quantile(v, 0.95)), 3) if len(v) else None)
 
-    # rol başına bağlantı özeti (kapanış ekranı): yakalandı = engellendi VEYA analiste gitti
+    # rol başına bağlantı özeti (üst satırdaki üç gösterge ve kapanış ekranı)
     by_role = {}
     for role in ("normal", "newdev", "known", "unseen"):
-        rc = [c for c in all_conn if c["role"] == role]
-        by_role[role] = {"connections": len(rc), "blocked": sum(c["blocked"] for c in rc),
-                         "to_analyst": sum(c["to_analyst"] for c in rc),
-                         "caught": sum(c["blocked"] or c["to_analyst"] for c in rc)}
+        r = gc[gc["role"] == role]
+        by_role[role] = {"connections": int(len(r)), "blocked": int(r["sal"].sum()), "to_analyst": int(r["unk"].sum()),
+                         "caught": int((r["unk"] | r["sal"]).sum())}
 
     # ---- çizim için seyreltme (sayaçlar yukarıdaki tam sayılardan gelir): NORMAL dışı kararlar hep kalır
     keep = []
