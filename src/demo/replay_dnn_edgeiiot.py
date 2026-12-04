@@ -67,6 +67,7 @@ class Scenario:
         d = os.path.join(bundle, family)
         if not os.path.isdir(d):
             raise SystemExit(f"Pakette '{family}' yok: {sorted(os.listdir(bundle))}")
+        self.dir = d
         self.meta = json.load(open(os.path.join(d, "meta.json"), encoding="utf-8"))
         self.model = joblib.load(os.path.join(d, "model.joblib"))
         self.known = self.meta["known_classes"]
@@ -99,9 +100,10 @@ def family_of(label):
         return None
 
 
-def load_sources(specs, max_packets, scen):
-    """--pcap YOL:ETİKET → birleşik olay tablosu (göreli zamana göre sıralı)."""
-    frames = []
+def load_sources(specs, max_packets, scen, keep_matrix=False):
+    """--pcap YOL:ETİKET → birleşik olay tablosu (göreli zamana göre sıralı).
+    keep_matrix: modelin girdisini de döndür (XAI için); ev["_xi"] satırın matristeki yeri."""
+    frames, mats, base = [], [], 0
     for spec in specs:
         path, _, label = spec.rpartition(":")
         if not path:
@@ -110,7 +112,10 @@ def load_sources(specs, max_packets, scen):
         meta, X = extract(path, max_packets)
         keep = (protocol_of(meta) != "udp").to_numpy()
         meta, X = meta[keep].reset_index(drop=True), X[keep].reset_index(drop=True)
-        dec = scen.decide(model_matrix(X, scen.meta["condition"]))
+        Xc = model_matrix(X, scen.meta["condition"])
+        dec = scen.decide(Xc)
+        if keep_matrix:
+            mats.append(Xc.to_numpy(np.float32))
         t = meta["frame.time_epoch"].to_numpy(float)
         df = pd.DataFrame({"t_rel": t - np.nanmin(t), "source": os.path.basename(path), "true_label": label,
                            "true_family": family_of(label), "frame": meta["frame.number"].astype(int),
@@ -121,11 +126,46 @@ def load_sources(specs, max_packets, scen):
                                       .fillna(0).astype(int).to_numpy(),
                            "tcp_len": X["tcp.len"].astype(int).to_numpy()})
         df = pd.concat([df, dec], axis=1)
+        df["_xi"] = np.arange(base, base + len(df))
+        base += len(df)
         frames.append(df)
         print(f"  {os.path.basename(path)} ({label}): {len(df)} paket (UDP atıldı: {int((~keep).sum())}), "
               f"{time.perf_counter() - t0:.1f} sn")
     ev = pd.concat(frames, ignore_index=True).sort_values("t_rel", kind="stable").reset_index(drop=True)
-    return ev
+    return (ev, np.concatenate(mats)) if keep_matrix else ev
+
+
+def explain_alerts(ev, Xall, scen, twin_cf=False, max_alerts=0):
+    """Analiste giden bağlantılar (içerikli ALARM/KONTROL paketi olan) için açıklama: bağlantının en şüpheli içerikli
+    paketi (ALARM varsa en yüksek anlaşmazlık payı, yoksa en yüksek enerji payı) xai_demo ile açıklanır.
+    Aynı vektör bir kez hesaplanır (önbellek). Dönüş: {(kaynak, bağlantı): açıklama}."""
+    import time as _t
+
+    import twin_reference_dnn_edgeiiot as tw
+    from xai_demo_dnn_edgeiiot import Explainer
+    exp = Explainer(scen)
+    if not exp.refs:
+        print("  ! İkiz referansı yok (<paket>/<AİLE>/twin_refs/<kural>/twin_ref.npz): ikiz kontrolü boş kalır")
+    unk = ev[(ev["tcp_len"] > 0) & ev["decision"].isin(["ALARM", "KONTROL"])].copy()
+    unk["_m"] = np.where(unk["decision"] == "ALARM", unk["alarm_margin"] + 1e6, unk["guard_margin"])
+    rep = (unk.sort_values("_m", ascending=False).drop_duplicates(["source", "conn"])
+           .rename(columns={"_xi": "xi", "_m": "m"}))
+    if max_alerts:
+        rep = rep.head(max_alerts)
+    hashes = tw.row_hash(Xall[rep["xi"].to_numpy()])
+    cache, out, t0 = {}, {}, _t.perf_counter()
+    for n, (r, h) in enumerate(zip(rep.itertuples(index=False), hashes)):
+        key = (int(h), r.decision)
+        if key not in cache:
+            cache[key] = exp.explain(Xall[r.xi], r.decision, twin_cf=twin_cf)
+        e = dict(cache[key])
+        e["packet"] = {"decision": r.decision, "t_rel": round(float(r.t_rel), 3), "frame": int(r.frame)}
+        out[(r.source, r.conn)] = e
+        if (n + 1) % 200 == 0:
+            print(f"  açıklama {n + 1}/{len(rep)} ({len(cache)} tekil vektör, {_t.perf_counter() - t0:.0f} sn)")
+    print(f"  Açıklama: {len(out)} bağlantı, {len(cache)} tekil vektör, {exp.calls} model satırı, "
+          f"{_t.perf_counter() - t0:.0f} sn; ikiz havuzu {len(exp.refs)}")
+    return out
 
 
 def connection_ids(ev):
@@ -210,11 +250,17 @@ def main():
     p.add_argument("--db", nargs="?", const="", default=None,
                    help="Veritabanına yaz (adres verilmezse .env'deki DATABASE_URL)")
     p.add_argument("--note", default=None, help="Veritabanındaki oynatma kaydına not")
+    p.add_argument("--no-xai", action="store_true", help="--db ile açıklamaları (XAI-2/XAI-3/ikiz) hesaplama")
+    p.add_argument("--twin-cf", action="store_true",
+                   help="karşı-olgunun ikiz kontrolünü de yaz (README: yalnız karşı-olgu ölçütü sağlanırsa)")
+    p.add_argument("--xai-max", type=int, default=0, help="en fazla bu kadar bağlantıyı açıkla (0 = hepsi)")
     args = p.parse_args()
 
     scen = Scenario(args.bundle, args.scenario)
     print(f"Senaryo {args.scenario}: model bilinen sınıflar {scen.known}; görülmemiş {scen.meta['unseen_fine_labels']}")
-    ev = load_sources(args.pcap, args.max_packets, scen)
+    want_xai = args.db is not None and not args.no_xai
+    loaded = load_sources(args.pcap, args.max_packets, scen, keep_matrix=want_xai)
+    ev, Xall = loaded if want_xai else (loaded, None)
 
     if args.live or args.speed:
         start = time.perf_counter()
@@ -229,7 +275,7 @@ def main():
                 print(f"[{r.t_rel:8.2f} sn] {r.decision:7s} {r.src} → {r.dst}:{r.dport}  ({r.true_label}) {why}")
     rows = summarize(ev, scen)
     if args.events:
-        ev.to_json(args.events, orient="records", lines=True, force_ascii=False)
+        ev.drop(columns="_xi", errors="ignore").to_json(args.events, orient="records", lines=True, force_ascii=False)
         print(f"Olaylar: {args.events} ({len(ev)} satır)")
     if args.db is not None:
         import db_dnn_edgeiiot as dbm
@@ -238,8 +284,13 @@ def main():
         dbm.init(db)
         unseen = scen.meta["unseen_family"]
         kinds = {s: kind_of(f, unseen) for s, f in ev.groupby("source")["true_family"].first().items()}
-        run_id, n_conn, n_alert = dbm.save_run(db, ev.assign(conn=connection_ids(ev)), scen, args.bundle,
-                                               args.max_packets, kinds, args.note)
+        evc = ev.assign(conn=connection_ids(ev))
+        expl = None
+        if want_xai:
+            print("\nAçıklamalar (XAI-2 Shapley, XAI-3 karşı-olgu, ikiz; analiste giden bağlantılar):")
+            expl = explain_alerts(evc, Xall, scen, twin_cf=args.twin_cf, max_alerts=args.xai_max)
+        run_id, n_conn, n_alert = dbm.save_run(db, evc.drop(columns="_xi", errors="ignore"), scen, args.bundle,
+                                               args.max_packets, kinds, args.note, explanations=expl)
         db.close()
         print(f"Veritabanı ({dbm.safe_url(url)}): oynatma {run_id}; {len(ev)} paket, {n_conn} bağlantı, "
               f"analiste giden {n_alert}")

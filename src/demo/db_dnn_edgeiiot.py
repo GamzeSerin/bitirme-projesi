@@ -201,7 +201,7 @@ def connection_table(ev):
 
 
 # ---------------------------------------------------------------- oynatmayı yaz
-def save_run(db, ev, scen, bundle, max_packets, kinds, note=None):
+def save_run(db, ev, scen, bundle, max_packets, kinds, note=None, explanations=None):
     """ev: replay'in olay tablosu (conn sütunuyla). kinds: kaynak → 'normal' / 'bilinen' / 'görülmemiş'. Dönüş: run_id."""
     m = scen.meta
     run_id = db.insert("runs", {"bundle": os.path.abspath(bundle), "scenario": m["unseen_family"],
@@ -234,9 +234,13 @@ def save_run(db, ev, scen, bundle, max_packets, kinds, note=None):
     rule = ((ev["decision"] != "NORMAL") & (ev["tcp_len"] > 0)) | (ev["decision"] == "SALDIRI")
     first = ev[rule].groupby(["source", "conn"])["t_rel"].min()
     inv = {v: k for k, v in sid.items()}
+    explanations = explanations or {}
     alerts = pd.DataFrame([{"run_id": run_id, "connection_id": cid, "t_rel": float(first[(inv[s], ck)]),
-                            "kind": reason, "status": "acik"} for cid, s, ck, reason in flagged],
-                          columns=["run_id", "connection_id", "t_rel", "kind", "status"])
+                            "kind": reason, "status": "acik",
+                            "explanation": (json.dumps(explanations[(inv[s], ck)], ensure_ascii=False)
+                                            if (inv[s], ck) in explanations else None)}
+                           for cid, s, ck, reason in flagged],
+                          columns=["run_id", "connection_id", "t_rel", "kind", "status", "explanation"])
     if len(alerts):
         db.insert_many("alerts", alerts)
     db.commit()

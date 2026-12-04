@@ -6,6 +6,9 @@ Uyarı vektörleri: verilen PCAP'ler paketteki modelle değerlendirilir (replay 
 Her beraberlik kuralının referansında (--refs <dir>/<kural>/<AİLE>/twin_ref.npz) her vektör için: birebir eşi var mı, eşin
 etiketi, en yakın örneğin etiketi. Uyum = beş referansta cevabın aynı olduğu oran (tekil ve paket ağırlıklı; kaynak başına).
 Ölçütler README'de: (1) eşi var/yok ≥ %99, (2) eşin etiketi ≥ %99, (3) en yakın örnek etiketi ≥ %95.
+--cf: aynı ölçüm XAI-3'ün karşı-olgu vektörleri için (README "XAI-3 karşı-olgu vektörlerinin ikiz kontrolü"): kaynak
+başına en fazla 1.500 tekil uyarı vektörü (tohum 42), karşı-olgu xai_demo_dnn_edgeiiot.Explainer.counterfactual ile;
+ölçüt: eşi var / yok cevabı ≥ %99 beş havuzda aynı → twin_sensitivity_cf_<AİLE>.json
 
   python src/demo/twin_sensitivity_dnn_edgeiiot.py --bundle ~/Desktop/demo/demo_bundle_usage --scenario WEB \\
       --refs ~/Downloads/twin_ref_rules --pcap "$P/Normal_Temperature_and_Humidity.pcap:Normal" ...
@@ -63,11 +66,15 @@ def main():
     p.add_argument("--pcap", action="append", required=True)
     p.add_argument("--max-packets", type=int, default=20000)
     p.add_argument("--out", default=None)
+    p.add_argument("--cf", action="store_true", help="karşı-olgu vektörleri için ölç")
+    p.add_argument("--cf-per-source", type=int, default=1500)
     a = p.parse_args()
     scen = Scenario(os.path.expanduser(a.bundle), a.scenario)
     X, src = alert_vectors(a.pcap, a.max_packets, scen)
     h = tw.row_hash(X)
     uniq, first, n_pk = np.unique(h, return_index=True, return_counts=True)
+    if a.cf:
+        return cf_sensitivity(a, scen, X, src, uniq, first)
     print(f"Uyarı paketi {len(X)}, tekil vektör {len(uniq)}")
     recs = []
     for tie in TIES:
@@ -120,6 +127,61 @@ def main():
                                           "agreement_packet_weighted", "criteria", "decision")}, indent=2, ensure_ascii=False))
     print("Kaynak başına:", json.dumps(res["by_source"], ensure_ascii=False))
     print("Yazıldı:", out)
+
+
+def cf_sensitivity(a, scen, X, src, uniq, first):
+    import time
+
+    from xai_demo_dnn_edgeiiot import Explainer
+    rng = np.random.default_rng(42)
+    pick = []
+    for s_ in sorted(set(src[first])):
+        ix = first[src[first] == s_]
+        pick += list(rng.choice(ix, a.cf_per_source, replace=False) if len(ix) > a.cf_per_source else ix)
+    pick = np.array(sorted(pick))
+    exp = Explainer(scen)
+    dec = scen.decide(pd.DataFrame(X[pick], columns=scen.meta["features"]))["decision"].to_numpy()
+    t0, cfs, info = time.perf_counter(), [], []
+    for n, (i, d) in enumerate(zip(pick, dec)):
+        c, xc = exp.counterfactual(X[i])
+        cfs.append(xc)
+        info.append({"source": src[i], "decision": d, "steps": len(c["steps"]), "reached_normal": c["reached_normal"],
+                     "changed": bool(c["steps"])})
+        if (n + 1) % 250 == 0:
+            print(f"  karşı-olgu {n + 1}/{len(pick)} ({time.perf_counter() - t0:.0f} sn)")
+    CF = np.stack(cfs)
+    rows = []
+    for tie in TIES:
+        ref = tw.load_ref(os.path.join(os.path.expanduser(a.refs), tie, a.scenario))
+        hcf = tw.row_hash(CF)
+        pos = np.minimum(np.searchsorted(ref["hash"], hcf), len(ref["hash"]) - 1)
+        hit = ref["hash"][pos] == hcf
+        for k in range(len(CF)):
+            rows.append({"tie": tie, "v": k, "found": bool(hit[k]),
+                         "label": str(ref["known_classes"][ref["label"][pos[k]]]) if hit[k] else None,
+                         **info[k]})
+    df = pd.DataFrame(rows).rename(columns={"v": "h"})
+    allf = df["h"].map(df.groupby("h")["found"].all())
+    ag = agree(df, "found")
+    by_src = {s_: {"n": int(g["h"].nunique()), "found_agreement": agree(g, "found"),
+                   "reached_normal": round(float(g[g["tie"] == TIES[0]]["reached_normal"].mean()), 4)}
+              for s_, g in df.groupby("source")}
+    d0 = df[df["tie"] == TIES[0]]
+    res = {"scenario": a.scenario, "n_cf_vectors": int(len(CF)), "per_source_cap": a.cf_per_source,
+           "reached_normal": round(float(d0["reached_normal"].mean()), 4),
+           "mean_steps": round(float(d0["steps"].mean()), 3), "unchanged": int((~d0["changed"]).sum()),
+           "found_share_by_rule": df.groupby("tie")["found"].mean().round(5).to_dict(),
+           "agreement_found": ag, "label_agreement_if_found_in_all": agree(df, "label", allf),
+           "n_found_in_all": int(df[allf]["h"].nunique()), "by_source": by_src,
+           "criterion": {"value": ag, "need": 0.99, "met": ag >= 0.99},
+           "decision": ("karşı-olgu için de k/5 gösterimi (replay --twin-cf)" if ag >= 0.99
+                        else "karşı-olgunun ikiz kontrolü kartta GÖSTERİLMEZ")}
+    out = a.out or f"outputs/dnn_edgeiiot/demo/twin_sensitivity_cf_{a.scenario}.json"
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", encoding="utf-8") as fh:
+        json.dump(res, fh, indent=2, ensure_ascii=False)
+    print(json.dumps(res, indent=2, ensure_ascii=False))
+    print("Yazıldı:", out, f"({time.perf_counter() - t0:.0f} sn)")
 
 
 if __name__ == "__main__":

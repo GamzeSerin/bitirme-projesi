@@ -808,6 +808,34 @@ Okuma:
 (5 olası havuzun 5'inde)", "eşi var (5/5)" ya da "belirsiz (k/5)" der. Belirsizlik gizlenmez; bu veride vektörlerin
 %99,95'i "5'inde de yok". Model, eşikler ve demo sonuçları değişmez; yeniden eğitim gerekmez.
 
+**Karar (kullanıcı, 04.12.2026):** beş havuzun referansı birlikte pakete girer (`<AİLE>/twin_refs/<kural>/twin_ref.npz`);
+analist kartı uyarı paketi için "yenilik: bu trafik eğitimde hiç görülmedi (5 olası havuzun 5'inde birebir eşi yok)",
+"eğitimde birebir eşi var (5/5)" ya da "belirsiz (k/5)" der; en yakın örnek gösterilmez; yeniden eğitim yok. Model, eşikler
+ve demo sonuçları değişmez. Tek havuz denetimi (check_bundle) bu kullanımda yalnız özellik sırası ve bilinen sınıflara bakar
+(havuzlar tanım gereği paketinkinden ayrışır).
+
+### XAI-3 karşı-olgu vektörlerinin ikiz kontrolü: havuz belirsizliği. Analiz planı (sonuçlardan ÖNCE yazıldı, 04.12.2026)
+
+**Neden:** XAI-3'ün ikiz kontrolü asıl olarak karşı-olgusal (değiştirilmiş) vektöre uygulanır: "önerilen değişiklikle
+oluşan vektör eğitimdeki gerçek trafikte birebir var mı?" (değişiklik gerçekçi mi). Uyarı vektörlerinde ölçülen uyum
+karşı-olgular için geçerli olmayabilir: karşı-olgu normal trafiğin yüzdeliklerine doğru çekildiği için eğitimdeki
+vektörlere daha çok düşebilir, orada havuz farkı (beraberlik) daha çok etkiler.
+
+**Karşı-olgu (demo):** analiste giden paketi NORMAL kararına döndüren en az değişiklik; açgözlü arama, tezdeki XAI-3 ile aynı
+araç (her adımda değişmemiş bir özellik bilinen NORMAL eğitim trafiğinin %5 … %95 yüzdeliklerinden birine çekilir; paketin
+`grid.npy`'si), yön ters: amaç pay m = max(anlaşmazlık payı, enerji payı, saldırı payı) ≤ 0 (saldırı payı = log en olası
+saldırı sınıfı − log BENIGN; üçü de ≤ 0 ⇔ karar NORMAL). En fazla 6 adım. NORMAL'e ulaşamazsa en düşük payın vektörü.
+Kod: `src/demo/xai_demo_dnn_edgeiiot.py` (replay ile aynı).
+
+**Yöntem:** uyarı vektörleri önceki ölçümle aynı (WEB, 6 PCAP, içerikli ALARM/KONTROL, tekil). Karşı-olgu araması pahalı
+olduğu için kaynak başına en fazla 1.500 tekil vektör (tohum 42, rastgele; daha azsa tamamı). Her karşı-olgu vektörü için beş
+havuzda birebir eşi var mı; uyum = beş havuzda cevabın aynı olduğu oran (tekil); ayrıca NORMAL'e ulaşan karşı-olgu oranı,
+adım sayısı ve kural başına eşi bulunan oran raporlanır.
+
+**Başarı ölçütü (önceden):** karşı-olgu vektörlerinin en az %99'unda eşi var / yok cevabı beş havuzda aynı. Sağlanırsa XAI-3
+kartında karşı-olgu için de "k/5" gösterimi kullanılır (replay `--twin-cf`). Sağlanmazsa karşı-olgunun ikiz kontrolü kartta
+GÖSTERİLMEZ (yalnız değişiklikler ve ulaşılan karar). Etiket uyumu (beşinde de eşi olanlarda) bilgi için raporlanır.
+
 ## Zaman bölmesinde iki sinyal kuralı. Analiz planı (sonuçlardan ÖNCE yazıldı, 29.10.2026)
 
 Soru: Tezin ana sonucu (iki sinyal kuralı; koşul C, q = %5'te sessiz kaçış %2,52 → %0,53) rastgele bölmeyle ölçüldü. Kapalı kümede

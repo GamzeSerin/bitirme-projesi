@@ -171,7 +171,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .note{font:400 12px/1.55 var(--body);color:var(--muted);background:var(--panel2);border-radius:10px;padding:12px 14px;margin-top:22px}
 .empty{border:1px dashed var(--line2);border-radius:10px;padding:18px;color:var(--muted);font:400 13px/1.6 var(--body)}
 .empty b{color:var(--text);font-weight:500}
-.shap{display:grid;grid-template-columns:150px 1fr 64px;gap:10px;align-items:center;margin-bottom:9px;font:400 12px var(--mono)}
+.shap{display:grid;grid-template-columns:210px 1fr 58px;gap:10px;align-items:center;margin-bottom:9px;font:400 12px var(--mono)}
 .shap .bar{position:relative;height:14px}
 .shap .bar i{position:absolute;top:0;bottom:0;border-radius:3px}
 .shap .bar:before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line2)}
@@ -758,30 +758,55 @@ const TAB = {
         <br><br><span class="mono" style="font-size:11px">Değerler eşiğe uzaklıktır, kalibrasyon IQR'si biriminde; 0'ın üstü eşik aşıldı demektir.</span></div>`;
   },
   xai2(a, ex) {
-    const sh = ex.shap || ex.xai2;
+    const sh = ex.shap;
     if (!Array.isArray(sh) || !sh.length) return emptyX('SHAP', 'Kararı en çok etkileyen 5–6 özellik ve etki yönleri');
-    const top = [...sh].sort((p, q) => Math.abs(q.contrib) - Math.abs(p.contrib)).slice(0, 6), mx = Math.max(...top.map(r => Math.abs(r.contrib)));
-    return `<div class="q">Kararı en çok hangi özellikler etkiledi?</div>` + top.map(r => {
+    const mx = Math.max(...sh.map(r => Math.abs(r.contrib)), 1e-9);
+    const sig = ex.signal === 'enerji' ? 'enerji (tanımazlık)' : 'üye anlaşmazlığı';
+    return `<div class="q">Bu paketin ${sig} payını en çok hangi özellikler yükseltti?</div>` + sh.map(r => {
       const w = Math.abs(r.contrib) / mx * 50, pos = r.contrib >= 0;
-      return `<div class="shap"><div title="${esc(r.feature)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.feature)}</div>
+      return `<div class="shap"><div title="${esc(r.feature)} = ${esc(r.value)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.feature)} <span style="color:${C.dim}">= ${fmtv(r.value)}</span></div>
         <div class="bar"><i style="${pos ? `left:50%;width:${w}%;background:${C.red}` : `right:50%;width:${w}%;background:${C.blue}`}"></i></div>
-        <div style="text-align:right;color:${pos ? C.red : C.blue}">${num(r.contrib, 3)}</div></div>`; }).join('') +
-      `<div class="note"><span style="color:${C.red}">■</span> kararı şüpheye iten · <span style="color:${C.blue}">■</span> normale çeken. ${r0(ex.shap_note)}</div>`;
+        <div style="text-align:right;color:${pos ? C.red : C.blue}">${num(r.contrib, 2)}</div></div>`; }).join('') +
+      `<div class="note"><span style="color:${C.red}">■</span> şüpheye iten · <span style="color:${C.blue}">■</span> normale çeken.
+        Katkılar eşiğe uzaklık biriminde (kalibrasyon IQR'si); bütün özelliklerin toplamı, bu paketin payı (${num(ex.shap_total)})
+        ile bilinen normal trafiğin ortalama payı (${num(ex.shap_base)}) arasındaki farka eşittir. Permütasyon Shapley, tezdeki XAI-2 ile aynı yöntem.
+        Açıklanan paket: bağlantının en şüpheli içerikli paketi${ex.packet ? ` (${esc(ex.packet.decision)}, kayıtta ${num(ex.packet.t_rel, 1).replace('+', '')} sn)` : ''}.</div>`;
   },
   xai3(a, ex) {
-    const cf = ex.counterfactual || ex.xai3?.counterfactual, tw = ex.twin || ex.xai3?.twin;
-    if (!cf && !tw) return emptyX('Karşı-olgu ve ikiz kontrolü', 'Hangi değer değişseydi karar normale dönerdi; eğitimde aynısı var mı');
-    let h = `<div class="sub2">COUNTERFACTUAL</div>`;
-    h += Array.isArray(cf) && cf.length ? cf.map(r => `<div class="cf"><span>${esc(r.feature)}</span><span style="color:${C.dim}">${esc(r.from)} →</span><span style="color:${C.green}">${esc(r.to)}</span></div>`).join('')
-      : `<div class="empty">Bu uyarı için karşı-olgu bulunamadı.</div>`;
-    h += `<div class="sub2" style="margin-top:18px">TWIN CHECK</div>`;
-    h += tw ? `<div class="dlist"><div><span>Eğitimde ikiz</span>${tw.found ? `<b style="color:${C.amber}">VAR</b>` : `<b style="color:${C.turq}">YOK</b>`}</div>
-      ${tw.label ? `<div><span>İkizin etiketi</span>${esc(tw.label)}</div>` : ''}${tw.distance != null ? `<div><span>En yakın uzaklık</span>${num(tw.distance, 3)}</div>` : ''}</div>
-      <div class="note">${tw.found ? 'Eğitimde bire bir aynı özellik vektörü var: model bunu "görmüş" olabilir, karar ezber riskine karşı dikkatle okunmalı.' : 'Eğitimde aynısı yok: bu, model için gerçekten yeni bir örnek.'}</div>`
-      : `<div class="empty">İkiz kontrolü bu uyarı için yok.</div>`;
+    const cf = ex.counterfactual, tw = ex.twin || {};
+    if (!cf && !tw.alert) return emptyX('Karşı-olgu ve ikiz kontrolü', 'Hangi değer değişseydi karar normale dönerdi; bu trafik eğitimde görüldü mü');
+    let h = `<div class="sub2">YENİLİK · EĞİTİMDE GÖRÜLDÜ MÜ?</div>` + twinAlert(tw.alert);
+    h += `<div class="sub2" style="margin-top:20px">KARŞI-OLGU · NE DEĞİŞSEYDİ NORMAL DERDİ?</div>`;
+    if (!cf) h += `<div class="empty">Karşı-olgu bu uyarı için hesaplanmadı.</div>`;
+    else {
+      h += cf.steps.length ? cf.steps.map(r => `<div class="cf"><span>${esc(r.feature)}</span><span style="color:${C.dim}">${fmtv(r.from)} →</span><span style="color:${C.green}">${fmtv(r.to)}</span></div>`).join('')
+        : `<div class="empty">Değişiklik gerekmedi.</div>`;
+      h += `<div class="note" style="margin-top:10px">${cf.reached_normal
+        ? `Bu ${cf.steps.length} değişiklikle model paketi <b style="color:${C.green}">NORMAL</b> sayardı.`
+        : `En fazla ${cf.steps.length} değişiklikle NORMAL'e dönmedi; ulaşılan karar <b>${esc(cf.final_decision)}</b>.`}
+        Yeni değerler bilinen normal eğitim trafiğinin yüzdeliklerinden (%5 … %95); tezdeki XAI-3 araması, yön ters.
+        ${tw.cf ? '<br><br>' + twinCf(tw.cf) : ''}</div>`;
+    }
     return h;
   }
 };
+function twinAlert(t) {
+  if (!t) return `<div class="empty">İkiz kontrolü bu senaryo için yok (pakette twin_refs bulunamadı).</div>`;
+  const foot = `<br><span class="mono" style="font-size:11px">Eğitim havuzu birebir yeniden kurulamadığı için ${t.n} olası havuzda bakılıyor (README, #15).</span>`;
+  const labs = Object.entries(t.labels || {}).map(([k, v]) => `${esc(k)} (${v})`).join(', ');
+  if (t.k === 0) return `<div class="sc on" style="text-align:left;padding:14px 16px;border-color:var(--turq);background:rgba(39,214,192,.08);color:var(--turq)"><b>YENİLİK</b>
+    <small style="display:block;color:var(--text);margin-top:4px">Bu trafik eğitimde hiç görülmedi: ${t.n} olası eğitim havuzunun hiçbirinde birebir aynısı yok.</small></div><div class="note" style="margin-top:8px">Model bunu ezberden değil, tanımadığı için analiste getirdi.${foot}</div>`;
+  if (t.k === t.n) return `<div class="sc" style="text-align:left;padding:14px 16px;color:var(--amber);border-color:var(--amber)"><b>EĞİTİMDE GÖRÜLDÜ (${t.k}/${t.n})</b>
+    <small style="display:block;color:var(--text);margin-top:4px">Birebir aynısı eğitimde var${labs ? '; eğitimdeki etiketi: ' + labs : ''}.</small></div><div class="note" style="margin-top:8px">Model bu vektörü görmüş; şüphe ezberle değil, etiket belirsizliğiyle ilgili olabilir.${foot}</div>`;
+  return `<div class="sc" style="text-align:left;padding:14px 16px;color:var(--muted)"><b>BELİRSİZ (${t.k}/${t.n})</b>
+    <small style="display:block;color:var(--text);margin-top:4px">${t.n} olası eğitim havuzunun ${t.k}'sında birebir aynısı var${labs ? ' (' + labs + ')' : ''}.</small></div><div class="note" style="margin-top:8px">Eğitimde görülüp görülmediği kesin söylenemiyor.${foot}</div>`;
+}
+function twinCf(t) {
+  if (t.k === 0) return `<b>Karşı-olgu vektörü eğitimde birebir yok (0/${t.n}):</b> değişiklik modelin karar sınırını gösteriyor, gerçek bir trafik örneği değil.`;
+  if (t.k === t.n) return `<b>Karşı-olgu vektörü eğitimdeki gerçek trafikte birebir var (${t.k}/${t.n}):</b> önerilen değişiklik gerçekçi.`;
+  return `<b>Karşı-olgu vektörü belirsiz (${t.k}/${t.n}):</b> olası havuzların ${t.k}'sında birebir var.`;
+}
+const fmtv = v => v == null ? '—' : (Math.abs(v) >= 1000 || Number.isInteger(v) ? fmt(v) : (+v).toLocaleString('tr-TR', {maximumFractionDigits: 3}));
 const r0 = s => s ? esc(s) : '';
 function emptyX(name, what) {
   return `<div class="empty"><b>${name} bu uyarı için henüz hesaplanmadı.</b><br>${what}, replay sırasında
