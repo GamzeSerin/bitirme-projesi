@@ -921,6 +921,11 @@ Kategori × gerçek rol (W = 60):
   yeni cihaz kaynağından gelme oranı %100; saldırı bu kategoriye hiç düşmedi.
 - Her iki yönde de kategoriler gerçek rolleri karıştırmadı; tek karışma beklenen bilinen ↔ görülmemiş karışması.
 
+Arayüz eki (04.12.2026, kullanıcı): "saldırı izi olmayan" olaylar ikiye ayrılır: hizmet kapısı ağın ilk normal döneminde
+(1. sahne) görüldüyse "bilinen cihazın tanımadık trafiği" (karar: bu trafiği normal say), görülmediyse "profilde olmayan cihaz"
+(yeni cihaz olabilir; karar: cihazı tanıt). Kapı oltasının ön sürümü; tam port profili gelince değiştirilir. Bu ayrım yukarıdaki
+sayıları değiştirmez (Run 3'te 4 normal cihaz olayı → bilinen cihaz, 7 Modbus olayı → profilde olmayan beklenir; doğrulanacak).
+
 Okuma: bağlantı düzeyinde analist 1.780 kayıt görürdü; olay düzeyinde 13 (W = 60). Yükün çoğu tek bir görülmemiş saldırı
 olayıydı. Kalan yük: 7 yeni cihaz olayı ("cihazı tanıt" ile kapanması beklenir, TODO D) ve 4 yanlış alarm olayı.
 Beklenti (saldırı kaynaklarında yükün birkaç kat düşmesi) aşıldı: 11× ve 1.698×; Modbus'ta bağlantı sayısına yakın kalma

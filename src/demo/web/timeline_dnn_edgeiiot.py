@@ -65,7 +65,7 @@ import pandas as pd
 
 SCENES = [("normal", "Normal akış", None), ("known", "Bilinen saldırı", "known"),
           ("unseen", "Görülmemiş saldırı", "unseen"), ("newdev", "Yeni cihaz", "newdev")]
-STATUSES = {"acik", "saldiri_onay", "yanlis_alarm", "inceleniyor", "cihaz_tanit", "engelle"}
+STATUSES = {"acik", "saldiri_onay", "yanlis_alarm", "inceleniyor", "cihaz_tanit", "engelle", "normal_say"}
 MEMBERS = 32   # TabM topluluğundaki üye sayısı (k); konsey halkası
 DRIFT_WIN, ALERT_HI, NOVEL_HI = 10.0, 0.05, 0.10
 
@@ -142,7 +142,7 @@ def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_sc
                     ["id", "pcap", "label", "family", "kind", "n_packets"]), newdev_pattern)
     novel_col = has_column(db, "packets", "novel")
     mask_col = has_column(db, "packets", "dissent_mask")
-    pcols = ["source_id", "t_rel", "decision", "pred_class", "alarm_margin", "guard_margin", "disagree", "tcp_len",
+    pcols = ["source_id", "t_rel", "frame", "decision", "pred_class", "alarm_margin", "guard_margin", "disagree", "tcp_len",
              "conn_key"] + (["novel"] if novel_col else []) + (["dissent_mask"] if mask_col else [])
     pk = _df(db, f"SELECT {', '.join(pcols)} FROM packets WHERE run_id = ?", (run_id,), pcols)
     conn = _df(db, "SELECT id, source_id, conn_key, end_a, end_b, n_packets, n_content, n_saldiri, n_kontrol, n_alarm, "
@@ -242,7 +242,9 @@ def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_sc
     # bölündüğünden bir bağlantı iki sahnede görünebilir). Sonuç bütün paketlerinden; ilk paketinin zamanında sayılır.
     # yakalandı = engellendi VEYA analiste = veritabanındaki bağlantı kuralı (flagged), terminal özetiyle aynı.
     secs = np.arange(0, int(np.ceil(total)) + 1)
-    gc = pk.groupby(["source_id", "conn_key"]).agg(t0=("t", "min"), unk=("_unk", "any"), sal=("_sal", "any")).reset_index()
+    pk["_s0"] = pk["scene"] == 0
+    gc = pk.groupby(["source_id", "conn_key"]).agg(t0=("t", "min"), unk=("_unk", "any"), sal=("_sal", "any"),
+                                                   scene0=("_s0", "any")).reset_index()
     gc["role"] = gc["source_id"].map(role_of)
     gc = gc.sort_values("t0", kind="stable")
     inc_list = incidents(gc, conn, al, role_of, window=incident_window)
@@ -293,10 +295,10 @@ def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_sc
 
     devices = [{"source_id": int(r.id), "name": device_name(r.pcap), "role": r.role, "label": r.label,
                 "record_seconds": round(float(span.get(r.id, 0.0)), 1)} for r in src.itertuples(index=False)]
-    cols = ["t", "source_id", "decision", "pred_class", "alarm_margin", "guard_margin", "disagree", "tcp_len", "scene",
-            "dissent_mask"]
+    cols = ["t", "source_id", "frame", "decision", "pred_class", "alarm_margin", "guard_margin", "disagree", "tcp_len",
+            "scene", "dissent_mask"]
     packets = {c: tl[c].round(3).tolist() if tl[c].dtype.kind == "f" else tl[c].tolist() for c in cols}
-    for c in ("source_id", "tcp_len", "scene", "dissent_mask"):
+    for c in ("source_id", "frame", "tcp_len", "scene", "dissent_mask"):
         packets[c] = [int(x) for x in packets[c]]
     return _clean({"run": {"id": run[0], "scenario": run[1], "unseen_family": run[2], "known_classes": known,
                            "tau_alarm": run[4], "tau_guard": run[5], "n_packets": run[6], "members": MEMBERS,
@@ -353,8 +355,19 @@ def incidents(gc, conn, al, role_of, window=60.0):
     kısmen tanınamadı), yoksa "unfamiliar" (saldırı izi olmayan tanımadık trafik; yeni cihaz olabilir); yalnız SALDIRI'lı
     bağlantılar "known_blocked" (otomatik durduruldu). Bilinen ve görülmemiş saldırılar sistemin gözünden AYRILAMAZ
     (Run 3: Password %73,5 SALDIRI + %26,4 ALARM; SQL_injection %67,7 + %32,3): ikisi de "attack_trace" olur.
-    Gerçek etiket kullanılmaz. Temsilci: olaydaki en yüksek anlaşmazlık paylı analist bağlantısı."""
+    Gerçek etiket kullanılmaz. Temsilci: olaydaki en yüksek anlaşmazlık paylı analist bağlantısı.
+    Alt tür (yalnız "unfamiliar", 04.12.2026): olayın hizmet kapısı (sunucu IP:port) ağın ilk normal döneminde (1. sahne,
+    "Normal akış") görüldüyse "known_device" (bilinen cihazın tanımadık trafiği; karar "bu trafiği normal say"), görülmediyse
+    "new_device" (profilde olmayan cihaz, yeni cihaz olabilir; karar "cihazı tanıt"). Kapı oltasının ön sürümü; tam port
+    profili gelince onunla değiştirilir. conn_t: olayın bağlantılarının sunum zamanları (arayüz "şu ana kadar k / N" der)."""
     c = gc.merge(conn, on=["source_id", "conn_key"], how="left")
+    # ağın ilk normal döneminden (1. sahne) öğrenilen hizmet kapıları: kapı oltasının ön sürümü (docstring)
+    prof = set()
+    if "scene0" in gc.columns:
+        for a, b in zip(c.loc[c["scene0"], "end_a"], c.loc[c["scene0"], "end_b"]):
+            _, srv, port = service_sides(a, b)
+            if port is not None:
+                prof.add((srv, port))
     c = c[c["unk"] | c["sal"]].copy()
     if not len(c):
         return []
@@ -378,7 +391,11 @@ def incidents(gc, conn, al, role_of, window=60.0):
             rep = gg.sort_values("max_alarm_margin", ascending=False, na_position="last").iloc[0]
             rep_alert = alert_of.get(int(rep["id"])) if pd.notna(rep["id"]) else None
             st = sorted({a.status for a in alerts})
-            out.append({"kind": kind, "priority": KIND_PRIORITY[kind], "source_id": int(k[1]),
+            sub = None
+            if kind == "unfamiliar":
+                sub = "known_device" if (k[3], None if pd.isna(k[4]) else int(k[4])) in prof else "new_device"
+            out.append({"kind": kind, "subkind": sub, "priority": KIND_PRIORITY[kind], "source_id": int(k[1]),
+                        "conn_t": sorted(round(float(x), 3) for x in gg["t0"]),
                         "role": role_of.get(k[1]), "client": k[2], "server": k[3],
                         "port": None if pd.isna(k[4]) else int(k[4]),
                         "n_connections": int(len(gg)), "n_packets": int(gg["n_packets"].fillna(0).sum()),
