@@ -866,6 +866,32 @@ Okuma:
   uzakta); görülmemiş saldırının (SQL_injection) yalnız %3,5'i 6 değişiklikte NORMAL'e dönüyor (normalden uzak). Örneklem;
   tezin XAI-3 sonuçlarının yerine geçmez.
 
+## Canlı demo: olay (incident) düzeyi ve analist yükü. Analiz planı (sonuçlardan ÖNCE yazıldı, 04.12.2026)
+
+**Neden:** Analist paneli bağlantı başına uyarı akıtıyor; Run 3'te SQL injection'ın 1.710 bağlantısı aynı saldırı. Gerçek bir
+analist bağlantıyı değil olayı inceler. Karar, bağlantı kuralı ve model değişmez; yalnız analiste gidenlerin gruplanması.
+
+**Olay kuralı** (`timeline_dnn_edgeiiot.incidents`):
+- Anahtar: istemci IP, sunucu IP, sunucunun hizmet kapısı (bağlantının portu ≤ 49151 olan tarafı; ikisi de öyleyse küçüğü;
+  arayüzdeki gösterimle aynı) ve kaynak (PCAP).
+- Zaman: aynı anahtarlı bağlantılar KAYIT zamanına (sunum zamanı değil) göre sıralanır; bir bağlantı, aynı anahtarlı bir
+  önceki bağlantının başlangıcından en fazla W = 60 sn sonra başlıyorsa aynı olaya girer (boşluk kuralı), yoksa yeni olay.
+- Analiste giden olaylar analiste giden bağlantılardan (içerikli ALARM/KONTROL) kurulur; yalnız engellenen (SALDIRI) bağlantılar
+  aynı kuralla "bilinen, otomatik durduruldu" olaylarına toplanır (kuyrukta özet).
+- Kategori (sistemin gördüğüyle; gerçek etiket KULLANILMAZ): olayın bağlantılarından en az birinde SALDIRI kararı almış paket
+  varsa "tanınmayan saldırı" (model saldırıya benzetti ama tanıyamadı); yoksa "tanıdık olmayan trafik (olası yeni cihaz)".
+  Öncelik: tanınmayan saldırı > tanıdık olmayan trafik > bilinen (durduruldu).
+- Temsilci bağlantı: olaydaki en yüksek anlaşmazlık paylı analist bağlantısı; kartta onun XAI açıklaması gösterilir.
+- Olay kararı (saldırı / yanlış alarm / kaynağı engelle / cihazı tanıt) olaydaki bütün uyarılara yazılır.
+
+**Raporlanan (tanımlayıcı; başarı eşiği yok):** Run 3 (oynatma 3) için kaynak (rol) başına analiste giden bağlantı sayısı ve olay
+sayısı yan yana, toplam ve normal / yeni cihaz / bilinen / görülmemiş ayrımında; bağlantı → olay sıkıştırma oranı; W'ye
+duyarlılık (10, 60, 300 sn); kategori kuralının gerçek rolle uyumu (tanınmayan saldırı olaylarının kaçı gerçekten saldırı
+kaynağından, tanıdık olmayan trafik olaylarının kaçı normal / yeni cihaz kaynağından). Kod:
+`src/demo/incident_load_dnn_edgeiiot.py --run 3` (Mac, veritabanı) → `outputs/dnn_edgeiiot/demo/incident_load_run3.json`.
+**Beklenti (sınanacak, ölçüt değil):** saldırı kaynaklarında yük birkaç kat düşer (aynı saldırganın tekrarlayan
+bağlantıları); Modbus kaydı 16 güne yayıldığı için orada olay sayısı bağlantı sayısına yakın kalabilir.
+
 ## Zaman bölmesinde iki sinyal kuralı. Analiz planı (sonuçlardan ÖNCE yazıldı, 29.10.2026)
 
 Soru: Tezin ana sonucu (iki sinyal kuralı; koşul C, q = %5'te sessiz kaçış %2,52 → %0,53) rastgele bölmeyle ölçüldü. Kapalı kümede
