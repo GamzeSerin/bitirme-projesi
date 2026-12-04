@@ -81,7 +81,8 @@ def make_ref(Xf, y, known, cols, stats_json, n_sample=4000, seed=42):
                 data_stats=np.array(stats_json), n_fit=np.array(len(Xf)))
 
 
-def build(data_file, families, cap=40000, seed=42, condition="C_seq_ack_yok", n_sample=4000, out_dir=None):
+def build(data_file, families, cap=40000, seed=42, condition="C_seq_ack_yok", n_sample=4000, out_dir=None,
+          tie="value_counts"):
     from sklearn.model_selection import train_test_split
 
     from common import open_set_registry as registry
@@ -92,7 +93,7 @@ def build(data_file, families, cap=40000, seed=42, condition="C_seq_ack_yok", n_
     env = {"numpy": np.__version__, "pandas": pd.__version__, "sklearn": sklearn.__version__}
     print(f"Ortam: {env} (29.10 paketi: pandas 2.3.3, numpy 2.1.3)")
     spec = registry.get("dnn_edgeiiot")
-    X, fine, category, data_stats = load_usage_data(data_file, cap, seed)
+    X, fine, category, data_stats = load_usage_data(data_file, cap, seed, tie=tie)
     X, _ = registry.apply_condition(X, spec, condition)
     X = X.astype(np.float32)
     cols = list(X.columns)
@@ -171,8 +172,9 @@ def main():
     p.add_argument("--condition", default="C_seq_ack_yok")
     p.add_argument("--n-sample", type=int, default=4000)
     p.add_argument("--out-dir", default="outputs/dnn_edgeiiot/demo/twin_ref")
+    p.add_argument("--tie", default="value_counts", help="usage_data_dnn_edgeiiot.majority (havuz teşhisi)")
     a = p.parse_args()
-    build(a.data_file, a.families.split(","), a.cap, a.seed, a.condition, a.n_sample, a.out_dir)
+    build(a.data_file, a.families.split(","), a.cap, a.seed, a.condition, a.n_sample, a.out_dir, a.tie)
     z = shutil.make_archive(a.out_dir, "zip", a.out_dir)
     print(f"Arşiv: {z} ({os.path.getsize(z) / 1e6:.1f} MB); demo_bundle_usage/ içine açın (<AİLE>/twin_ref.npz)")
 

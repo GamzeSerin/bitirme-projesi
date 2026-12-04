@@ -37,9 +37,34 @@ MANIFEST = "outputs/dnn_edgeiiot/manifest.json"
 DROP_C = ["tcp.seq", "tcp.ack"]
 
 
-def load_usage_data(data_file, cap, seed, drop_conflicts=True):
-    """registry loader imzası: X (34 özellik, float32), fine, category, stats. drop_conflicts yok sayılır (çoğunluk kuralı)."""
-    from common.taxonomy import edgeiiot_category
+TIES = ("value_counts", "alpha_first", "alpha_last", "first_seen", "last_seen")
+
+
+def majority(h, lab, tie="value_counts"):
+    """Vektör özeti başına çoğunluk etiketi ve etiket sayısı. tie: en sık iki etiket EŞİT sayıdaysa kazanan
+    value_counts  (varsayılan; 29.10'dan beri depodaki kod) value_counts sırası
+    alpha_first / alpha_last   etiket adına göre ilk / son
+    first_seen / last_seen     ham veride (okuma sırası) ilk / son görülen etiket
+    Diğer seçenekler yalnız havuz teşhisi için (usage_pool_diagnose_dnn_edgeiiot.py)."""
+    counts = pd.DataFrame({"h": h, "y": lab}).value_counts().reset_index(name="n")
+    if tie == "value_counts":
+        major = counts.sort_values(["h", "n"], ascending=[True, False]).drop_duplicates("h").set_index("h")["y"]
+    elif tie in ("alpha_first", "alpha_last"):
+        major = (counts.sort_values(["h", "n", "y"], ascending=[True, False, tie == "alpha_first"], kind="mergesort")
+                 .drop_duplicates("h").set_index("h")["y"])
+    elif tie in ("first_seen", "last_seen"):
+        pos = pd.DataFrame({"h": h, "y": lab, "i": np.arange(len(h))}).groupby(["h", "y"])["i"]
+        pos = (pos.min() if tie == "first_seen" else pos.max()).rename("i").reset_index()
+        c = counts.merge(pos, on=["h", "y"])
+        major = (c.sort_values(["h", "n", "i"], ascending=[True, False, tie == "first_seen"], kind="mergesort")
+                 .drop_duplicates("h").set_index("h")["y"])
+    else:
+        raise ValueError(f"tie: {tie} (olabilecekler {TIES})")
+    return major, counts.groupby("h")["y"].nunique()
+
+
+def prepare(data_file):
+    """Okuma + temizlik + özet: X (34 özellik), ince etiket, koşul C özeti h, istatistikler (yeniden etiketlemeden önce)."""
     from model_dnn_edgeiiot import LABEL, misaligned_mask
     feats = json.load(open(MANIFEST, encoding="utf-8"))["features"]
     print(f"Okunuyor (kullanım verisi): {data_file}")
@@ -52,12 +77,15 @@ def load_usage_data(data_file, cap, seed, drop_conflicts=True):
     ok = X.notna().all(axis=1).to_numpy()
     X, lab = X[ok].reset_index(drop=True), df[LABEL].astype(str).str.strip().str.upper().to_numpy()[ok]
     stats["rows_after_nan_inf"] = int(len(X))
-
     colsC = [f for f in feats if f not in DROP_C]
     h = pd.util.hash_pandas_object(X[colsC].astype(np.float32), index=False).to_numpy()
-    counts = pd.DataFrame({"h": h, "y": lab}).value_counts().reset_index(name="n")
-    major = counts.sort_values(["h", "n"], ascending=[True, False]).drop_duplicates("h").set_index("h")["y"]
-    n_labels = counts.groupby("h")["y"].nunique()
+    return X, lab, h, colsC, stats
+
+
+def relabel_and_sample(X, lab, h, colsC, stats, cap, seed, tie="value_counts"):
+    from common.taxonomy import edgeiiot_category
+    stats = dict(stats)
+    major, n_labels = majority(h, lab, tie)
     new = pd.Series(h).map(major).to_numpy()
     changed = new != lab
     stats["rows_relabelled"] = int(changed.sum())
@@ -74,6 +102,16 @@ def load_usage_data(data_file, cap, seed, drop_conflicts=True):
     stats["rows_after_sampling"] = int(len(X))
     stats["fine_label_counts"] = {str(k): int(v) for k, v in pd.Series(fine).value_counts().items()}
     stats["unique_vectors_C_in_sample"] = int(pd.util.hash_pandas_object(X[colsC], index=False).nunique())
+    if tie != "value_counts":
+        stats["tie_rule"] = tie
+    return X, fine, category, stats
+
+
+def load_usage_data(data_file, cap, seed, drop_conflicts=True, tie="value_counts"):
+    """registry loader imzası: X (34 özellik, float32), fine, category, stats. drop_conflicts yok sayılır (çoğunluk kuralı).
+    tie: majority() (varsayılan, depodaki kod)."""
+    X, lab, h, colsC, stats = prepare(data_file)
+    X, fine, category, stats = relabel_and_sample(X, lab, h, colsC, stats, cap, seed, tie)
     print(f"  {stats['rows_after_nan_inf']} satır; yeniden etiketlenen {stats['rows_relabelled']}; örneklem {len(X)} "
           f"(tekil 32-vektör {stats['unique_vectors_C_in_sample']})")
     return X, fine, category, stats
