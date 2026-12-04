@@ -33,7 +33,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:64px 104px 480px 1fr;gap:16px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;position:relative;min-width:0;min-height:0;overflow:hidden}
 .ph{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 18px;border-bottom:1px solid var(--line)}
-.pt{font-family:var(--head);font-weight:600;font-size:15px;letter-spacing:.12em;color:var(--text)}
+.pt{font-family:var(--head);font-weight:600;font-size:15px;letter-spacing:.12em;color:var(--text);white-space:nowrap}
 .ps{font-size:12px;color:var(--muted)}
 .mono{font-family:var(--mono)}
 .tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:5px;font:600 11px/1 var(--mono);letter-spacing:.06em}
@@ -129,6 +129,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lrow .ep span{color:var(--dim)}
 @keyframes flash{from{background:rgba(76,141,255,.16)}to{background:transparent}}
 .filt{display:flex;gap:4px}
+.badge{display:inline-block;margin-left:10px;padding:2px 8px;border-radius:10px;background:var(--red);color:#fff;font:600 11px var(--mono);letter-spacing:0;vertical-align:2px;cursor:pointer;animation:pulse 1.6s ease-in-out infinite}
+.qrow{display:grid;grid-template-columns:62px 1fr 78px;gap:10px;align-items:center;padding:0 18px 0 14px;height:52px;border-bottom:1px solid rgba(34,50,74,.6);border-left:4px solid transparent;cursor:pointer}
+.qrow:hover{background:var(--panel2)} .qrow.sel{background:rgba(76,141,255,.12)}
+.qrow.k-attack_trace{border-left-color:var(--red)} .qrow.k-unfamiliar{border-left-color:var(--blue)} .qrow.k-known_blocked{border-left-color:var(--amber)}
+.qrow .tm{font:400 11.5px var(--mono);color:var(--muted)}
+.qrow .qt{font:600 12px var(--body)} .qrow .qe{font:400 11px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.qrow .qn{font:500 12px var(--mono);text-align:right} .qrow .qn small{display:block;font:400 10px var(--body);color:var(--dim)}
+.qrow .done{font:600 9.5px var(--mono);color:var(--green);letter-spacing:.06em}
+.qempty{padding:26px 18px;color:var(--dim);font:400 13px var(--body)}
 .filt button{background:none;border:1px solid var(--line);height:24px;padding:0 9px;border-radius:6px;font:500 11px var(--body);color:var(--muted)}
 .filt button.on{border-color:var(--line2);background:var(--panel2);color:var(--text)}
 
@@ -244,7 +253,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <section id="metrics">
     <div class="panel metric"><div class="k">TOPLAM PAKET</div><div class="v" id="m-pk">0</div><div class="s" id="m-cn">0 bağlantı</div></div>
     <div class="panel metric"><div class="k"><i style="background:var(--amber)"></i>ENGELLENDİ</div><div class="v" id="m-bl" style="color:var(--amber)">0</div><div class="s">sistem kendisi durdurdu</div></div>
-    <div class="panel metric"><div class="k"><i style="background:var(--red)"></i>ANALİSTE</div><div class="v" id="m-an" style="color:var(--red)">0</div><div class="s">tanımıyor / emin değil</div></div>
+    <div class="panel metric"><div class="k"><i style="background:var(--red)"></i>ANALİSTE GİDEN OLAY</div><div class="v" id="m-an" style="color:var(--red)">0</div><div class="s" id="m-ans">0 bağlantı</div></div>
     <div class="panel metric"><div class="k"><i style="background:var(--green)"></i>NORMAL</div><div class="v" id="m-no" style="color:var(--green)">0</div><div class="s">bağlantı</div></div>
     <div class="panel metric ind">
       <div class="row"><div class="k">SALDIRI YAKALAMA</div><div class="v" id="i-at" style="color:var(--turq)">—</div></div>
@@ -296,17 +305,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 
   <!-- 06 -->
   <section class="panel" id="log">
-    <div class="ph"><div class="pt">OLAY KAYDI</div>
-      <div class="filt" id="filt"><button data-f="all" class="on">Tümü</button><button data-f="analyst">Analiste</button><button data-f="blocked">Engellenen</button></div></div>
-    <div class="lhead"><div>ZAMAN</div><div>KAYNAK → HEDEF</div><div>KARAR</div></div>
+    <div class="ph"><div class="pt">OLAY KUYRUĞU <span class="badge" id="newbadge" hidden></span></div>
+      <div class="filt" id="qtabs"><button data-q="analyst" class="on">Analiste</button><button data-q="known">Durduruldu</button><button data-q="conns">Bağlantılar</button></div></div>
+    <div class="lhead" id="qhead" style="padding-left:18px"><div>ZAMAN</div><div>OLAY</div><div style="text-align:right">BAĞLANTI</div></div>
     <div id="rows"></div>
   </section>
 
   <!-- 07 -->
   <section class="panel" id="analyst">
     <div class="ph"><div class="pt">ANALİST İNCELEMESİ</div>
-      <button class="follow on" id="follow" title="Açıksa yeni uyarılar otomatik açılır">● canlı takip</button></div>
-    <div id="acard"><div class="placeholder">Henüz analiste giden olay yok.<br>Olay kaydından ya da haritadan bir öğe seçin.</div></div>
+      <button class="follow" id="follow" title="Açıksa en öncelikli yeni olay otomatik açılır (varsayılan kapalı)">● canlı takip</button></div>
+    <div id="acard"><div class="placeholder">Olay kuyruğundan bir olay seçin.<br>Yeni olaylar kuyruğun başlığında rozet olarak görünür; seçtiğiniz olay sabit kalır.</div></div>
   </section>
 
   <div id="toast"></div>
@@ -378,7 +387,8 @@ addEventListener('resize', fit); fit();
 
 /* ---------------------------------------------------------------- durum */
 const S = {D: null, run: null, t: 0, playing: false, speed: 1, scene: null, end: 0, logIdx: 0, logFilter: 'all',
-  sel: null, follow: true, lastAlertIdx: 0, shown: {pk: 0, cn: 0, bl: 0, an: 0, no: 0}, api: !window.__SIMURG__, tab: 'xai1', closed: false};
+  sel: null, follow: false, lastAlertIdx: 0, shown: {pk: 0, cn: 0, bl: 0, an: 0, no: 0}, q: 'analyst', seenInc: 0, qsig: ''
+, api: !window.__SIMURG__, tab: 'xai1', closed: false};
 
 async function load() {
   try {
@@ -448,7 +458,7 @@ play(false);
 function setTime(t) {
   const back = t < S.t;
   S.t = Math.max(0, Math.min(t, S.D.duration));
-  if (back) { S.logIdx = 0; $('#rows').innerHTML = ''; S.lastAlertIdx = bsearch(S.alertT, S.t); }
+  if (back) { S.logIdx = 0; S.qsig = ''; $('#rows').innerHTML = ''; S.lastAlertIdx = bsearch(S.alertT, S.t); }
   render(true);
 }
 
@@ -470,7 +480,8 @@ function render(force) { updateCounters(); updateTopo(); updateRing(); drawTimel
 function sAt(key) { const c = S.D.series.counts, i = Math.min(c.t.length - 1, Math.floor(S.t)); const f = S.t - Math.floor(S.t);
   const a = c[key][i], b = c[key][Math.min(i + 1, c.t.length - 1)]; return a + (b - a) * f; }
 function updateCounters() {
-  S.target = {pk: sAt('packets'), cn: sAt('connections'), bl: sAt('blocked'), an: sAt('to_analyst'), no: sAt('normal')};
+  S.target = {pk: sAt('packets'), cn: sAt('connections'), bl: sAt('blocked'), an: S.D.series.counts.inc_analyst ? sAt('inc_analyst') : sAt('to_analyst'),
+              anc: sAt('to_analyst'), no: sAt('normal')};
   // üç gösterge (timeline docstring'i): bağlantı tek kez sayılır; yakalandı = engellendi VEYA analiste
   const c = S.D.series.counts, i = Math.min(c.t.length - 1, Math.floor(S.t)), g = k => c[k] ? c[k][i] : 0;
   const atN = g('known_conn') + g('unseen_conn'), atC = g('known_caught') + g('unseen_caught');
@@ -494,7 +505,7 @@ function tweenCounters() {
   for (const k in S.target) S.shown[k] += (S.target[k] - S.shown[k]) * 0.22;
   const s = S.shown;
   $('#m-pk').textContent = fmt(s.pk); $('#m-cn').textContent = fmt(s.cn) + ' bağlantı';
-  $('#m-bl').textContent = fmt(s.bl); $('#m-an').textContent = fmt(s.an); $('#m-no').textContent = fmt(s.no);
+  $('#m-bl').textContent = fmt(s.bl); $('#m-an').textContent = fmt(s.an); $('#m-ans').textContent = fmt(S.target.anc) + ' bağlantıdan'; $('#m-no').textContent = fmt(s.no);
 }
 
 /* ---------------------------------------------------------------- 03 harita */
@@ -695,6 +706,7 @@ function endp(c) {
 }
 function endpShort(c) { const {client, server} = sides(c); return `${esc(client.ip)} <span>→</span> ${esc(server.ip)}:${server.port ?? '?'}${svcName(server.port)}`; }
 function updateLog() {
+  if (S.q !== 'conns') return renderQueue();
   const hi = bsearch(S.connT, S.t), box = $('#rows');
   if (hi < S.logIdx) { S.logIdx = 0; box.innerHTML = ''; }
   const start = Math.max(S.logIdx, hi - 400), frag = [];
@@ -719,20 +731,46 @@ function updateLog() {
   while (box.children.length > 13) box.lastChild.remove();
   box.querySelectorAll('.lrow').forEach(r => r.classList.toggle('sel', S.sel?.type === 'conn' && S.sel.i === +r.dataset.i));
 }
+function renderQueue() {
+  const L = incAt(S.q), box = $('#rows');
+  const sig = S.q + '|' + L.length + '|' + L.map(i => i.status).join(',') + '|' + (S.sel?.inc ?? '');
+  if (sig === S.qsig) return; S.qsig = sig;
+  if (!L.length) { box.innerHTML = `<div class="qempty">${S.q === 'known' ? 'Henüz durdurulan bilinen saldırı yok.' : 'Henüz analiste giden olay yok.'}</div>`; return; }
+  box.innerHTML = L.slice(0, 11).map(i => `<div class="qrow k-${i.kind} ${S.sel?.inc === i.id ? 'sel' : ''}" data-id="${i.id}">
+    <div class="tm">${clock(i.t)}</div>
+    <div><div class="qt">${INC_TR[i.kind]} ${i.status && i.status !== 'acik' ? `<span class="done">· ${statusTr(i.status)}</span>` : ''}</div>
+      <div class="qe">${esc(i.client || '?')} → ${esc(i.server || '?')}:${i.port ?? '?'}${SERVICES[i.port] ? ' ' + SERVICES[i.port] : ''}</div></div>
+    <div class="qn">${fmt(i.n_connections)}<small>${fmt(i.n_packets)} paket</small></div></div>`).join('')
+    + (L.length > 11 ? `<div class="qempty" style="padding:10px 18px">+ ${fmt(L.length - 11)} olay daha</div>` : '');
+  box.querySelectorAll('.qrow').forEach(r => r.onclick = () => selectIncident(+r.dataset.id));
+}
+$('#newbadge').onclick = () => { S.seenInc = incAt('analyst').length; setQ('analyst'); followAlerts(); };
+function setQ(q) {
+  S.q = q; S.qsig = ''; S.logIdx = 0; $('#rows').innerHTML = '';
+  document.querySelectorAll('#qtabs button').forEach(x => x.classList.toggle('on', x.dataset.q === q));
+  $('#qhead').innerHTML = q === 'conns' ? '<div>ZAMAN</div><div>KAYNAK → HEDEF</div><div>KARAR</div>' : '<div>ZAMAN</div><div>OLAY</div><div>BAĞLANTI</div>';
+  if (q === 'analyst') S.seenInc = incAt('analyst').length;
+  updateLog(); followAlerts();
+}
+document.querySelectorAll('#qtabs button').forEach(b => b.onclick = () => setQ(b.dataset.q));
 document.querySelectorAll('#filt button').forEach(b => b.onclick = () => {
   S.logFilter = b.dataset.f; document.querySelectorAll('#filt button').forEach(x => x.classList.toggle('on', x === b));
   S.logIdx = 0; $('#rows').innerHTML = ''; updateLog();
 });
 
 /* ---------------------------------------------------------------- 07 analist kartı */
-function followAlerts(force) {
-  const hi = bsearch(S.alertT, S.t);
-  if (hi > S.lastAlertIdx) {
-    const a = S.D.alerts[hi - 1];
-    if (S.follow) { const i = S.D.connections.findIndex(c => c.id === a.connection_id && Math.abs(c.t - a.t) < 60 && c.scene === a.scene); selectAlert(a, i); }
-    const p = $('#analyst'); p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash');
-  }
-  S.lastAlertIdx = hi;
+const INC_TR = {attack_trace: 'Saldırı izi olan olay', unfamiliar: 'Saldırı izi olmayan tanımadık trafik', known_blocked: 'Bilinen · durduruldu'};
+const INC_SUB = {attack_trace: 'kısmen otomatik durduruldu, kısmen tanınamadı', unfamiliar: 'model saldırı demedi ama tanımadı · yeni cihaz olabilir', known_blocked: 'otomatik durduruldu'};
+function incAt(group) {
+  const L = (S.D.incidents || []).filter(i => i.t <= S.t && (group === 'known' ? i.kind === 'known_blocked' : i.kind !== 'known_blocked'));
+  return group === 'known' ? L.sort((p, q) => q.t - p.t) : L.sort((p, q) => p.priority - q.priority || q.t - p.t);
+}
+function followAlerts() {   // yeni olaylar yalnız rozet; seçilen olay sabit kalır (canlı takip açıksa en öncelikliyi aç)
+  const L = incAt('analyst'), n = L.length, b = $('#newbadge');
+  if (n < S.seenInc) S.seenInc = n;
+  const fresh = n - S.seenInc;
+  b.hidden = fresh <= 0; if (fresh > 0) b.textContent = `+${fresh} yeni`;
+  if (S.follow && fresh > 0) { selectIncident(L[0].id); S.seenInc = n; }
 }
 $('#follow').onclick = () => { S.follow = !S.follow; $('#follow').classList.toggle('on', S.follow); };
 function pinOff() { S.follow = false; $('#follow').classList.remove('on'); }
@@ -772,7 +810,7 @@ function renderAlert(a, c) {
   tabs.forEach(b => b.onclick = () => show(b.dataset.t)); show(S.tab);
   n.querySelectorAll('.act').forEach(b => b.onclick = () => verdict(a, b.dataset.s));
 }
-const statusTr = s => ({acik: 'AÇIK', saldiri_onay: 'SALDIRI ONAYLANDI', yanlis_alarm: 'YANLIŞ ALARM', inceleniyor: 'İNCELENİYOR', cihaz_tanit: 'CİHAZ TANITILDI', engelle: 'ENGELLENDİ'}[s] || s);
+const statusTr = s => ({acik: 'AÇIK', saldiri_onay: 'SALDIRI ONAYLANDI', yanlis_alarm: 'YANLIŞ ALARM', inceleniyor: 'İNCELENİYOR', cihaz_tanit: 'CİHAZ TANITILDI', engelle: 'KAYNAK ENGELLENDİ', karisik: 'KARIŞIK'}[s] || s);
 function gauge(label, v, col) {
   const lo = -4, hi = 6, p = x => (Math.max(lo, Math.min(hi, x)) - lo) / (hi - lo) * 100, z = p(0);
   const fill = v == null ? '' : v >= 0 ? `left:${z}%;width:${p(v) - z}%;background:${C.red}` : `left:${p(v)}%;width:${z - p(v)}%;background:${col}`;
@@ -848,6 +886,61 @@ function emptyX(name, what) {
   return `<div class="empty"><b>${name} bu uyarı için henüz hesaplanmadı.</b><br>${what}, replay sırasında
     <span class="mono">alerts.explanation</span> alanına yazıldığında burada gerçek değerlerle görünecek (#15).<br><br>
     Örnek değer gösterilmiyor: ekrandaki her açıklama modelin bu bağlantı için gerçek çıktısı olmalı.</div>`;
+}
+function fmtDur(sec) {
+  if (sec == null) return '—';
+  if (sec < 60) return sec.toLocaleString('tr-TR', {maximumFractionDigits: 1}) + ' sn';
+  if (sec < 3600) return Math.round(sec / 60) + ' dk';
+  if (sec < 86400) return (sec / 3600).toLocaleString('tr-TR', {maximumFractionDigits: 1}) + ' sa';
+  return (sec / 86400).toLocaleString('tr-TR', {maximumFractionDigits: 1}) + ' gün';
+}
+function selectIncident(id) {
+  const inc = (S.D.incidents || []).find(i => i.id === id); if (!inc) return;
+  S.sel = {type: 'inc', inc: id}; S.qsig = '';
+  if (inc.kind !== 'known_blocked') S.seenInc = Math.max(S.seenInc, incAt('analyst').length);
+  renderIncident(inc); updateLog(); followAlerts();
+}
+function renderIncident(inc) {
+  const a = inc.rep_alert_id != null ? S.D.alerts.find(x => x.id === inc.rep_alert_id) : null;
+  const ex = a?.explanation || {}, d = S.devices.get(inc.source_id);
+  const color = inc.kind === 'attack_trace' ? 'ALARM' : inc.kind === 'unfamiliar' ? 'KONTROL' : 'SALDIRI';
+  const n = card(`
+    <div class="ahead">
+      <div class="aid"><span class="n">OLAY #${String(inc.id).padStart(3, '0')}</span><span class="tag t-${color}">${INC_TR[inc.kind].toLocaleUpperCase('tr-TR')}</span>
+        <span class="status" style="margin-left:auto" id="ast">${statusTr(inc.status || 'acik')}</span></div>
+      <div class="aep">${esc(inc.client || '?')} <span>→</span> ${esc(inc.server || '?')}:${inc.port ?? '?'}${svcName(inc.port)}</div>
+      <div class="afacts">${fact('BAĞLANTI', fmt(inc.n_connections))}${fact('PAKET', fmt(inc.n_packets))}${fact('BAŞLANGIÇ', clock(inc.t))}${fact('SÜRE (KAYIT)', fmtDur(inc.duration_real))}</div>
+      <div class="ps" style="margin-top:10px">${INC_SUB[inc.kind]} · kaynak: ${esc(d?.name || '?')}${a ? ' · açıklama: en temsilci bağlantı (en yüksek anlaşmazlık)' : ''}</div>
+    </div>
+    ${a ? `<div class="tabs">
+      <button data-t="xai1"><b>XAI-1</b><small>Tespit sinyali</small></button>
+      <button data-t="xai2"><b>XAI-2</b><small>Shapley açıklaması</small></button>
+      <button data-t="xai3"><b>XAI-3</b><small>Karşı-olgu · yenilik</small></button>
+    </div><div class="tabbody" id="tb"></div>` : `<div class="tabbody"><div class="note">Model bu bağlantıları bildiği bir saldırı ailesine (${fmt(inc.n_saldiri_packets)} paket SALDIRI) benzetip kendisi durdurdu; analist incelemesi gerekmiyor. Özet olarak gösteriliyor.</div></div>`}
+    <div class="actions" style="grid-template-columns:repeat(4,1fr)">
+      <button class="act attack" data-s="saldiri_onay">Saldırı</button>
+      <button class="act fp" data-s="yanlis_alarm">Yanlış alarm</button>
+      <button class="act inv" data-s="engelle">Kaynağı engelle</button>
+      <button class="act inv" data-s="cihaz_tanit">Cihazı tanıt</button>
+    </div>`);
+  if (a) {
+    const tabs = n.querySelectorAll('.tabs button');
+    const show = t => { S.tab = t; tabs.forEach(b => b.classList.toggle('on', b.dataset.t === t)); n.querySelector('#tb').innerHTML = TAB[t](a, ex); };
+    tabs.forEach(b => b.onclick = () => show(b.dataset.t)); show(S.tab);
+  }
+  n.querySelectorAll('.act').forEach(b => b.onclick = () => verdictIncident(inc, b.dataset.s));
+}
+async function verdictIncident(inc, status) {
+  const btns = document.querySelectorAll('.act'); btns.forEach(b => b.disabled = true);
+  try {
+    if (!inc.alert_ids.length) throw new Error('olayda uyarı yok');
+    if (S.api) { const r = await fetch('/api/alerts/bulk', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ids: inc.alert_ids, status, note: `olay #${inc.id}`})});
+      if (!r.ok) throw new Error((await r.json()).detail || r.status); }
+    inc.status = status; for (const al of S.D.alerts) if (inc.alert_ids.includes(al.id)) al.status = status;
+    const st = $('#ast'); if (st) st.textContent = statusTr(status); S.qsig = ''; updateLog();
+    toast(S.api ? `Olay #${inc.id} · ${fmt(inc.alert_ids.length)} uyarı: ${statusTr(status)}` : `Önizleme: olay #${inc.id} ${statusTr(status)} (kaydedilmedi)`);
+  } catch (e) { toast('Kaydedilemedi: ' + e.message, true); }
+  btns.forEach(b => b.disabled = false);
 }
 async function verdict(a, status) {
   const btns = document.querySelectorAll('.act'); btns.forEach(b => b.disabled = true);

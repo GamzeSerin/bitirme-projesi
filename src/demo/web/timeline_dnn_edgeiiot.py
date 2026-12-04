@@ -48,6 +48,7 @@ Simurg arayüzü için eklenenler (04.12.2026; hepsi tam paketlerden, seyreltmed
                   saymıyor, grafik de saymamalı). İkisi de eşiğe uzaklıktır, kalibrasyon
                   IQR'si biriminde; 0 = eşik (alarm: anlaşmazlık > kalibrasyonun %95'i; bekçi: enerji eşiği). Arayüzün
                   sapma grafiği bu iki seriyi ve 0 çizgisini çizer.
+  incidents       olaylar (incidents() docstring'i; README "olay (incident) düzeyi"); series.counts'ta inc_<tür>, inc_analyst.
   by_role         rol başına (normal / yeni cihaz / bilinen / görülmemiş) bağlantı, engellendi, analiste, yakalandı
                   (= engellendi VEYA analiste). Kapanış ekranındaki "görülmemiş saldırı yakalama" = unseen.caught / connections.
   packets.disagree      ham üye anlaşmazlığı (H(ortalama P) − ortalama H(üye P)); run.tau_alarm ile karşılaştırılır.
@@ -129,7 +130,8 @@ def _place(pk, src, window):
     return pk[pk["scene"] >= 0].sort_values("t", kind="stable").reset_index(drop=True)
 
 
-def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_scene=3000, max_connections=3000):
+def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_scene=3000, max_connections=3000,
+             incident_window=60.0):
     """Sunum zaman çizelgesi (JSON'a hazır sözlük)."""
     run = db.execute("SELECT id, scenario, unseen_family, known_classes, tau_alarm, tau_guard, n_packets "
                      "FROM runs WHERE id = ?", (run_id,)).fetchone()
@@ -144,9 +146,10 @@ def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_sc
              "conn_key"] + (["novel"] if novel_col else []) + (["dissent_mask"] if mask_col else [])
     pk = _df(db, f"SELECT {', '.join(pcols)} FROM packets WHERE run_id = ?", (run_id,), pcols)
     conn = _df(db, "SELECT id, source_id, conn_key, end_a, end_b, n_packets, n_content, n_saldiri, n_kontrol, n_alarm, "
-                   "top_pred_class, max_alarm_margin, flagged, reason FROM connections WHERE run_id = ?", (run_id,),
+                   "top_pred_class, max_alarm_margin, flagged, reason, first_t, last_t FROM connections WHERE run_id = ?",
+               (run_id,),
                ["id", "source_id", "conn_key", "end_a", "end_b", "n_packets", "n_content", "n_saldiri", "n_kontrol",
-                "n_alarm", "top_pred_class", "max_alarm_margin", "flagged", "reason"])
+                "n_alarm", "top_pred_class", "max_alarm_margin", "flagged", "reason", "first_t", "last_t"])
     al = _df(db, "SELECT id, connection_id, kind, status, analyst_note, explanation FROM alerts WHERE run_id = ?",
              (run_id,), ["id", "connection_id", "kind", "status", "analyst_note", "explanation"])
     role_of = dict(zip(src["id"], src["role"]))
@@ -242,6 +245,7 @@ def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_sc
     gc = pk.groupby(["source_id", "conn_key"]).agg(t0=("t", "min"), unk=("_unk", "any"), sal=("_sal", "any")).reset_index()
     gc["role"] = gc["source_id"].map(role_of)
     gc = gc.sort_values("t0", kind="stable")
+    inc_list = incidents(gc, conn, al, role_of, window=incident_window)
     upto = np.searchsorted(gc["t0"].to_numpy(), secs, side="right")
     cum = lambda m: np.concatenate([[0], np.cumsum(np.asarray(m, int))])[upto].tolist()
     gu, gs = gc["unk"].to_numpy(bool), gc["sal"].to_numpy(bool)
@@ -250,6 +254,10 @@ def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_sc
     for role in ("normal", "newdev", "known", "unseen"):
         m = (gc["role"] == role).to_numpy()
         counts[f"{role}_conn"], counts[f"{role}_caught"] = cum(m), cum(m & (gu | gs))
+    for kind in ("attack_trace", "unfamiliar", "known_blocked"):
+        ti = np.sort([i["t"] for i in inc_list if i["kind"] == kind])
+        counts[f"inc_{kind}"] = np.searchsorted(ti, secs, side="right").tolist()
+    counts["inc_analyst"] = [a + b for a, b in zip(counts["inc_attack_trace"], counts["inc_unfamiliar"])]
     content = pk["tcp_len"].to_numpy() > 0          # yalnız içerikli paketler (bağlantı kuralıyla tutarlı; docstring)
     am_all = np.where(content, pk["alarm_margin"].to_numpy(float), np.nan)
     gm_all = np.where(content, pk["guard_margin"].to_numpy(float), np.nan)
@@ -295,7 +303,8 @@ def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_sc
                            "has_member_votes": bool(mask_col and (pk["dissent_mask"] >= 0).any())},
                    "window": window, "duration": total, "time_compressed": True, "scenes": scenes, "devices": devices,
                    "packets": packets, "connections": connections, "alerts": alerts,
-                   "series": {"counts": counts, "signal": sig}, "by_role": by_role,
+                   "series": {"counts": counts, "signal": sig}, "by_role": by_role, "incidents": inc_list,
+                   "incident_window": incident_window,
                    "drift": {"series": drift, "window": DRIFT_WIN, "alert_hi": ALERT_HI, "novel_hi": NOVEL_HI,
                              "novel_source": "novel" if novel_col else "model_suphesi"}})
 
@@ -313,6 +322,91 @@ def _clean(o):
     if isinstance(o, np.bool_):
         return bool(o)
     return o
+
+
+def _split(e):
+    if not isinstance(e, str) or ":" not in e:
+        return None, None
+    ip, _, port = e.rpartition(":")
+    return ip, (int(port) if port.isdigit() else None)
+
+
+def service_sides(end_a, end_b):
+    """(istemci IP, sunucu IP, hizmet kapısı): portu ≤ 49151 olan taraf sunucu; ikisi de öyleyse küçüğü (arayüzle aynı)."""
+    ia, pa = _split(end_a)
+    ib, pb = _split(end_b)
+    if pa is None or pb is None:
+        return ia, ib, None
+    sa, sb = pa <= 49151, pb <= 49151
+    a_srv = sa and (not sb or pa < pb)
+    return (ib, ia, pa) if a_srv else (ia, ib, pb)
+
+
+KIND_PRIORITY = {"attack_trace": 0, "unfamiliar": 1, "known_blocked": 2}
+
+
+def incidents(gc, conn, al, role_of, window=60.0):
+    """Analiste giden (ve yalnız engellenen) bağlantılardan olaylar (README "olay (incident) düzeyi"; kural):
+    anahtar = (kaynak, istemci IP, sunucu IP, hizmet kapısı); aynı anahtarlı bağlantılar KAYIT zamanına göre sıralanır,
+    önceki bağlantının başlangıcından en fazla `window` sn sonra başlayan aynı olaya girer. Analist olayının kategorisi:
+    bağlantılarından birinde SALDIRI kararlı paket varsa "attack_trace" (saldırı izi olan olay: kısmen otomatik durduruldu,
+    kısmen tanınamadı), yoksa "unfamiliar" (saldırı izi olmayan tanımadık trafik; yeni cihaz olabilir); yalnız SALDIRI'lı
+    bağlantılar "known_blocked" (otomatik durduruldu). Bilinen ve görülmemiş saldırılar sistemin gözünden AYRILAMAZ
+    (Run 3: Password %73,5 SALDIRI + %26,4 ALARM; SQL_injection %67,7 + %32,3): ikisi de "attack_trace" olur.
+    Gerçek etiket kullanılmaz. Temsilci: olaydaki en yüksek anlaşmazlık paylı analist bağlantısı."""
+    c = gc.merge(conn, on=["source_id", "conn_key"], how="left")
+    c = c[c["unk"] | c["sal"]].copy()
+    if not len(c):
+        return []
+    sides = [service_sides(a, b) for a, b in zip(c["end_a"], c["end_b"])]
+    c["client"], c["server"], c["port"] = [x[0] for x in sides], [x[1] for x in sides], [x[2] for x in sides]
+    c["group"] = np.where(c["unk"], "analyst", "known")
+    alert_of = {int(r.connection_id): r for r in al.itertuples(index=False)}
+    out = []
+    keys = ["group", "source_id", "client", "server", "port"]
+    for k, g in c.sort_values("first_t").groupby(keys, dropna=False, sort=False):
+        ft = g["first_t"].to_numpy(float)
+        new = np.r_[True, np.diff(ft) > window]
+        for part in np.split(np.arange(len(g)), np.where(new)[0][1:]):
+            gg = g.iloc[part]
+            if k[0] == "analyst":
+                kind = "attack_trace" if (gg["n_saldiri"].fillna(0) > 0).any() else "unfamiliar"
+            else:
+                kind = "known_blocked"
+            ids = [int(x) for x in gg["id"].dropna()]
+            alerts = [alert_of[i] for i in ids if i in alert_of]
+            rep = gg.sort_values("max_alarm_margin", ascending=False, na_position="last").iloc[0]
+            rep_alert = alert_of.get(int(rep["id"])) if pd.notna(rep["id"]) else None
+            st = sorted({a.status for a in alerts})
+            out.append({"kind": kind, "priority": KIND_PRIORITY[kind], "source_id": int(k[1]),
+                        "role": role_of.get(k[1]), "client": k[2], "server": k[3],
+                        "port": None if pd.isna(k[4]) else int(k[4]),
+                        "n_connections": int(len(gg)), "n_packets": int(gg["n_packets"].fillna(0).sum()),
+                        "n_saldiri_packets": int(gg["n_saldiri"].fillna(0).sum()),
+                        "t": round(float(gg["t0"].min()), 3), "t_last": round(float(gg["t0"].max()), 3),
+                        "first_real": round(float(gg["first_t"].min()), 3),
+                        "duration_real": round(float(gg["last_t"].max() - gg["first_t"].min()), 3),
+                        "alert_ids": [int(a.id) for a in alerts], "rep_connection_id": None if pd.isna(rep["id"]) else int(rep["id"]),
+                        "rep_alert_id": int(rep_alert.id) if rep_alert is not None else None,
+                        "status": st[0] if len(st) == 1 else ("karisik" if st else None)})
+    out.sort(key=lambda i: (i["t"], i["priority"]))
+    for n, i in enumerate(out, 1):
+        i["id"] = n
+    return out
+
+
+def set_alerts(db, alert_ids, status, note=None):
+    """Olay kararı: olaydaki bütün uyarılara aynı durum."""
+    if status not in STATUSES:
+        raise ValueError(f"geçersiz durum: {status} (olabilecekler: {sorted(STATUSES)})")
+    ids = [int(i) for i in alert_ids]
+    if not ids:
+        raise ValueError("uyarı yok")
+    for i in ids:
+        db.execute("UPDATE alerts SET status = ?, analyst_note = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                   (status, note, i))
+    db.commit()
+    return {"ids": ids, "status": status, "note": note}
 
 
 def set_alert(db, alert_id, status, note=None):

@@ -10,6 +10,7 @@ Uç noktalar:
   GET  /api/runs                         kayıtlı oynatmalar (en yeni önce)
   GET  /api/runs/{id}/timeline           sahneli zaman çizelgesi (timeline_dnn_edgeiiot.timeline); ?window=30&newdev=modbus
   POST /api/alerts/{id}                  analist kararı {"status": ..., "note": ...} → alerts tablosu
+  POST /api/alerts/bulk                  olay kararı {"ids": [...], "status": ..., "note": ...} (olaydaki bütün uyarılar)
 Arayüz (static/index.html, 04.12.2026): Simurg kimliği, 1920×1080 sahne (pencereye ölçeklenir), sekiz bölüm: üst şerit,
 sayaçlar, ağ haritası, konsey halkası, sapma zaman çizgisi, olay kaydı, analist kartı (XAI-1/2/3), kapanış ekranı.
 Derleme adımı yok (tek dosya; React/npm gerekmez); fontlar Google Fonts'tan, çevrimdışıysa sistem fontları.
@@ -68,6 +69,22 @@ def timeline(run_id: int, window: float = 30.0, newdev: str = "modbus"):
             return tlm.timeline(db(), run_id, window=window, newdev_pattern=newdev)
         except KeyError:
             raise HTTPException(404, f"oynatma yok: {run_id}")
+
+
+class BulkVerdict(BaseModel):
+    ids: list[int]
+    status: str
+    note: str | None = None
+
+
+@app.post("/api/alerts/bulk")
+def verdict_bulk(v: BulkVerdict):
+    """Olay kararı: olaydaki bütün uyarılara aynı durum (timeline_dnn_edgeiiot.set_alerts)."""
+    with _lock:
+        try:
+            return tlm.set_alerts(db(), v.ids, v.status, v.note)
+        except ValueError as e:
+            raise HTTPException(400, str(e))
 
 
 @app.post("/api/alerts/{alert_id}")

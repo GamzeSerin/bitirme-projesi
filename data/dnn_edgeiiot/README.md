@@ -879,15 +879,20 @@ analist bağlantıyı değil olayı inceler. Karar, bağlantı kuralı ve model 
 - Analiste giden olaylar analiste giden bağlantılardan (içerikli ALARM/KONTROL) kurulur; yalnız engellenen (SALDIRI) bağlantılar
   aynı kuralla "bilinen, otomatik durduruldu" olaylarına toplanır (kuyrukta özet).
 - Kategori (sistemin gördüğüyle; gerçek etiket KULLANILMAZ): olayın bağlantılarından en az birinde SALDIRI kararı almış paket
-  varsa "tanınmayan saldırı" (model saldırıya benzetti ama tanıyamadı); yoksa "tanıdık olmayan trafik (olası yeni cihaz)".
-  Öncelik: tanınmayan saldırı > tanıdık olmayan trafik > bilinen (durduruldu).
+  varsa "saldırı izi olan olay (kısmen otomatik durduruldu, kısmen tanınamadı)"; yoksa "saldırı izi olmayan tanımadık trafik
+  (yeni cihaz olabilir)". Öncelik: saldırı izi olan > saldırı izi olmayan > bilinen (durduruldu).
+  Düzeltme (kullanıcı, 04.12.2026, sonuçlardan önce): ilk taslak birinci kategoriye "tanınmayan saldırı" diyordu. Sistemin
+  gözünden bilinen ve görülmemiş saldırılar neredeyse aynı (Run 3: Password %73,5 SALDIRI + %26,4 ALARM; SQL_injection
+  %67,7 + %32,3): bu kural Password'ü de aynı kategoriye koyar. Ad, sistemin gerçekten ayırabildiğine göre değiştirildi.
+  Kapı oltası sonucu ek bir ayırıcı olarak sonra değerlendirilir.
 - Temsilci bağlantı: olaydaki en yüksek anlaşmazlık paylı analist bağlantısı; kartta onun XAI açıklaması gösterilir.
 - Olay kararı (saldırı / yanlış alarm / kaynağı engelle / cihazı tanıt) olaydaki bütün uyarılara yazılır.
 
 **Raporlanan (tanımlayıcı; başarı eşiği yok):** Run 3 (oynatma 3) için kaynak (rol) başına analiste giden bağlantı sayısı ve olay
 sayısı yan yana, toplam ve normal / yeni cihaz / bilinen / görülmemiş ayrımında; bağlantı → olay sıkıştırma oranı; W'ye
-duyarlılık (10, 60, 300 sn); kategori kuralının gerçek rolle uyumu (tanınmayan saldırı olaylarının kaçı gerçekten saldırı
-kaynağından, tanıdık olmayan trafik olaylarının kaçı normal / yeni cihaz kaynağından). Kod:
+duyarlılık (10, 60, 300 sn); kategori kuralının gerçek rolle uyumu: saldırı izi olan olayların kaçı saldırı kaynağından ve
+bunların bilinen / görülmemiş dağılımı (iki tür AYRILAMAZ; karışma açıkça yazılır), saldırı izi olmayan olayların kaçı normal /
+yeni cihaz kaynağından. Kod:
 `src/demo/incident_load_dnn_edgeiiot.py --run 3` (Mac, veritabanı) → `outputs/dnn_edgeiiot/demo/incident_load_run3.json`.
 **Beklenti (sınanacak, ölçüt değil):** saldırı kaynaklarında yük birkaç kat düşer (aynı saldırganın tekrarlayan
 bağlantıları); Modbus kaydı 16 güne yayıldığı için orada olay sayısı bağlantı sayısına yakın kalabilir.
