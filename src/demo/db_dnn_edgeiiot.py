@@ -7,7 +7,8 @@ Bağlantı adresi .env dosyasındaki DATABASE_URL'den okunur (şablon: .env.exam
 Tablolar:
   runs         bir oynatma: paket klasörü, senaryo (görülmemiş aile), eşikler, tarih
   sources      oynatılan PCAP'ler: dosya, etiket, tür (normal / bilinen / görülmemiş), paket sayısı
-  packets      her paketin kararı: NORMAL / SALDIRI / KONTROL / ALARM, tahmin sınıfı, skorlar, eşiğe uzaklık, bağlantı anahtarı
+  packets      her paketin kararı: NORMAL / SALDIRI / KONTROL / ALARM, tahmin sınıfı, skorlar, eşiğe uzaklık, bağlantı anahtarı,
+               ayrılan üyeler maskesi (dissent_mask: k'inci bit = k'inci TabM üyesi topluluktan farklı sınıf dedi)
   connections  bağlantı (protokol + sırasız uç noktalar) özeti ve bağlantı kuralının sonucu (flagged, reason)
   alerts       analiste giden bağlantılar (bağlantı kuralı); analistin kararı (status, note) ve açıklama (explanation, JSON metni;
                XAI-2 / XAI-3 sonra doldurulacak)
@@ -139,7 +140,7 @@ def schema(kind):
             t_rel DOUBLE PRECISION, frame INTEGER, src TEXT, dst TEXT, proto TEXT, sport INTEGER, dport INTEGER,
             tcp_len INTEGER, decision TEXT NOT NULL, pred_class TEXT, confidence DOUBLE PRECISION,
             disagree DOUBLE PRECISION, energy DOUBLE PRECISION, alarm_margin DOUBLE PRECISION,
-            guard_margin DOUBLE PRECISION, conn_key TEXT)""",
+            guard_margin DOUBLE PRECISION, conn_key TEXT, dissent_mask BIGINT)""",
         f"""CREATE TABLE IF NOT EXISTS connections (
             id {pk}, run_id {fk} NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
             source_id {fk} NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
@@ -158,10 +159,21 @@ def schema(kind):
     ]
 
 
+# Sonradan eklenen sütunlar (eski veritabanları için; CREATE IF NOT EXISTS var olan tabloya sütun eklemez)
+MIGRATIONS = [("packets", "dissent_mask", "BIGINT")]   # 04.12.2026: konsey halkası, ayrılan üyeler maskesi
+
+
 def init(db):
     for s in schema(db.kind):
         db.execute(s)
     db.commit()
+    for table, col, typ in MIGRATIONS:
+        try:
+            db.execute(f"SELECT {col} FROM {table} LIMIT 1").fetchall()
+        except Exception:
+            db.conn.rollback()
+            db.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
+            db.commit()
 
 
 # ---------------------------------------------------------------- bağlantı özeti (bağlantı kuralı)
@@ -203,7 +215,8 @@ def save_run(db, ev, scen, bundle, max_packets, kinds, note=None):
                                          "n_packets": int(len(g))})
     pk = ev.rename(columns={"conn": "conn_key"})[
         ["t_rel", "frame", "src", "dst", "proto", "sport", "dport", "tcp_len", "decision", "pred_class", "confidence",
-         "disagree", "energy", "alarm_margin", "guard_margin", "conn_key"]].copy()
+         "disagree", "energy", "alarm_margin", "guard_margin", "conn_key"]
+        + (["dissent_mask"] if "dissent_mask" in ev.columns else [])].copy()
     pk.insert(0, "source_id", ev["source"].map(sid).to_numpy())
     pk.insert(0, "run_id", run_id)
     db.insert_many("packets", pk)

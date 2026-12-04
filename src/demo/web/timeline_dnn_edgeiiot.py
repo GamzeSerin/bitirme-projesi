@@ -33,7 +33,21 @@ Kayma göstergesi (README #14): saniye başına (sunum zamanı)
                yoksa ALARM + KONTROL paketlerinin payı (model şüphesi) ve novel_source = 'model_suphesi'.
 Uyarı eşiği (ikisi birden): alert_rate > 0,05 ve novel_share > 0,10 (sabit, sunum için seçildi; deney değildir).
 
-Analist kararı: alerts.status ('acik' → 'saldiri_onay' / 'yanlis_alarm' / 'cihaz_tanit' / 'engelle'), analyst_note.
+Analist kararı: alerts.status ('acik' → 'saldiri_onay' / 'yanlis_alarm' / 'inceleniyor' / 'cihaz_tanit' / 'engelle'),
+analyst_note.
+
+Simurg arayüzü için eklenenler (04.12.2026; hepsi tam paketlerden, seyreltmeden önce):
+  series.counts   saniye başına BİRİKİMLİ sayılar: paket, bağlantı, engellendi, analiste giden, normal (canlı sayaçlar).
+                  Bağlantı, ilk paketinin sunum zamanında sayılır; "analiste" ve "engellendi" aynı bağlantıda birlikte
+                  olabilir (yukarıda), "normal" ikisi de olmayan bağlantıdır.
+  series.signal   saniye başına (son 1 sn) alarm_margin ve guard_margin'in %95'liği. İkisi de eşiğe uzaklıktır, kalibrasyon
+                  IQR'si biriminde; 0 = eşik (alarm: anlaşmazlık > kalibrasyonun %95'i; bekçi: enerji eşiği). Arayüzün
+                  sapma grafiği bu iki seriyi ve 0 çizgisini çizer.
+  by_role         rol başına (normal / yeni cihaz / bilinen / görülmemiş) bağlantı, engellendi, analiste, yakalandı
+                  (= engellendi VEYA analiste). Kapanış ekranındaki "görülmemiş saldırı yakalama" = unseen.caught / connections.
+  packets.dissent_mask  ayrılan üyeler maskesi (replay 04.12.2026'dan itibaren yazar; eski kayıtlarda -1 = bilinmiyor).
+  bağlantıda xai1  hangi sinyal: 'anlasmazlik' (ALARM paketi var), 'enerji' (KONTROL var, ALARM yok), ikisi de eşik
+                  üstündeyse 'ikisi' (içerikli paketlerden birinde alarm_margin > 0 VE bir başkasında/aynısında guard_margin > 0).
 """
 
 import json
@@ -44,7 +58,8 @@ import pandas as pd
 
 SCENES = [("normal", "Normal akış", None), ("known", "Bilinen saldırı", "known"),
           ("unseen", "Görülmemiş saldırı", "unseen"), ("newdev", "Yeni cihaz", "newdev")]
-STATUSES = {"acik", "saldiri_onay", "yanlis_alarm", "cihaz_tanit", "engelle"}
+STATUSES = {"acik", "saldiri_onay", "yanlis_alarm", "inceleniyor", "cihaz_tanit", "engelle"}
+MEMBERS = 32   # TabM topluluğundaki üye sayısı (k); konsey halkası
 DRIFT_WIN, ALERT_HI, NOVEL_HI = 10.0, 0.05, 0.10
 
 
@@ -118,8 +133,9 @@ def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_sc
     src = roles(_df(db, "SELECT id, pcap, label, family, kind, n_packets FROM sources WHERE run_id = ?", (run_id,),
                     ["id", "pcap", "label", "family", "kind", "n_packets"]), newdev_pattern)
     novel_col = has_column(db, "packets", "novel")
+    mask_col = has_column(db, "packets", "dissent_mask")
     pcols = ["source_id", "t_rel", "decision", "pred_class", "alarm_margin", "guard_margin", "tcp_len",
-             "conn_key"] + (["novel"] if novel_col else [])
+             "conn_key"] + (["novel"] if novel_col else []) + (["dissent_mask"] if mask_col else [])
     pk = _df(db, f"SELECT {', '.join(pcols)} FROM packets WHERE run_id = ?", (run_id,), pcols)
     conn = _df(db, "SELECT id, source_id, conn_key, end_a, end_b, n_packets, n_content, n_saldiri, n_kontrol, n_alarm, "
                    "top_pred_class, max_alarm_margin, flagged, reason FROM connections WHERE run_id = ?", (run_id,),
@@ -131,13 +147,18 @@ def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_sc
     span = pk.groupby("source_id")["t_rel"].agg(lambda s: float(s.max() - s.min()))
     pk = _place(pk, src, window)
     pk["role"] = pk["source_id"].map(role_of)
+    pk["dissent_mask"] = (pd.to_numeric(pk["dissent_mask"], errors="coerce").fillna(-1).astype(np.int64)
+                          if mask_col else np.int64(-1))
 
     # ---- bağlantı sonucu paketlerden (docstring): içerikli ALARM/KONTROL → bilinmeyen; SALDIRI → engellendi
     pk["_unk"] = (pk["tcp_len"] > 0) & pk["decision"].isin(["ALARM", "KONTROL"])
     pk["_alm"] = (pk["tcp_len"] > 0) & (pk["decision"] == "ALARM")
     pk["_sal"] = pk["decision"] == "SALDIRI"
+    pk["_am"] = pk["alarm_margin"].where(pk["tcp_len"] > 0)
+    pk["_gm"] = pk["guard_margin"].where(pk["tcp_len"] > 0)
     key = ["scene", "source_id", "conn_key"]
-    cs = pk.groupby(key).agg(t=("t", "min"), unk=("_unk", "any"), alm=("_alm", "any"), sal=("_sal", "any")).reset_index()
+    cs = pk.groupby(key).agg(t=("t", "min"), unk=("_unk", "any"), alm=("_alm", "any"), sal=("_sal", "any"),
+                             am=("_am", "max"), gm=("_gm", "max"), npk=("t", "size")).reset_index()
     t_unk = pk[pk["_unk"]].groupby(key)["t"].min().rename("t_alert").reset_index()
     cs = cs.merge(t_unk, on=key, how="left").merge(conn, on=["source_id", "conn_key"], how="left")
     cs["role"] = cs["source_id"].map(role_of)
@@ -147,8 +168,13 @@ def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_sc
     connections, alerts = [], []
     for r in cs.itertuples(index=False):
         cid = int(r.id) if pd.notna(r.id) else None
+        am, gm = (None if pd.isna(r.am) else float(r.am)), (None if pd.isna(r.gm) else float(r.gm))
+        xai1 = None
+        if r.unk:
+            xai1 = ("ikisi" if (am or -1) > 0 and (gm or -1) > 0 else "anlasmazlik" if r.alm else "enerji")
         c = {"id": cid, "t": round(float(r.t), 3), "scene": int(r.scene), "source_id": int(r.source_id), "role": r.role,
-             "src": r.end_a, "dst": r.end_b,
+             "src": r.end_a, "dst": r.end_b, "n_scene_packets": int(r.npk), "xai1": xai1,
+             "max_alarm_margin": None if am is None else round(am, 2), "max_guard_margin": None if gm is None else round(gm, 2),
              "outcome": r.outcome, "blocked": bool(r.sal), "to_analyst": bool(r.unk),
              "pred": r.top_pred_class if isinstance(r.top_pred_class, str) else None}
         connections.append(c)
@@ -156,7 +182,7 @@ def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_sc
         if r.unk and a is not None:
             expl = a.explanation
             alerts.append({"id": int(a.id), "connection_id": cid, "scene": int(r.scene), "source_id": int(r.source_id),
-                           "role": r.role,
+                           "role": r.role, "xai1": xai1, "max_guard_margin": c["max_guard_margin"],
                            "t": round(float(r.t_alert), 3), "kind": a.kind, "status": a.status, "note": a.analyst_note,
                            "explanation": expl if isinstance(expl, (dict, list)) else (json.loads(expl) if expl else None),
                            "src": r.end_a, "dst": r.end_b, "outcome": r.outcome, "blocked": bool(r.sal), "pred": c["pred"],
@@ -202,6 +228,33 @@ def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_sc
         drift.append({"t": int(s), "alert_rate": round(ar, 4), "novel_share": round(ns, 4),
                       "warn": bool(ar > ALERT_HI and ns > NOVEL_HI)})
 
+    # ---- Simurg: birikimli sayaçlar ve iki sinyal (saniyelik, tam veriden; docstring)
+    secs = np.arange(0, int(np.ceil(total)) + 1)
+    cb = np.array([c["blocked"] for c in all_conn], bool)
+    order = np.argsort(ct, kind="stable")
+    cts, cfs, cbs = ct[order], cf[order], cb[order]
+    upto = np.searchsorted(cts, secs, side="right")
+    cum = lambda m: np.concatenate([[0], np.cumsum(m)])[upto]
+    counts = {"t": secs.tolist(), "packets": np.searchsorted(pt, secs, side="right").tolist(),
+              "connections": upto.tolist(), "blocked": cum(cbs).tolist(), "to_analyst": cum(cfs).tolist(),
+              "normal": cum(~cbs & ~cfs).tolist()}
+    am_all, gm_all = pk["alarm_margin"].to_numpy(float), pk["guard_margin"].to_numpy(float)
+    sig = {"t": secs.tolist(), "disagree_q95": [], "energy_q95": []}
+    for s in secs:
+        lo, hi = np.searchsorted(pt, s - 1.0, side="right"), np.searchsorted(pt, s, side="right")
+        for k_, arr in (("disagree_q95", am_all), ("energy_q95", gm_all)):
+            v = arr[lo:hi]
+            v = v[np.isfinite(v)]
+            sig[k_].append(round(float(np.quantile(v, 0.95)), 3) if len(v) else None)
+
+    # rol başına bağlantı özeti (kapanış ekranı): yakalandı = engellendi VEYA analiste gitti
+    by_role = {}
+    for role in ("normal", "newdev", "known", "unseen"):
+        rc = [c for c in all_conn if c["role"] == role]
+        by_role[role] = {"connections": len(rc), "blocked": sum(c["blocked"] for c in rc),
+                         "to_analyst": sum(c["to_analyst"] for c in rc),
+                         "caught": sum(c["blocked"] or c["to_analyst"] for c in rc)}
+
     # ---- çizim için seyreltme (sayaçlar yukarıdaki tam sayılardan gelir): NORMAL dışı kararlar hep kalır
     keep = []
     for _, g in pk.groupby(["scene", "source_id"]):
@@ -219,14 +272,16 @@ def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_sc
 
     devices = [{"source_id": int(r.id), "name": device_name(r.pcap), "role": r.role, "label": r.label,
                 "record_seconds": round(float(span.get(r.id, 0.0)), 1)} for r in src.itertuples(index=False)]
-    cols = ["t", "source_id", "decision", "pred_class", "alarm_margin", "guard_margin", "tcp_len", "scene"]
+    cols = ["t", "source_id", "decision", "pred_class", "alarm_margin", "guard_margin", "tcp_len", "scene", "dissent_mask"]
     packets = {c: tl[c].round(3).tolist() if tl[c].dtype.kind == "f" else tl[c].tolist() for c in cols}
-    for c in ("source_id", "tcp_len", "scene"):
+    for c in ("source_id", "tcp_len", "scene", "dissent_mask"):
         packets[c] = [int(x) for x in packets[c]]
     return _clean({"run": {"id": run[0], "scenario": run[1], "unseen_family": run[2], "known_classes": known,
-                           "tau_alarm": run[4], "tau_guard": run[5], "n_packets": run[6]},
+                           "tau_alarm": run[4], "tau_guard": run[5], "n_packets": run[6], "members": MEMBERS,
+                           "has_member_votes": bool(mask_col and (pk["dissent_mask"] >= 0).any())},
                    "window": window, "duration": total, "time_compressed": True, "scenes": scenes, "devices": devices,
                    "packets": packets, "connections": connections, "alerts": alerts,
+                   "series": {"counts": counts, "signal": sig}, "by_role": by_role,
                    "drift": {"series": drift, "window": DRIFT_WIN, "alert_hi": ALERT_HI, "novel_hi": NOVEL_HI,
                              "novel_source": "novel" if novel_col else "model_suphesi"}})
 

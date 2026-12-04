@@ -3,623 +3,815 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bekçi · saha kontrol</title>
+<title>SIMURG · IoT Threat Intelligence</title>
 <!--
-  Canlı demo arayüzü, SCADA tasarımı (27.11.2026; karar: endüstriyel SCADA paneli, koyu zemin, sahne başında anlatım kartı
-  sonra kontrol odası, model zihni yerine kadran).
-  Veri: /api/runs/{id}/timeline (kayıtlı oynatmanın sahneli zaman çizelgesi; kurallar timeline_dnn_edgeiiot.py'de).
-  Gösterim kuralları:
-    - P&ID şeması: cihaz → toplama hattı → BEKÇİ ünitesi → karara göre çıkış: NORMAL → ŞEBEKE, SALDIRI → KARANTİNA,
-      ALARM/KONTROL → ANALİST. Yoğun kaynaklar sunucuda seyreltilmiştir (NORMAL dışı kararlar hep çizilir); sayaçlar ve
-      tank seviyeleri tam sayılardan gelir. Kayıt zamanı sıkıştırılmıştır (sıra ve kararlar aynı).
-    - Model kadranı (şematik): ibre son paketlerin konumunun yumuşatılmış ağırlıklı ortalamasıdır (NORMAL dışı kararlar 6 kat
-      ağırlıklı). NORMAL yeşil dilimde (enerji eşikten ne kadar uzaksa o kadar solda), KONTROL camgöbeği dilimde, SALDIRI
-      turuncu dilimde, ALARM kırmızı dilimde (anlaşmazlık eşiği ne kadar aşarsa o kadar sağda). Bir izdüşüm değildir.
-    - Anons paneli: son 5 sn'deki kararlar ve kayma göstergesi (eşikler sunucuda).
-    - Analist konsolu: sahnedeki son "tanımıyorum / emin değilim" bağlantısı; kararlar alerts.status'a yazılır.
-  window.BEKCI_SAMPLE tanımlıysa (önizleme) API yerine onu kullanır, kararlar yalnız ekranda kalır.
+  Simurg demo arayüzü (04.12.2026). Tasarım kararları: tasarım belgesi (renk, font, 12 sütun, 1920×1080, sekiz bölüm).
+  Veri: GET /api/runs, GET /api/runs/{id}/timeline, POST /api/alerts/{id}  (timeline_dnn_edgeiiot.py docstring'i).
+  Kurallar:
+   - Ekranda canlı görünen her şey kayıtlı oynatmanın gerçek değerleridir; rastgele bir şey üretilmez.
+   - Kırmızı yalnız analiste giden olaylar ve üye anlaşmazlığı içindir; engellenen (bilinen) saldırı amberdir.
+   - Konsey halkası: paket başına ayrılan üyeler maskesi (dissent_mask). Kayıtta yoksa halka gri kalır ve bunu söyler.
+   - XAI-2 / XAI-3 yalnız alerts.explanation doluysa çizilir (#15); boşsa "henüz hesaplanmadı" yazar, örnek değer göstermez.
+   - Sayaçlar series.counts'tan (tam veri); olay kaydı ve haritadaki akış seyreltilmiş bağlantı listesinden.
+  Önizleme: window.__SIMURG__ = {run, timeline} tanımlıysa API çağrılmaz (analist kararı kaydedilmez).
+  Fontlar Google Fonts'tan; çevrimdışıysa sistem fontlarına düşer.
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-/*
-  VOICE   tesis kontrol odası: ağırbaşlı, net, alarmlar keskin
-  IDEA    P&ID boru şeması + anons paneli + analog kadran (gerçek SCADA operatör ekranı)
-  PICTURE paketler borularda akıyor; Bekçi ayırıcı ünitesi onları üç çıkışa yönlendiriyor
-  COLOUR  antrasit zemin; çalışan = yeşil, bilinen saldırı = turuncu, emin değil = camgöbeği, tanımadığı = kırmızı, tehlike sarısı
-  TYPE    Barlow Condensed (etiket plakaları), Barlow (metin), Share Tech Mono (sayaç ekranları)
-*/
-:root{--bg:#0D1012;--panel:#14181B;--panel2:#191E22;--edge:#2A3137;--edge2:#3A434B;--steel:#55606A;--ink:#E4E8EB;--ink2:#A9B3BB;
-  --mute:#7E8992;--ok:#3DDC84;--known:#FF9F1C;--chk:#3EC6E0;--alm:#FF4D3D;--haz:#F2C230;--lcd:#0A1A12;--lcdink:#7CF5A8}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'Barlow',system-ui,sans-serif}
-.mono{font-family:'Share Tech Mono',ui-monospace,monospace}
-.wrap{max-width:1500px;margin:0 auto;padding:16px 18px 28px;display:flex;flex-direction:column;gap:14px}
-button{font-family:inherit;cursor:pointer}
-button:focus-visible,select:focus-visible{outline:2px solid var(--haz);outline-offset:2px}
-.hazard{height:8px;border-radius:2px;background:repeating-linear-gradient(-45deg,var(--haz) 0 12px,#111 12px 24px)}
-.hazard.anim{animation:haz 1s linear infinite;background-size:34px 34px}
-@keyframes haz{to{background-position:34px 0}}
-.top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 22px;align-items:center}
-.plate{display:flex;align-items:center;gap:12px;padding:8px 14px 8px 10px;border:1px solid var(--edge2);border-radius:6px;background:linear-gradient(#20262B,#171B1F);box-shadow:inset 0 1px 0 #3a434b}
-.plate b{font:800 26px/1 'Barlow Condensed';letter-spacing:.06em}
-.plate small{display:block;font:600 12px/1.2 'Barlow Condensed';letter-spacing:.14em;color:var(--mute)}
-.bolt{width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#9aa5ad,#3b444b);box-shadow:0 0 0 1px #0007}
-.runline{font:600 14px 'Barlow Condensed';letter-spacing:.06em;color:var(--ink2)}
-.runline b{color:var(--alm)}
-.lcds{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
-.lcd{background:var(--lcd);border:1px solid #1f3a2b;border-radius:5px;padding:6px 10px;min-width:120px;box-shadow:inset 0 2px 8px #000a}
-.lcd .v{font:26px/1 'Share Tech Mono';color:var(--lcdink);text-shadow:0 0 8px #7cf5a855;text-align:right}
-.lcd .k{font:600 11px/1.2 'Barlow Condensed';letter-spacing:.12em;color:#5f8f73;text-transform:uppercase}
-.lcd.amber .v{color:#FFC266;text-shadow:0 0 8px #ffb34755}.lcd.amber{background:#1A1206;border-color:#3d2b10}.lcd.amber .k{color:#a07a3c}
-.lcd.red .v{color:#FF8A7E;text-shadow:0 0 8px #ff4d3d66}.lcd.red{background:#1C0B09;border-color:#46201b}.lcd.red .k{color:#a85a52}
-.ctl{display:flex;gap:8px;align-items:center}
-.sw{min-height:44px;min-width:44px;border-radius:6px;border:1px solid var(--edge2);background:linear-gradient(#262d33,#1a1f23);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0 10px;font:700 13px 'Barlow Condensed';letter-spacing:.08em}
-select.sw{appearance:none;padding:0 12px}
-.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:14px}
-.panel{background:var(--panel);border:1px solid var(--edge);border-radius:8px;position:relative;display:flex;flex-direction:column}
-.panel>h2{margin:0;padding:9px 14px;border-bottom:1px solid var(--edge);display:flex;justify-content:space-between;align-items:center;gap:10px;font:700 14px/1.2 'Barlow Condensed';letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);background:linear-gradient(#1A1F23,#15191C);border-radius:8px 8px 0 0}
-.panel>h2 .tag{font:12px 'Share Tech Mono';color:var(--mute);letter-spacing:.02em;text-transform:none}
-.body{padding:12px 14px}
-.scenebar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 14px 12px}
-.scn{min-height:46px;border-radius:6px;border:1px solid var(--edge2);background:#171C20;color:var(--mute);font:700 14px 'Barlow Condensed';letter-spacing:.06em;text-align:left;padding:6px 10px;display:flex;align-items:center;gap:8px}
-.scn i{width:10px;height:10px;border-radius:50%;background:#2d353b;flex:none;box-shadow:inset 0 1px 2px #000}
-.scn.on{color:var(--ink);border-color:var(--haz);background:#1F1D12}.scn.on i{background:var(--haz);box-shadow:0 0 10px var(--haz)}
-.scn.done i{background:var(--steel)}
-.track{height:6px;margin:0 14px 12px;border-radius:3px;background:#1E2428;overflow:hidden}
-.track b{display:block;height:100%;width:0;background:var(--haz)}
-.note{font-size:12.5px;color:var(--mute);padding:0 14px 12px}
-.ann{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.lamp{min-height:56px;border-radius:4px;border:1px solid #2a3035;background:#1a1e21;color:#59636b;font:700 12.5px/1.15 'Barlow Condensed';letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;box-shadow:inset 0 2px 6px #000a}
-.lamp.on{color:#1a0f0d;box-shadow:0 0 18px var(--c),inset 0 0 10px #fff6;background:var(--c);border-color:var(--c)}
-.lamp.on.flash{animation:flash .7s steps(2,start) infinite}
-@keyframes flash{50%{background:#1a1e21;color:#59636b;box-shadow:inset 0 2px 6px #000a}}
-.meter{display:grid;grid-template-columns:136px minmax(0,1fr) 62px;gap:10px;align-items:center;margin:6px 0;font:600 13.5px 'Barlow Condensed';letter-spacing:.04em}
-.meter .bar{height:16px;border-radius:3px;background:#0c0f11;border:1px solid #262c31;position:relative;overflow:hidden}
-.meter .bar i{position:absolute;inset:0 auto 0 0;transition:width .35s}
-.meter .bar u{position:absolute;top:0;bottom:0;width:2px;background:var(--alm);box-shadow:0 0 6px var(--alm)}
-.meter .bar s{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9%,#ffffff10 9% 10%)}
-.log{font:13px/1.35 'Share Tech Mono';display:flex;flex-direction:column;gap:3px}
-.log div{display:grid;grid-template-columns:52px 64px minmax(0,1fr) 104px;gap:10px;padding:5px 8px;border-left:3px solid var(--c);background:#171B1E;border-radius:0 3px 3px 0;align-items:center}
-.log span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.log .st{color:var(--c);text-align:right}
-.wo{border:1px solid var(--edge2);border-radius:6px;background:var(--panel2);overflow:hidden}
-.wo .hd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--edge)}
-.badge{font:800 13px/1 'Barlow Condensed';letter-spacing:.1em;padding:6px 9px;border-radius:3px;color:#111;background:var(--c)}
-.wo h3{margin:0;padding:12px 12px 4px;font:700 24px/1.15 'Barlow Condensed';letter-spacing:.01em}
-.wo p{margin:0;padding:0 12px 10px;color:var(--ink2)}
-.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 12px 12px}
-.kv div{background:#0F1214;border:1px solid #23292e;border-radius:4px;padding:7px 9px}
-.kv .n{font:22px/1 'Share Tech Mono';color:var(--ink)}
-.kv .t{font:600 11.5px/1.2 'Barlow Condensed';letter-spacing:.08em;color:var(--mute);text-transform:uppercase;margin-top:3px}
-.xai{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 12px 12px}
-.xai div{border:1px dashed #39424a;border-radius:4px;padding:8px 10px;font-size:13px;color:var(--mute)}
-.xai b{display:block;font:700 12px 'Barlow Condensed';letter-spacing:.12em;color:var(--ink2);text-transform:uppercase;margin-bottom:3px}
-.acts{display:flex;gap:8px;flex-wrap:wrap;padding:0 12px 12px}
-.act{min-height:46px;padding:0 16px;border-radius:5px;font:700 15px 'Barlow Condensed';letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--edge2);background:#1d2327;color:var(--ink)}
-.act.pri{background:var(--alm);border-color:var(--alm);color:#160604}
-.act.ok{background:var(--ok);border-color:var(--ok);color:#06180d}
-.done{padding:10px 12px 12px;font:700 15px 'Barlow Condensed';letter-spacing:.06em;color:var(--ok)}
-.intro{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#05070acc;backdrop-filter:blur(3px);z-index:5;padding:20px}
-.intro.on{display:flex;animation:fade .35s ease both}
+:root{
+  --bg:#080D18; --panel:#111B2B; --panel2:#172438; --line:#22324A; --line2:#2C3F5C;
+  --turq:#27D6C0; --blue:#4C8DFF; --red:#FF5268; --green:#35C98A; --amber:#F5B94C;
+  --text:#E8EEF7; --muted:#8C9BB3; --dim:#5A6A84;
+  --head:'Space Grotesk',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--body);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;padding:24px;
+  display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:64px 104px 480px 1fr;gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;position:relative;min-width:0;min-height:0;overflow:hidden}
+.ph{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 18px;border-bottom:1px solid var(--line)}
+.pt{font-family:var(--head);font-weight:600;font-size:15px;letter-spacing:.12em;color:var(--text)}
+.ps{font-size:12px;color:var(--muted)}
+.mono{font-family:var(--mono)}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:5px;font:600 11px/1 var(--mono);letter-spacing:.06em}
+.t-NORMAL{color:var(--green);background:rgba(53,201,138,.12)}
+.t-SALDIRI{color:var(--amber);background:rgba(245,185,76,.14)}
+.t-ALARM{color:#fff;background:var(--red)}
+.t-KONTROL{color:var(--red);background:rgba(255,82,104,.12);box-shadow:inset 0 0 0 1px rgba(255,82,104,.55)}
+
+/* 01 üst şerit */
+#hdr{grid-column:1/-1;display:flex;align-items:center;gap:28px;padding:0 20px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand .sub{font:500 10px var(--head);letter-spacing:.22em;color:var(--muted);margin-top:5px;white-space:nowrap}
+.live{display:flex;align-items:center;gap:7px;height:24px;padding:0 10px;border-radius:12px;font:600 11px var(--mono);letter-spacing:.12em;color:var(--turq);background:rgba(39,214,192,.10)}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--turq)}
+.live.on i{animation:pulse 1.4s ease-in-out infinite}
+.live.off{color:var(--muted);background:rgba(140,155,179,.10)}.live.off i{background:var(--muted)}
+@keyframes pulse{50%{opacity:.25}}
+.runinfo{display:flex;gap:32px;margin-left:12px;padding-left:28px;border-left:1px solid var(--line)}
+.kv .k{font:500 10px var(--head);letter-spacing:.2em;color:var(--dim)}
+.kv .v{font:500 14px var(--mono);color:var(--text);margin-top:4px;white-space:nowrap}
+.ctrls{margin-left:auto;display:flex;align-items:center;gap:12px}
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:3px}
+.seg button{background:none;border:0;height:30px;padding:0 13px;border-radius:6px;font:500 12px var(--body);color:var(--muted);white-space:nowrap}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--line2);color:var(--text)}
+.seg button .dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.iconbtn{width:38px;height:38px;border-radius:9px;border:1px solid var(--line2);background:var(--panel2);display:grid;place-items:center}
+.iconbtn:hover{border-color:var(--turq)}
+
+/* 02 sayaçlar */
+#metrics{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr) 1.35fr;gap:16px}
+.metric{padding:16px 20px;display:flex;flex-direction:column;justify-content:space-between}
+.metric .k{font:500 11px var(--head);letter-spacing:.2em;color:var(--muted);display:flex;align-items:center;gap:8px}
+.metric .k i{width:8px;height:8px;border-radius:2px}
+.metric .v{font:500 30px/1 var(--mono);letter-spacing:-.01em}
+.metric .s{font:400 12px var(--mono);color:var(--dim)}
+.metric .row{display:flex;align-items:baseline;justify-content:space-between}
+.loadbar{height:10px;border-radius:5px;background:var(--panel2);overflow:hidden;position:relative}
+.loadbar b{position:absolute;left:0;top:0;bottom:0;background:var(--red);border-radius:5px;transition:width .3s}
+
+/* 03 harita */
+#topo{grid-column:1/6}
+#topo svg,#topo canvas{position:absolute;left:0;top:44px;width:100%;height:calc(100% - 44px)}
+#topo canvas{pointer-events:none}
+.node{cursor:pointer}
+.node .disc{fill:var(--panel2);stroke:var(--line2);stroke-width:1.5;transition:stroke .3s,opacity .3s}
+.node:hover .disc,.node.sel .disc{stroke:var(--turq)}
+.node .lbl{font:500 12px var(--body);fill:var(--text)}
+.node .rl{font:400 10px var(--mono);fill:var(--muted);letter-spacing:.04em}
+.node.idle{opacity:.38}
+.edge{stroke:var(--line2);stroke-width:1.5;fill:none;transition:stroke .4s}
+.legend{position:absolute;left:18px;bottom:12px;display:flex;gap:16px;font:400 11px var(--body);color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+
+/* 04 konsey */
+#council{grid-column:6/9;display:flex;flex-direction:column}
+#council .body{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 20px 14px}
+.ringwrap{position:relative;width:256px;height:256px}
+.ringwrap .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ringwrap .c .n{font:600 50px/1 var(--head)}
+.ringwrap .c .m{font:500 11px var(--head);letter-spacing:.3em;color:var(--muted);margin-top:6px}
+.agree{font:500 14px var(--mono);margin:6px 0 12px;color:var(--muted)}
+.agree b{font-weight:500}
+.scores{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.score{background:var(--panel2);border-radius:10px;padding:10px 14px}
+.score .k{font:500 10px var(--head);letter-spacing:.16em;color:var(--muted)}
+.score .v{font:500 20px var(--mono);margin-top:6px}
+.score .s{font:400 11px var(--body);color:var(--dim);margin-top:2px}
+.sigstate{margin-top:12px;width:100%;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:8px;font:600 12px var(--mono);letter-spacing:.1em;transition:background .3s,color .3s}
+.sigstate.ok{background:rgba(39,214,192,.10);color:var(--turq)}
+.sigstate.bad{background:rgba(255,82,104,.14);color:var(--red)}
+.novotes{font:400 11px var(--body);color:var(--dim);text-align:center;margin-top:8px;max-width:340px}
+
+/* 05 zaman çizgisi */
+#timeline{grid-column:1/6}
+#timeline canvas{position:absolute;left:0;top:44px;width:100%;height:calc(100% - 44px);cursor:pointer}
+.lg{display:flex;gap:14px;font:400 11px var(--body);color:var(--muted)}
+.lg i{display:inline-block;width:14px;height:2px;margin-right:6px;vertical-align:3px}
+
+/* 06 olay kaydı */
+#log{grid-column:6/9;display:flex;flex-direction:column}
+.lhead,.lrow{display:grid;grid-template-columns:62px 1fr 78px;gap:10px;align-items:center;padding:0 18px}
+.lhead{height:30px;font:500 10px var(--head);letter-spacing:.16em;color:var(--dim);border-bottom:1px solid var(--line)}
+#rows{flex:1;overflow:hidden}
+.lrow{height:34px;border-bottom:1px solid rgba(34,50,74,.6);font:400 11.5px var(--mono);cursor:pointer;animation:flash .9s ease-out}
+.lrow:hover{background:var(--panel2)}
+.lrow.sel{background:rgba(76,141,255,.10)}
+.lrow .tm{color:var(--muted)}
+.lrow .ep{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.lrow .ep span{color:var(--dim)}
+@keyframes flash{from{background:rgba(76,141,255,.16)}to{background:transparent}}
+.filt{display:flex;gap:4px}
+.filt button{background:none;border:1px solid var(--line);height:24px;padding:0 9px;border-radius:6px;font:500 11px var(--body);color:var(--muted)}
+.filt button.on{border-color:var(--line2);background:var(--panel2);color:var(--text)}
+
+/* 07 analist kartı */
+#analyst{grid-column:9/13;grid-row:3/5;display:flex;flex-direction:column;border-color:var(--line2);background:linear-gradient(180deg,#14213A 0%,var(--panel) 220px)}
+#analyst.flash{animation:redge 1.6s ease-out}
+@keyframes redge{0%{box-shadow:0 0 0 2px var(--red),0 0 28px rgba(255,82,104,.45)}100%{box-shadow:0 0 0 0 transparent}}
+#analyst .ph .pt{color:var(--text)}
+.follow{background:none;border:1px solid var(--line2);height:26px;padding:0 10px;border-radius:7px;font:500 11px var(--body);color:var(--muted);display:flex;align-items:center;gap:6px}
+.follow.on{color:var(--turq);border-color:rgba(39,214,192,.5)}
+#acard{flex:1;display:flex;flex-direction:column;min-height:0;animation:slidein .35s ease-out}
+@keyframes slidein{from{transform:translateX(26px);opacity:0}to{transform:none;opacity:1}}
+.ahead{padding:18px 20px 14px;border-bottom:1px solid var(--line)}
+.aid{display:flex;align-items:center;gap:10px}
+.aid .n{font:600 26px var(--head)}
+.aep{font:500 13px var(--mono);margin-top:10px;color:var(--text);word-break:break-all}
+.aep span{color:var(--dim)}
+.afacts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.af{background:var(--panel2);border-radius:8px;padding:8px 10px}
+.af .k{font:500 9.5px var(--head);letter-spacing:.14em;color:var(--dim)}
+.af .v{font:500 14px var(--mono);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:4px;padding:12px 20px 0}
+.tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:8px 4px 10px;text-align:left;color:var(--muted)}
+.tabs button b{display:block;font:600 13px var(--head);letter-spacing:.08em}
+.tabs button small{font:400 11px var(--body);color:var(--dim)}
+.tabs button.on{border-bottom-color:var(--blue);color:var(--text)}
+.tabbody{flex:1;overflow:auto;padding:18px 20px;min-height:0}
+.q{font:500 13px var(--body);color:var(--muted);margin-bottom:14px}
+.sigcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.sc{border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;color:var(--dim)}
+.sc b{display:block;font:600 14px var(--head);letter-spacing:.04em}
+.sc small{font:400 11px var(--body)}
+.sc.on{border-color:var(--red);background:rgba(255,82,104,.10);color:var(--red)}
+.gauge{margin-bottom:16px}
+.gauge .top{display:flex;justify-content:space-between;font:500 12px var(--body);color:var(--muted);margin-bottom:6px}
+.gauge .top b{font:500 13px var(--mono);color:var(--text)}
+.gbar{position:relative;height:12px;border-radius:6px;background:var(--panel2)}
+.gbar .fill{position:absolute;top:0;bottom:0;border-radius:6px}
+.gbar .thr{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text)}
+.gbar .thrl{position:absolute;top:16px;font:400 10px var(--mono);color:var(--dim);transform:translateX(-50%);white-space:nowrap}
+.note{font:400 12px/1.55 var(--body);color:var(--muted);background:var(--panel2);border-radius:10px;padding:12px 14px;margin-top:22px}
+.empty{border:1px dashed var(--line2);border-radius:10px;padding:18px;color:var(--muted);font:400 13px/1.6 var(--body)}
+.empty b{color:var(--text);font-weight:500}
+.shap{display:grid;grid-template-columns:150px 1fr 64px;gap:10px;align-items:center;margin-bottom:9px;font:400 12px var(--mono)}
+.shap .bar{position:relative;height:14px}
+.shap .bar i{position:absolute;top:0;bottom:0;border-radius:3px}
+.shap .bar:before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line2)}
+.cf{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font:400 12px var(--mono);background:var(--panel2);border-radius:8px;padding:9px 12px;margin-bottom:6px}
+.sub2{font:500 11px var(--head);letter-spacing:.16em;color:var(--muted);margin:4px 0 10px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px 20px;border-top:1px solid var(--line)}
+.act{height:44px;border-radius:9px;border:1px solid var(--line2);background:var(--panel2);font:600 13px var(--body)}
+.act.attack{border-color:var(--red);color:var(--red)}
+.act.attack:hover{background:rgba(255,82,104,.12)}
+.act.fp:hover{border-color:var(--green);color:var(--green)}
+.act.inv:hover{border-color:var(--blue);color:var(--blue)}
+.act:disabled{opacity:.35;cursor:default}
+.status{font:500 11px var(--mono);color:var(--muted)}
+.placeholder{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--dim);font:400 13px var(--body);text-align:center;padding:30px}
+.dlist{font:400 12px var(--mono);color:var(--text)}
+.dlist div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
+.dlist span{color:var(--muted)}
+
+/* bildirim */
+#toast{position:absolute;left:50%;top:100px;margin-left:-220px;width:440px;text-align:center;background:var(--panel2);border:1px solid var(--line2);border-left:3px solid var(--turq);
+  border-radius:10px;padding:12px 18px;font:500 13px var(--body);opacity:0;transform:translateY(-10px);z-index:5;transition:.25s;pointer-events:none}
+#toast.show{opacity:1;transform:none}
+#toast.err{border-left-color:var(--red)}
+
+/* 08 kapanış */
+#closing{position:absolute;inset:0;background:rgba(8,13,24,.96);display:none;flex-direction:column;align-items:center;justify-content:center;gap:34px;animation:fade .6s}
+#closing.show{display:flex}
 @keyframes fade{from{opacity:0}}
-.card{width:min(860px,100%);background:#15191C;border:1px solid var(--edge2);border-radius:10px;overflow:hidden;box-shadow:0 30px 80px #000c;animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
-@keyframes rise{from{transform:translateY(24px) scale(.98);opacity:0}}
-.card .in{padding:26px 30px 24px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 24px;align-items:start}
-.card .num{font:800 110px/0.85 'Barlow Condensed';color:var(--c)}
-.card h1{margin:4px 0 6px;font:800 44px/1.02 'Barlow Condensed';letter-spacing:.01em;text-wrap:balance}
-.card p{margin:0 0 6px;font-size:17px;color:var(--ink2);max-width:60ch}
-.card .facts{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
-.card .facts div{background:#0F1214;border:1px solid #262c31;border-radius:5px;padding:10px 12px}
-.card .facts .n{font:30px/1 'Share Tech Mono';color:var(--c)}
-.card .facts .t{font:600 12.5px/1.25 'Barlow Condensed';letter-spacing:.06em;color:var(--mute);text-transform:uppercase;margin-top:4px}
-.card .go{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;margin-top:10px;font:600 13px 'Barlow Condensed';letter-spacing:.08em;color:var(--mute)}
-.card .go .bar{flex:1;height:4px;margin-right:14px;background:#222a30;border-radius:2px;overflow:hidden}
-.card .go .bar i{display:block;height:100%;width:0;background:var(--c)}
-.err{padding:14px;border-radius:6px;background:#2a1210;border:1px solid #6b2a22;color:#ffd6cf;display:none}
-@media (max-width:1100px){.grid{grid-template-columns:minmax(0,1fr)}.top{grid-template-columns:minmax(0,1fr)}.lcds{justify-content:flex-start}}
-@media (max-width:640px){.scenebar,.ann{grid-template-columns:repeat(2,minmax(0,1fr))}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.log div{grid-template-columns:48px minmax(0,1fr) 86px}.log div span:nth-child(2){display:none}.card .facts{grid-template-columns:minmax(0,1fr)}.card .num{font-size:70px}.card h1{font-size:32px}}
-.flow{stroke-dasharray:3 13;animation:flow 1s linear infinite}
-@keyframes flow{to{stroke-dashoffset:-32}}
-.blink{animation:flash .9s steps(2,start) infinite}
-@media (prefers-reduced-motion:reduce){.hazard.anim,.lamp.on.flash,.flow,.blink{animation:none!important}}
+.ccards{display:grid;grid-template-columns:repeat(4,300px);gap:20px}
+.cc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px 24px}
+.cc .k{font:500 11px var(--head);letter-spacing:.2em;color:var(--muted)}
+.cc .v{font:500 46px/1 var(--mono);margin:14px 0 8px}
+.cc .s{font:400 12px/1.5 var(--body);color:var(--dim)}
+.slogan{font:600 40px var(--head);letter-spacing:.02em}
+.cbtns{display:flex;gap:12px}
+.cbtns button{height:44px;padding:0 22px;border-radius:9px;border:1px solid var(--line2);background:var(--panel2);font:600 14px var(--body)}
+.cbtns button.pri{border-color:var(--turq);color:var(--turq)}
+#loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:var(--muted);font:400 14px var(--body)}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <div class="plate"><span class="bolt"></span>
-      <div><b>BEKÇİ</b><small>SAHA KONTROL · IIoT SALDIRI TESPİTİ</small></div><span class="bolt"></span></div>
-    <div class="runline" id="runInfo">bağlanıyor…</div>
-    <div class="lcds">
-      <div class="lcd"><div class="v" id="nPkt">0</div><div class="k">paket incelendi</div></div>
-      <div class="lcd amber"><div class="v" id="nBlk">0</div><div class="k">bağlantı karantinada</div></div>
-      <div class="lcd red"><div class="v" id="nAn">0</div><div class="k">bağlantı analiste</div></div>
-      <div class="ctl">
-        <select class="sw" id="speed" aria-label="Oynatma hızı"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
-        <button class="sw" id="play" aria-label="Duraklat"></button>
+<div id="stage">
+  <!-- 01 -->
+  <header id="hdr">
+    <div class="brand">
+      <svg id="logo" width="46" height="46" viewBox="0 0 400 400" aria-label="Simurg"></svg>
+      <div>
+        <svg width="132" height="26" viewBox="-12 -18 452 106" aria-label="SIMURG"><g id="wm" fill="none" stroke="#E8EEF7" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter">
+          <path d="M50 0 L 8 0 L 8 40 L 50 40 L 50 80 L 6 80"/><path d="M80 12 L 80 80"/><path d="M112 80 L 112 0 L 142 48 L 172 0 L 172 80"/>
+          <path d="M198 0 L 198 80 L 254 80 L 254 0"/><path d="M282 80 L 282 0 L 338 0 L 338 42 L 282 42 M 312 42 L 340 80"/><path d="M420 0 L 350 0 L 350 80 L 420 80 L 420 44 L 392 44"/></g>
+          <path d="M80 -14 L 87 -5 L 80 4 L 73 -5 Z" fill="#27D6C0"/></svg>
+        <div class="sub">IoT THREAT INTELLIGENCE</div>
       </div>
+      <div class="live off" id="live"><i></i><span>PAUSED</span></div>
     </div>
-  </div>
-  <div class="hazard" id="hz"></div>
-  <div class="err" id="error"></div>
-
-  <div class="grid">
-    <section class="panel" aria-labelledby="h-pid">
-      <h2 id="h-pid">Tesis şeması · P&amp;ID <span class="tag" id="clock">00:00</span></h2>
-      <svg id="pid" viewBox="0 0 920 500" style="width:100%;height:auto;display:block" role="img" aria-label="Tesis boru şeması: cihazlar, Bekçi ayırıcı ünitesi ve üç çıkış (şebeke, karantina, analist)"></svg>
-      <div class="scenebar" id="scenes"></div>
-      <div class="track"><b id="prog"></b></div>
-      <div class="note" id="compress"></div>
-    </section>
-
-    <div style="display:flex;flex-direction:column;gap:14px">
-      <section class="panel" aria-labelledby="h-dial">
-        <h2 id="h-dial">Model kadranı <span class="tag">şematik · izdüşüm değil</span></h2>
-        <div class="body" style="padding-bottom:6px">
-          <svg id="dial" viewBox="0 0 400 236" style="width:100%;height:auto;display:block" role="img" aria-label="Kadran: ibre normalden bilinmeyene doğru sapıyor"></svg>
-          <div id="mix" style="display:flex;height:12px;border-radius:2px;overflow:hidden;background:#0c0f11;border:1px solid #262c31"></div>
-          <div class="mono" id="mixTxt" style="font-size:12.5px;color:var(--mute);margin-top:6px">son 5 sn</div>
-        </div>
-      </section>
-      <section class="panel" aria-labelledby="h-ann">
-        <h2 id="h-ann">Anons paneli <span class="tag">son 5 sn</span></h2>
-        <div class="body">
-          <div class="ann" id="ann"></div>
-          <div style="margin-top:12px">
-            <div class="meter"><span>ANALİSTE GİDEN</span><div class="bar"><s></s><i id="gA" style="background:var(--alm)"></i><u id="tA"></u></div><span class="mono" id="vA">%0</span></div>
-            <div class="meter"><span id="lN">YENİ TRAFİK</span><div class="bar"><s></s><i id="gN" style="background:var(--chk)"></i><u id="tN"></u></div><span class="mono" id="vN">%0</span></div>
-            <div class="note" id="driftNote" style="padding:4px 0 0"></div>
-          </div>
-        </div>
-      </section>
+    <div class="runinfo">
+      <div class="kv"><div class="k">CURRENT RUN</div><div class="v" id="runname">—</div></div>
+      <div class="kv"><div class="k">DATE</div><div class="v" id="rundate">—</div></div>
+      <div class="kv"><div class="k">CONDITION</div><div class="v">C koşulu · TCP Seq/Ack yok</div></div>
     </div>
+    <div class="ctrls">
+      <div class="seg" id="scenes"></div>
+      <button class="iconbtn" id="play" title="Oynat / durdur (boşluk)"></button>
+      <div class="seg" id="speeds"></div>
+    </div>
+  </header>
+
+  <!-- 02 -->
+  <section id="metrics">
+    <div class="panel metric"><div class="k">TOTAL PACKETS</div><div class="v" id="m-pk">0</div><div class="s" id="m-cn">0 bağlantı</div></div>
+    <div class="panel metric"><div class="k"><i style="background:var(--amber)"></i>BLOCKED</div><div class="v" id="m-bl" style="color:var(--amber)">0</div><div class="s">bilinen saldırı · sistem durdurdu</div></div>
+    <div class="panel metric"><div class="k"><i style="background:var(--red)"></i>TO ANALYST</div><div class="v" id="m-an" style="color:var(--red)">0</div><div class="s">tanımıyor / emin değil</div></div>
+    <div class="panel metric"><div class="k"><i style="background:var(--green)"></i>NORMAL</div><div class="v" id="m-no" style="color:var(--green)">0</div><div class="s">bağlantı</div></div>
+    <div class="panel metric">
+      <div class="row"><div class="k">ANALYST LOAD</div><div class="v" id="m-ld" style="font-size:26px">0,0%</div></div>
+      <div class="loadbar"><b id="m-ldb" style="width:0"></b></div>
+      <div class="s">analiste giden bağlantı / tüm bağlantılar</div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="panel" id="topo">
+    <div class="ph"><div class="pt">NETWORK TOPOLOGY</div><div class="ps" id="topo-sub">IoT cihazları · Modbus · sensörler · saldırı kaynakları</div></div>
+    <svg id="topo-svg" viewBox="0 0 770 434" preserveAspectRatio="xMidYMid meet"></svg>
+    <canvas id="topo-cv"></canvas>
+    <div class="legend"><span><i style="background:var(--green)"></i>normal</span><span><i style="background:var(--amber)"></i>engellendi</span><span><i style="background:var(--red)"></i>analiste</span><span style="color:var(--dim)">kayıt zamanı sıkıştırıldı · paket sırası korunur</span></div>
+  </section>
+
+  <!-- 04 -->
+  <section class="panel" id="council">
+    <div class="ph"><div class="pt">MODEL CONSENSUS</div><div class="ps">TabM · 32 üye</div></div>
+    <div class="body">
+      <div class="ringwrap"><svg id="ring" width="256" height="256" viewBox="0 0 300 300"></svg>
+        <div class="c"><div class="n">32</div><div class="m">MEMBERS</div></div></div>
+      <div class="agree" id="agree">—</div>
+      <div class="scores">
+        <div class="score"><div class="k">DISAGREEMENT SCORE</div><div class="v" id="dscore">—</div><div class="s">eşiğe uzaklık · IQR</div></div>
+        <div class="score"><div class="k">THRESHOLD</div><div class="v">0,00</div><div class="s">kalibrasyonun %95'i</div></div>
+      </div>
+      <div class="sigstate ok" id="sigstate">UZLAŞI</div>
+      <div class="novotes" id="novotes" hidden>Bu kayıtta üye oyları yok; halka çizilemiyor. Replay'i yeniden çalıştırın (04.12 sürümü ayrılan üyeleri yazar).</div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="panel" id="timeline">
+    <div class="ph"><div class="pt">DEVIATION TIMELINE</div>
+      <div class="lg"><span><i style="background:var(--blue)"></i>disagreement</span><span><i style="background:var(--turq)"></i>energy</span><span><i style="background:var(--text);height:1px;border-top:1px dashed var(--text)"></i>eşik</span></div></div>
+    <canvas id="tl"></canvas>
+  </section>
+
+  <!-- 06 -->
+  <section class="panel" id="log">
+    <div class="ph"><div class="pt">EVENT LOG</div>
+      <div class="filt" id="filt"><button data-f="all" class="on">Tümü</button><button data-f="analyst">Analiste</button><button data-f="blocked">Engellenen</button></div></div>
+    <div class="lhead"><div>ZAMAN</div><div>KAYNAK → HEDEF</div><div>KARAR</div></div>
+    <div id="rows"></div>
+  </section>
+
+  <!-- 07 -->
+  <section class="panel" id="analyst">
+    <div class="ph"><div class="pt">ANALYST INVESTIGATION</div>
+      <button class="follow on" id="follow" title="Açıksa yeni uyarılar otomatik açılır">● canlı takip</button></div>
+    <div id="acard"><div class="placeholder">Henüz analiste giden olay yok.<br>Olay kaydından ya da haritadan bir öğe seçin.</div></div>
+  </section>
+
+  <div id="toast"></div>
+
+  <!-- 08 -->
+  <div id="closing">
+    <svg id="clogo" width="150" height="150" viewBox="0 0 400 400"></svg>
+    <svg width="380" height="88" viewBox="-12 -18 452 106"><use href="#wm"/><path d="M80 -14 L 87 -5 L 80 4 L 73 -5 Z" fill="#27D6C0"/></svg>
+    <div class="ccards">
+      <div class="cc"><div class="k">ENGELLENEN SALDIRILAR</div><div class="v" id="c-bl" style="color:var(--amber)">0</div><div class="s">bilinen saldırı sanılıp sistemin kendisinin durdurduğu bağlantı</div></div>
+      <div class="cc"><div class="k">ANALİSTE YÖNLENDİRİLEN</div><div class="v" id="c-an" style="color:var(--red)">0</div><div class="s">modelin "tanımıyorum / emin değilim" dediği bağlantı</div></div>
+      <div class="cc"><div class="k">GÖRÜLMEMİŞ SALDIRI YAKALAMA</div><div class="v" id="c-un" style="color:var(--turq)">—</div><div class="s" id="c-uns">eğitimde hiç görülmeyen ailenin bağlantıları</div></div>
+      <div class="cc"><div class="k">ANALİST YÜKÜ</div><div class="v" id="c-ld">—</div><div class="s">analiste giden / tüm bağlantılar</div></div>
+    </div>
+    <div class="slogan">"Bilmediğini bilen sistem."</div>
+    <div class="cbtns"><button class="pri" id="replay">↻ Yeniden oynat</button><button id="closeclose">Kapat</button></div>
   </div>
 
-  <div class="grid">
-    <section class="panel" aria-labelledby="h-log">
-      <h2 id="h-log">Olay günlüğü <span class="tag">bağlantı düzeyi</span></h2>
-      <div class="body"><div class="log" id="log"></div></div>
-    </section>
-    <section class="panel" aria-labelledby="h-wo">
-      <h2 id="h-wo">Analist konsolu <span class="tag" id="woCount"></span></h2>
-      <div class="body" id="desk"></div>
-    </section>
-  </div>
-</div>
-
-<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
-  <div class="card" id="card"></div>
+  <div id="loading"><svg id="lring" width="90" height="90" viewBox="0 0 400 400"></svg><div id="loadmsg">Oynatma yükleniyor…</div></div>
 </div>
 
 <script>
-'use strict';
-{
+"use strict";
+const C = {bg:'#080D18', panel:'#111B2B', panel2:'#172438', line:'#22324A', line2:'#2C3F5C', turq:'#27D6C0', blue:'#4C8DFF',
+  red:'#FF5268', green:'#35C98A', amber:'#F5B94C', text:'#E8EEF7', muted:'#8C9BB3', dim:'#5A6A84'};
+const OUT_COLOR = {NORMAL:C.green, SALDIRI:C.amber, KONTROL:C.red, ALARM:C.red};
+const ROLE_TR = {normal:'sensör', newdev:'yeni cihaz', known:'bilinen saldırı', unseen:'görülmemiş saldırı', other:'diğer'};
+const SCENE_DOT = {normal:C.green, known:C.amber, unseen:C.red, newdev:C.blue};
+const $ = s => document.querySelector(s);
+const fmt = n => Math.round(n).toLocaleString('tr-TR');
+const pct = x => (x * 100).toLocaleString('tr-TR', {minimumFractionDigits:1, maximumFractionDigits:1}) + '%';
+const num = (x, d = 2) => x == null ? '—' : (x >= 0 ? '+' : '') + x.toLocaleString('tr-TR', {minimumFractionDigits:d, maximumFractionDigits:d});
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clock = t => { const m = Math.floor(t / 60), s = t - m * 60; return String(m).padStart(2, '0') + ':' + s.toFixed(1).padStart(4, '0'); };
 const NS = 'http://www.w3.org/2000/svg';
-const COL = {NORMAL: '#3DDC84', SALDIRI: '#FF9F1C', KONTROL: '#3EC6E0', ALARM: '#FF4D3D'};
-const FLOW_IN = 1.3, FLOW_OUT = 1.0;      // boruda yolculuk süreleri (sunum sn)
-const MAX_SPAWN = 30, RECENT = 5, INTRO_MS = 4200;
-const BK = {x: 470, y: 250};               // Bekçi ünitesi
-const OUT = {NORMAL: [[530, 250], [800, 250]], SALDIRI: [[470, 305], [470, 430], [640, 430]],
-             ALARM: [[470, 195], [470, 70], [640, 70]], KONTROL: [[470, 195], [470, 70], [640, 70]]};
-const VERD = {
-  unseen: [['saldiri_onay', 'Saldırı · onayla', 'pri', 'Onaylandı · yeni saldırı ailesi olarak kaydedildi'],
-           ['yanlis_alarm', 'Yanlış alarm', '', 'Yanlış alarm · geri bildirim kaydedildi']],
-  newdev: [['cihaz_tanit', 'Cihazı tanıt', 'ok', 'Cihaz tanıtıldı · trafiği sonraki eğitime normal olarak eklenecek'],
-           ['engelle', 'Engelle', 'pri', 'Cihaz engellendi · ağ yöneticisine bildirildi']],
-  other:  [['yanlis_alarm', 'Normal · yanlış alarm', 'ok', 'Yanlış alarm · geri bildirim kaydedildi'],
-           ['saldiri_onay', 'Saldırı · onayla', 'pri', 'Onaylandı · saldırı olarak kaydedildi']]};
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+function bsearch(arr, x) { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] <= x) lo = m + 1; else hi = m; } return lo; }  // ilk > x
 
-const $ = (id) => document.getElementById(id);
-function el(tag, at, parent) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; }
-function txt(tag, at, s, parent) { const e = el(tag, at, parent); e.textContent = s; return e; }
-function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])); }
-function pct(x, d = 1) { return '%' + (100 * x).toFixed(d).replace('.', ','); }
-function nf(n) { return Number(n).toLocaleString('tr-TR'); }
-function mmss(t) { const s = Math.max(0, Math.floor(t)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
-function dur(sec) { if (sec < 90) return Math.round(sec) + ' sn'; if (sec < 5400) return Math.round(sec / 60) + ' dk'; if (sec < 172800) return Math.round(sec / 3600) + ' sa'; return Math.round(sec / 86400) + ' gün'; }
-function hash(i) { let x = ((i + 1) * 2654435761) % 4294967296; x ^= x >>> 13; x = (x * 1274126177) % 4294967296; return (x >>> 0) / 4294967296; }
-function lb(arr, t) { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] < t) lo = m + 1; else hi = m; } return lo; }
-function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+/* ---------------------------------------------------------------- logo (çember + 32 çizgi + kuş) */
+const BIRD = `<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path stroke-width="9" d="M198 232 C 160 250, 120 250, 92 230 C 75 218, 74 198, 88 192 C 100 188, 108 198, 100 206"/>
+<path stroke-width="7" d="M200 236 C 170 275, 130 300, 100 300 C 80 300, 72 285, 82 276 C 90 270, 100 276, 96 284"/>
+<path stroke-width="5.5" d="M204 238 C 190 290, 160 330, 128 345 C 112 352, 100 344, 106 334 C 112 326, 122 330, 120 338"/>
+<path stroke-width="4.5" d="M210 238 C 212 290, 200 335, 178 362 C 168 374, 154 370, 158 360 C 162 352, 172 354, 170 362"/>
+<path stroke-width="14" d="M262 184 C 268 174, 272 166, 278 158"/>
+<path stroke-width="3.2" d="M280 140 C 270 124, 252 118, 240 126 C 234 131, 238 139, 246 136"/>
+<path stroke-width="2.6" d="M286 138 C 284 120, 276 108, 262 104"/></g>
+<path stroke="none" d="M250 175 C 275 180, 285 200, 270 215 C 255 230, 220 238, 195 232 C 210 220, 225 200, 250 175 Z"/>
+<path stroke="none" d="M245 182 C 225 140, 200 100, 160 70 C 175 98, 180 110, 182 118 C 165 100, 150 92, 130 88 C 150 108, 160 122, 168 136 C 150 126, 135 122, 118 122 C 140 140, 160 156, 190 170 C 210 180, 228 188, 240 196 Z"/>
+<circle stroke="none" cx="286" cy="150" r="13"/>
+<path stroke="none" d="M296 143 C 309 143, 318 151, 320 162 C 312 156, 304 155, 297 156 Z"/>`;
+function drawLogo(svg, {ticks = true, spin = false} = {}) {
+  let h = `<circle cx="200" cy="200" r="186" fill="none" stroke="${C.text}" stroke-width="${ticks ? 6 : 10}" opacity=".9"/>`;
+  if (ticks) for (let i = 0; i < 32; i++) {
+    const a = i / 32 * Math.PI * 2 - Math.PI / 2;
+    const x1 = 200 + 160 * Math.cos(a), y1 = 200 + 160 * Math.sin(a), x2 = 200 + 186 * Math.cos(a), y2 = 200 + 186 * Math.sin(a);
+    h += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${C.turq}" stroke-width="12">${spin ? `<animate attributeName="opacity" values="1;.15;1" dur="1.6s" begin="${(i / 32 * 1.6).toFixed(2)}s" repeatCount="indefinite"/>` : ''}</line>`;
+  }
+  h += `<g fill="${C.text}" stroke="${C.text}">${BIRD}</g><circle cx="289" cy="147" r="3.5" fill="${C.bg}"/>`;
+  svg.innerHTML = h;
+}
+drawLogo($('#lring'), {spin: true});
+drawLogo($('#logo')); drawLogo($('#clogo'));
 
-const S = {data: null, clock: 0, playing: true, speed: 1, pIdx: 0, cIdx: 0, items: [], recent: [], log: [],
-           nodes: {}, tags: {}, verdicts: {}, scene: -1, deskKey: null, needle: 150, jit: 0, intro: null, skipIntro: null};
+/* ---------------------------------------------------------------- ölçek */
+function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); const st = $('#stage'); st.style.transform = `scale(${s})`;
+  st.style.left = ((innerWidth - 1920 * s) / 2) + 'px'; st.style.top = ((innerHeight - 1080 * s) / 2) + 'px'; }
+addEventListener('resize', fit); fit();
+
+/* ---------------------------------------------------------------- durum */
+const S = {D: null, run: null, t: 0, playing: false, speed: 1, scene: null, end: 0, logIdx: 0, logFilter: 'all',
+  sel: null, follow: true, lastAlertIdx: 0, shown: {pk: 0, cn: 0, bl: 0, an: 0, no: 0}, api: !window.__SIMURG__, tab: 'xai1', closed: false};
 
 async function load() {
   try {
-    if (window.BEKCI_SAMPLE) { S.data = window.BEKCI_SAMPLE; S.preview = true; }
+    if (window.__SIMURG__) { S.D = __SIMURG__.timeline; S.run = __SIMURG__.run; }
     else {
       const runs = await (await fetch('/api/runs')).json();
-      if (!runs.length) throw new Error('Veritabanında oynatma yok. Önce: python src/demo/replay_dnn_edgeiiot.py … --db');
+      if (!runs.length) throw new Error('Veritabanında oynatma yok. Önce: replay_dnn_edgeiiot.py ... --db');
       const want = new URLSearchParams(location.search).get('run');
-      const run = want ? runs.find((r) => String(r.id) === want) : runs[0];
-      if (!run) throw new Error('Oynatma bulunamadı: ' + want);
-      const r = await fetch(`/api/runs/${run.id}/timeline`);
+      S.run = runs.find(r => String(r.id) === want) || runs[0];
+      const r = await fetch(`/api/runs/${S.run.id}/timeline`);
       if (!r.ok) throw new Error('Zaman çizelgesi alınamadı: ' + r.status);
-      S.data = await r.json();
+      S.D = await r.json();
     }
-    setup();
-    requestAnimationFrame(frame);
-  } catch (e) { $('error').style.display = 'block'; $('error').textContent = e.message; $('runInfo').textContent = ''; }
+    init();
+  } catch (e) { $('#loadmsg').textContent = e.message; }
 }
 
-// ------------------------------------------------------------------ kurulum
-function setup() {
-  const D = S.data;
-  D.packets.n = D.packets.t.length;
-  D.connT = D.connections.map((c) => c.t);
-  $('runInfo').innerHTML = `OYNATMA ${esc(D.run.id)} · MODELİN HİÇ GÖRMEDİĞİ AİLE: <b>${esc(D.run.unseen_family)}</b>` +
-    (S.preview ? ' · <span style="color:var(--haz)">ÖNİZLEME · SENTETİK VERİ, SAYILAR GERÇEK DEĞİL</span>' : '');
-  D.scenes.forEach((sc, k) => {
-    const drawn = D.packets.scene.filter((s) => s === k).length;
-    sc.total = Object.values(sc.counts).reduce((a, b) => a + b, 0);
-    sc.pktScale = drawn ? sc.total / drawn : 0;
-    const blk = D.connections.filter((c) => c.scene === k && c.blocked).length;
-    sc.blkScale = blk ? sc.conn.blocked / blk : 0;
-  });
-  buildPid(); buildDial(); buildAnn(); buildScenes();
-  const dr = D.drift;
-  $('tA').style.left = clamp(dr.alert_hi * 200, 0, 100) + '%';
-  $('tN').style.left = clamp(dr.novel_hi * 200, 0, 100) + '%';
-  if (dr.novel_source !== 'novel') $('lN').textContent = 'MODEL ŞÜPHESİ';
-  $('driftNote').textContent = 'Son 10 sn · ölçek %0–50 · kırmızı çizgi uyarı eşiği' +
-    (dr.novel_source !== 'novel' ? ' · "yeni trafik" bilgisi bu oynatmada yok; yerine ALARM+KONTROL paket payı.' : '.');
-  $('speed').onchange = (e) => { S.speed = parseFloat(e.target.value); };
-  $('play').onclick = () => { S.playing = !S.playing; drawPlay(); };
-  $('intro').onclick = closeIntro;
-  document.addEventListener('keydown', (e) => { if (S.intro && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); closeIntro(); } });
-  drawPlay();
+function init() {
+  const D = S.D;
+  D.alerts.sort((a, b) => a.t - b.t); D.connections.sort((a, b) => a.t - b.t);
+  S.alertAt = new Map(D.alerts.map(a => [a.connection_id, a]));
+  S.connT = D.connections.map(c => c.t); S.alertT = D.alerts.map(a => a.t); S.pkT = D.packets.t;
+  S.devices = new Map(D.devices.map(d => [d.source_id, d]));
+  S.end = D.duration;
+  $('#runname').textContent = `Edge-IIoTset / RUN-${String(D.run.id).padStart(3, '0')}`;
+  $('#rundate').textContent = (S.run && S.run.created_at ? String(S.run.created_at).slice(0, 16).replace('T', ' ') : '—');
+  buildScenes(); buildSpeeds(); buildTopo(); buildRing(); sizeCanvases();
+  $('#novotes').hidden = !!D.run.has_member_votes;
+  $('#loading').remove();
+  setTime(0); render(true);
+  requestAnimationFrame(loop);
 }
 
-function drawPlay() {
-  const b = $('play');
-  b.setAttribute('aria-label', S.playing ? 'Duraklat' : 'Oynat');
-  b.innerHTML = S.playing ? '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" fill="#E4E8EB"/><rect x="9.5" y="2" width="3.5" height="12" fill="#E4E8EB"/></svg>'
-    : '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 L14 8 L4 14 Z" fill="#F2C230"/></svg>';
-}
-
-function pipe(points, parent, w) {
-  const d = 'M' + points.map((p) => p.join(',')).join(' L');
-  el('path', {d, fill: 'none', stroke: '#0A0C0E', 'stroke-width': w + 4, 'stroke-linejoin': 'round'}, parent);
-  el('path', {d, fill: 'none', stroke: '#3A434B', 'stroke-width': w, 'stroke-linejoin': 'round'}, parent);
-  el('path', {d, fill: 'none', stroke: '#4E5962', 'stroke-width': 2, 'stroke-linejoin': 'round', transform: 'translate(0,-3)'}, parent);
-  el('path', {d, fill: 'none', stroke: '#7E8992', 'stroke-width': 2, 'stroke-linejoin': 'round', class: 'flow', opacity: .35}, parent);
-}
-const T = (x, y, s, o) => Object.assign({x, y, fill: '#A9B3BB', 'font-family': 'Barlow Condensed', 'font-size': s}, o || {});
-
-function buildPid() {
-  const svg = $('pid'), D = S.data;
-  const defs = el('defs', {}, svg);
-  const g1 = el('linearGradient', {id: 'vessel', x1: 0, x2: 1}, defs);
-  el('stop', {offset: 0, 'stop-color': '#232A30'}, g1); el('stop', {offset: .5, 'stop-color': '#39434B'}, g1); el('stop', {offset: 1, 'stop-color': '#1E2429'}, g1);
-  const pat = el('pattern', {id: 'grid', width: 20, height: 20, patternUnits: 'userSpaceOnUse'}, defs);
-  el('path', {d: 'M20 0 L0 0 0 20', fill: 'none', stroke: '#1A1F23', 'stroke-width': 1}, pat);
-  el('rect', {x: 0, y: 0, width: 920, height: 500, fill: 'url(#grid)'}, svg);
-  const pipes = el('g', {}, svg), labels = el('g', {}, svg);
-  S.extGroup = el('g', {opacity: 0}, svg); S.newGroup = el('g', {opacity: 0}, svg);
-
-  const normals = D.devices.filter((d) => d.role === 'normal'), n = normals.length;
-  const rows = normals.map((d, i) => ({d, y: 60 + i * (230 / Math.max(n - 1, 1)), tag: 'TT-' + String(i + 1).padStart(2, '0'), kind: 'normal'}));
-  D.devices.filter((d) => d.role === 'newdev').forEach((d) => rows.push({d, y: 355, tag: 'XT-01', kind: 'newdev'}));
-  D.devices.filter((d) => d.role === 'known' || d.role === 'unseen').forEach((d) => rows.push({d, y: 440, tag: d.role === 'known' ? 'EXT-A' : 'EXT-B', kind: 'ext'}));
-  let extDrawn = false;
-  for (const r of rows) {
-    const y = r.y, path = [[150, y], [330, y], [330, BK.y], [BK.x - 62, BK.y]];
-    S.nodes[r.d.source_id] = path; S.tags[r.d.source_id] = r.tag;
-    if (r.kind === 'ext' && extDrawn) continue;
-    const host = r.kind === 'ext' ? S.extGroup : r.kind === 'newdev' ? S.newGroup : labels;
-    pipe(path, r.kind === 'normal' ? pipes : host, 10);
-    const stroke = r.kind === 'ext' ? '#FF9F1C' : r.kind === 'newdev' ? '#3EC6E0' : '#55606A';
-    el('circle', {cx: 108, cy: y, r: 26, fill: '#191E22', stroke, 'stroke-width': 2.5, 'stroke-dasharray': r.kind === 'newdev' ? '5 4' : 'none'}, host);
-    el('line', {x1: 84, y1: y, x2: 132, y2: y, stroke, 'stroke-width': 1.2, opacity: .6}, host);
-    txt('text', T(108, y - 4, 13, {fill: '#E4E8EB', 'font-weight': 700, 'text-anchor': 'middle'}), r.kind === 'ext' ? 'EXT' : r.tag.split('-')[0], host);
-    txt('text', T(108, y + 13, 11, {'font-family': 'Share Tech Mono', 'text-anchor': 'middle'}), r.kind === 'ext' ? 'HAT' : r.tag.split('-')[1], host);
-    const nm = r.kind === 'ext' ? 'DIŞ HAT' : r.d.name.toUpperCase();
-    const lab = txt('text', T(140, y - 14, 13, {fill: r.kind === 'newdev' ? '#3EC6E0' : '#A9B3BB', 'font-weight': 600, 'letter-spacing': 1}), nm.length > 22 ? nm.slice(0, 21) + '…' : nm, host);
-    txt('title', {}, r.d.name, lab);
-    if (r.kind === 'newdev') txt('text', T(140, y + 30, 12, {fill: '#3EC6E0', 'font-weight': 700, 'letter-spacing': 1.5}), 'YENİ CİHAZ · KAYITSIZ', host);
-    if (r.kind === 'ext') { S.extLabel = txt('text', T(140, y + 30, 12, {fill: '#FF9F1C', 'font-weight': 700, 'letter-spacing': 1.5}), '', host); extDrawn = true; }
-  }
-  pipe([[BK.x + 62, BK.y], ...OUT.NORMAL.slice(1)], pipes, 12);
-  pipe([[BK.x, BK.y + 55], ...OUT.SALDIRI.slice(1)], pipes, 12);
-  pipe([[BK.x, BK.y - 55], ...OUT.ALARM.slice(1)], pipes, 12);
-  // ŞEBEKE
-  el('rect', {x: 800, y: 215, width: 104, height: 70, rx: 6, fill: '#151A1D', stroke: '#3DDC84', 'stroke-width': 2}, labels);
-  txt('text', T(852, 244, 18, {fill: '#3DDC84', 'font-weight': 800, 'letter-spacing': 1.5, 'text-anchor': 'middle'}), 'ŞEBEKE', labels);
-  txt('text', T(852, 264, 12.5, {'text-anchor': 'middle'}), 'sunucu · MQTT', labels);
-  // KARANTİNA tankı
-  el('rect', {x: 640, y: 380, width: 120, height: 100, rx: 10, fill: '#151A1D', stroke: '#FF9F1C', 'stroke-width': 2}, labels);
-  const clip = el('clipPath', {id: 'tankClip'}, defs); el('rect', {x: 642, y: 382, width: 116, height: 96, rx: 9}, clip);
-  S.tank = el('rect', {x: 642, y: 478, width: 116, height: 0, fill: '#FF9F1C', opacity: .35, 'clip-path': 'url(#tankClip)'}, labels);
-  for (let i = 1; i < 4; i++) el('line', {x1: 642, x2: 652, y1: 382 + i * 24, y2: 382 + i * 24, stroke: '#FF9F1C', opacity: .6}, labels);
-  txt('text', T(700, 412, 17, {fill: '#FF9F1C', 'font-weight': 800, 'letter-spacing': 1.5, 'text-anchor': 'middle'}), 'KARANTİNA', labels);
-  S.tankTxt = txt('text', T(700, 452, 20, {fill: '#FFC266', 'font-family': 'Share Tech Mono', 'text-anchor': 'middle'}), '0', labels);
-  txt('text', T(700, 470, 11.5, {'text-anchor': 'middle'}), 'bağlantı · bilinen saldırı', labels);
-  // ANALİST
-  el('rect', {x: 640, y: 30, width: 150, height: 80, rx: 6, fill: '#151A1D', stroke: '#FF4D3D', 'stroke-width': 2}, labels);
-  S.anLamp = el('circle', {cx: 772, cy: 46, r: 7, fill: '#3a1512'}, labels);
-  txt('text', T(715, 58, 17, {fill: '#FF4D3D', 'font-weight': 800, 'letter-spacing': 1.5, 'text-anchor': 'middle'}), 'ANALİST', labels);
-  S.anTxt = txt('text', T(715, 86, 20, {fill: '#FF8A7E', 'font-family': 'Share Tech Mono', 'text-anchor': 'middle'}), '0', labels);
-  txt('text', T(715, 102, 11.5, {'text-anchor': 'middle'}), 'tanımadığı bağlantı', labels);
-  txt('text', T(560, 240, 12, {fill: '#3DDC84', 'font-weight': 700, 'letter-spacing': 1}), 'NORMAL', labels);
-  txt('text', T(480, 345, 12, {fill: '#FF9F1C', 'font-weight': 700, 'letter-spacing': 1}), 'BİLİNEN SALDIRI', labels);
-  txt('text', T(480, 160, 12, {fill: '#FF4D3D', 'font-weight': 700, 'letter-spacing': 1}), 'TANIMIYORUM / EMİN DEĞİLİM', labels);
-  S.pkt = el('g', {}, svg);
-  const u = el('g', {}, svg);
-  el('rect', {x: BK.x - 62, y: BK.y - 55, width: 124, height: 110, rx: 22, fill: 'url(#vessel)', stroke: '#6E7A84', 'stroke-width': 2}, u);
-  S.core = el('circle', {cx: BK.x, cy: BK.y + 18, r: 15, fill: '#0f1214', stroke: '#3a434b', 'stroke-width': 2}, u);
-  txt('text', T(BK.x, BK.y - 24, 20, {fill: '#E4E8EB', 'font-weight': 800, 'letter-spacing': 2, 'text-anchor': 'middle'}), 'BEKÇİ', u);
-  txt('text', T(BK.x, BK.y - 8, 11, {'font-family': 'Share Tech Mono', 'text-anchor': 'middle'}), 'TabM · 2 sinyal', u);
-  S.warnTxt = txt('text', T(200, 22, 15, {fill: '#F2C230', 'font-weight': 800, 'letter-spacing': 2, opacity: 0}), '▲ KAYMA: AĞDA YENİ BİR ŞEY VAR · YENİDEN EĞİTİM GEREKEBİLİR', svg);
-}
-
-function buildDial() {
-  const svg = $('dial'), cx = 200, cy = 200, R = 160;
-  const pt = (a, r) => [cx + r * Math.cos(Math.PI * a / 180), cy - r * Math.sin(Math.PI * a / 180)];
-  const arc = (a0, a1, r1, r2, fill) => {
-    const [x0, y0] = pt(a0, r2), [x1, y1] = pt(a1, r2), [x2, y2] = pt(a1, r1), [x3, y3] = pt(a0, r1);
-    el('path', {d: `M${x0},${y0} A${r2},${r2} 0 0 1 ${x1},${y1} L${x2},${y2} A${r1},${r1} 0 0 0 ${x3},${y3} Z`, fill}, svg);
-  };
-  el('circle', {cx, cy, r: R + 16, fill: '#101315', stroke: '#2A3137', 'stroke-width': 2}, svg);
-  el('rect', {x: 0, y: cy + 4, width: 400, height: 40, fill: '#14181B'}, svg);
-  arc(180, 120, R - 26, R, '#3DDC84'); arc(120, 100, R - 26, R, '#3EC6E0'); arc(100, 50, R - 26, R, '#FF9F1C'); arc(50, 0, R - 26, R, '#FF4D3D');
-  for (let a = 0; a <= 180; a += 5) {
-    const [x1, y1] = pt(a, a % 30 === 0 ? R - 40 : R - 33), [x2, y2] = pt(a, R - 28);
-    el('line', {x1, y1, x2, y2, stroke: '#7E8992', 'stroke-width': a % 30 === 0 ? 2 : 1}, svg);
-  }
-  const lab = (a, t, col) => { const [x, y] = pt(a, R - 58); txt('text', T(x, y + 4, 13, {fill: col, 'font-weight': 700, 'letter-spacing': 1, 'text-anchor': 'middle'}), t, svg); };
-  lab(152, 'NORMAL', '#3DDC84'); lab(110, 'EMİN DEĞİL', '#3EC6E0'); lab(75, 'BİLİNEN', '#FF9F1C'); lab(25, 'TANIMIYOR', '#FF4D3D');
-  S.needleEl = el('g', {}, svg);
-  el('path', {d: `M${cx - 5},${cy} L${cx},${cy - R + 18} L${cx + 5},${cy} Z`, fill: '#F2C230'}, S.needleEl);
-  el('circle', {cx, cy, r: 11, fill: '#2A3137', stroke: '#F2C230', 'stroke-width': 2}, svg);
-  S.dialTxt = txt('text', T(cx, cy + 30, 15, {fill: '#E4E8EB', 'font-family': 'Share Tech Mono', 'text-anchor': 'middle'}), '', svg);
-}
-
-const LAMPS = [['known', 'Bilinen saldırı', '#FF9F1C'], ['alarm', 'Tanımadığı trafik', '#FF4D3D'], ['check', 'Emin değil', '#3EC6E0'],
-  ['queue', 'Analist bekliyor', '#FF4D3D'], ['load', 'Analist yükü ↑', '#F2C230'], ['novel', 'Yeni trafik ↑', '#F2C230'],
-  ['newdev', 'Kayıtsız cihaz', '#3EC6E0'], ['drift', 'Kayma · yeniden eğit', '#F2C230']];
-function buildAnn() { $('ann').innerHTML = LAMPS.map(([k, t, c]) => `<div class="lamp" id="L-${k}" style="--c:${c}">${t}</div>`).join(''); }
-
+/* ---------------------------------------------------------------- 01 kontroller */
 function buildScenes() {
-  S.data.scenes.forEach((sc, k) => {
-    const b = document.createElement('button'); b.className = 'scn';
-    b.innerHTML = `<i></i>${k + 1} · ${esc(sc.name).toUpperCase()}`;
-    b.onclick = () => jump(k, true);
-    $('scenes').appendChild(b); sc.btn = b;
-  });
+  const box = $('#scenes'); box.innerHTML = '';
+  const add = (label, key, dot) => { const b = document.createElement('button'); b.innerHTML = (dot ? `<span class="dot" style="background:${dot}"></span>` : '') + label;
+    b.onclick = () => chooseScene(key); b.dataset.k = key ?? 'all'; box.appendChild(b); };
+  add('Tümü', null);
+  S.D.scenes.forEach((s, i) => add(s.name, i, SCENE_DOT[s.key]));
+  markScene();
+}
+function markScene() { document.querySelectorAll('#scenes button').forEach(b => b.classList.toggle('on', b.dataset.k === String(S.scene ?? 'all'))); }
+function chooseScene(k) {
+  S.scene = k; markScene(); hideClosing();
+  if (k == null) { S.end = S.D.duration; setTime(0); }
+  else { const sc = S.D.scenes[k]; S.end = sc.end; setTime(sc.start); }
+  play(true);
+}
+function buildSpeeds() {
+  const box = $('#speeds'); box.innerHTML = '';
+  [0.5, 1, 2, 4].forEach(v => { const b = document.createElement('button'); b.textContent = String(v).replace('.', ',') + '×'; b.className = 'mono';
+    b.onclick = () => { S.speed = v; box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }; if (v === 1) b.classList.add('on'); box.appendChild(b); });
+}
+function play(on) {
+  if (on && S.t >= S.end - 1e-6) setTime(S.scene == null ? 0 : S.D.scenes[S.scene].start);
+  S.playing = on;
+  $('#play').innerHTML = on ? `<svg width="14" height="14"><rect x="2" y="1" width="3.5" height="12" fill="${C.text}"/><rect x="8.5" y="1" width="3.5" height="12" fill="${C.text}"/></svg>`
+                            : `<svg width="14" height="14"><path d="M3 1 L13 7 L3 13 Z" fill="${C.turq}"/></svg>`;
+  const lv = $('#live'); lv.className = 'live ' + (on ? 'on' : 'off'); lv.querySelector('span').textContent = on ? 'LIVE' : (S.t > 0 ? 'PAUSED' : 'READY');
+}
+$('#play').onclick = () => play(!S.playing);
+addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); play(!S.playing); } });
+play(false);
+
+function setTime(t) {
+  const back = t < S.t;
+  S.t = Math.max(0, Math.min(t, S.D.duration));
+  if (back) { S.logIdx = 0; $('#rows').innerHTML = ''; S.lastAlertIdx = bsearch(S.alertT, S.t); }
+  render(true);
 }
 
-// ------------------------------------------------------------------ zaman
-function sceneAt(t) { const sc = S.data.scenes; for (let k = sc.length - 1; k >= 0; k--) if (t >= sc[k].start) return k; return 0; }
-
-function jump(k, intro) {
-  const D = S.data, t = D.scenes[k].start + 0.001;
-  S.clock = t; S.pIdx = lb(D.packets.t, t); S.cIdx = lb(D.connT, t);
-  S.items = []; S.recent = [];
-  S.log = D.connections.slice(Math.max(0, S.cIdx - 8), S.cIdx).reverse();
-  S.scene = -1; S.deskKey = null;
-  S.skipIntro = intro ? null : k;
-  render();
-}
-
-function counters(t) {
-  const D = S.data; let pk = 0, blk = 0, an = 0;
-  D.scenes.forEach((sc) => { if (t >= sc.end) { pk += sc.total; blk += sc.conn.blocked; an += sc.conn.to_analyst; } });
-  const k = sceneAt(t), sc = D.scenes[k], sb = {blk: 0, an: 0};
-  if (t < sc.end) {
-    pk += Math.round((lb(D.packets.t, t) - lb(D.packets.t, sc.start)) * sc.pktScale);
-    let b = 0, a = 0;
-    for (let i = lb(D.connT, sc.start), e = lb(D.connT, t); i < e; i++) { const c = D.connections[i]; if (c.blocked) b++; if (c.to_analyst) a++; }
-    sb.blk = Math.round(b * sc.blkScale); sb.an = a; blk += sb.blk; an += a;
-  }
-  return {pk, blk, an, sb};
-}
-
-function pathPoint(pts, q) {
-  const seg = []; let L = 0;
-  for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); L += l; }
-  let d = clamp(q, 0, 1) * L;
-  for (let i = 0; i < seg.length; i++) {
-    if (d <= seg[i] || i === seg.length - 1) { const f = seg[i] ? Math.min(1, d / seg[i]) : 0; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f]; }
-    d -= seg[i];
-  }
-  return pts[pts.length - 1];
-}
-
-function dialAngle(i) {
-  const P = S.data.packets, d = P.decision[i];
-  if (d === 'NORMAL') return 172 - 40 * clamp(1 + (P.guard_margin[i] ?? -1) / 3, 0, 1);
-  if (d === 'KONTROL') return 118 - 16 * clamp((P.guard_margin[i] ?? 0) / 3, 0, 1);
-  if (d === 'SALDIRI') return 95 - 40 * hash(i);
-  return 46 - 42 * clamp((P.alarm_margin[i] ?? 0) / 4, 0, 1);
-}
-
-let last = null;
-function frame(now) {
-  const D = S.data;
-  if (last == null) last = now;
+/* ---------------------------------------------------------------- ana döngü */
+let last = performance.now(), slow = 0;
+function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
-  if (S.playing && !S.intro) {
-    S.clock += dt * S.speed;
-    if (S.clock >= D.duration) jump(0, true);
-    let spawned = 0;
-    while (S.pIdx < D.packets.n && D.packets.t[S.pIdx] <= S.clock) {
-      const i = S.pIdx++, dec = D.packets.decision[i];
-      S.recent.push({t: D.packets.t[i], d: dec, a: dialAngle(i)});
-      if (dec === 'NORMAL' && spawned >= MAX_SPAWN) continue;
-      spawned++;
-      S.items.push({i, born: S.clock, path: S.nodes[D.packets.source_id[i]] || [[150, 440], [330, 440], [330, BK.y], [BK.x - 62, BK.y]]});
-    }
-    while (S.cIdx < D.connections.length && D.connT[S.cIdx] <= S.clock) { S.log.unshift(D.connections[S.cIdx++]); S.log.length = Math.min(S.log.length, 8); }
-    S.items = S.items.filter((it) => S.clock - it.born < FLOW_IN + FLOW_OUT);
-    S.recent = S.recent.filter((r) => r.t > S.clock - RECENT);
+  if (S.playing) {
+    S.t += dt * S.speed;
+    if (S.t >= S.end) { S.t = S.end; play(false); if (S.scene == null) showClosing(); }
   }
-  render();
-  requestAnimationFrame(frame);
+  drawFlow(); tweenCounters();
+  slow += dt; if (slow > 0.1) { slow = 0; render(false); }
+  requestAnimationFrame(loop);
+}
+function render(force) { updateCounters(); updateTopo(); updateRing(); drawTimeline(); updateLog(); followAlerts(force); }
+
+/* ---------------------------------------------------------------- 02 sayaçlar */
+function sAt(key) { const c = S.D.series.counts, i = Math.min(c.t.length - 1, Math.floor(S.t)); const f = S.t - Math.floor(S.t);
+  const a = c[key][i], b = c[key][Math.min(i + 1, c.t.length - 1)]; return a + (b - a) * f; }
+function updateCounters() {
+  S.target = {pk: sAt('packets'), cn: sAt('connections'), bl: sAt('blocked'), an: sAt('to_analyst'), no: sAt('normal')};
+}
+function tweenCounters() {
+  if (!S.target) return;
+  for (const k in S.target) S.shown[k] += (S.target[k] - S.shown[k]) * 0.22;
+  const s = S.shown;
+  $('#m-pk').textContent = fmt(s.pk); $('#m-cn').textContent = fmt(s.cn) + ' bağlantı';
+  $('#m-bl').textContent = fmt(s.bl); $('#m-an').textContent = fmt(s.an); $('#m-no').textContent = fmt(s.no);
+  const ld = S.target.cn > 0 ? S.target.an / S.target.cn : 0;
+  $('#m-ld').textContent = pct(ld); $('#m-ldb').style.width = Math.min(100, ld * 100 * 4) + '%';   // çubuk: %25 = dolu
 }
 
-// ------------------------------------------------------------------ çizim
-function render() {
-  const D = S.data, k = sceneAt(S.clock), sc = D.scenes[k];
-  $('clock').textContent = `senaryo ${mmss(S.clock)} / ${mmss(D.duration)}`;
-  $('prog').style.width = (S.clock / D.duration * 100).toFixed(2) + '%';
-  const c = counters(S.clock);
-  $('nPkt').textContent = nf(c.pk); $('nBlk').textContent = nf(c.blk); $('nAn').textContent = nf(c.an);
-  if (k !== S.scene) { S.scene = k; drawScene(k); }
-  const G = S.pkt; while (G.firstChild) G.removeChild(G.firstChild);
-  let coreCol = null;
-  for (const it of S.items) {
-    const age = S.clock - it.born, dec = D.packets.decision[it.i];
-    let xy;
-    if (age < FLOW_IN) xy = pathPoint(it.path, age / FLOW_IN);
-    else { xy = pathPoint([[BK.x, BK.y], ...OUT[dec]], (age - FLOW_IN) / FLOW_OUT); if (age - FLOW_IN < .25 && (!coreCol || dec !== 'NORMAL')) coreCol = COL[dec]; }
-    const big = dec !== 'NORMAL';
-    if (big) el('circle', {cx: xy[0], cy: xy[1], r: 9, fill: COL[dec], opacity: .25}, G);
-    el('circle', {cx: xy[0], cy: xy[1], r: big ? 4.6 : 3.2, fill: age < FLOW_IN && !big ? '#9FE9C0' : COL[dec]}, G);
+/* ---------------------------------------------------------------- 03 harita */
+const ICONS = {
+  hub: 'M-11 -4 h22 v10 h-22 Z M-6 -4 L-9 -12 M6 -4 L9 -12 M-6 1 h2 M-1 1 h2',
+  plc: 'M-10 -9 h20 v18 h-20 Z M-6 -5 h5 v4 h-5 Z M2 -5 h4 M2 -1 h4 M-6 4 h12',
+  temp: 'M-2 -10 a2.5 2.5 0 0 1 5 0 v10 a5 5 0 1 1 -5 0 Z M0.5 -4 v8',
+  water: 'M0 -11 C 5 -4, 8 0, 8 4 a8 8 0 0 1 -16 0 C -8 0, -5 -4, 0 -11 Z',
+  heart: 'M0 9 C -10 2, -11 -4, -7 -8 C -4 -10, -1 -8, 0 -6 C 1 -8, 4 -10, 7 -8 C 11 -4, 10 2, 0 9 Z',
+  sensor: 'M-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M-8 -7 a11 11 0 0 0 0 14 M8 -7 a11 11 0 0 1 0 14 M-12 -10 a16 16 0 0 0 0 20 M12 -10 a16 16 0 0 1 0 20',
+  attack: 'M0 -11 v6 M0 5 v6 M-11 0 h6 M5 0 h6 M-7 0 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 M-1.5 0 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0'
+};
+function iconOf(d) {
+  const n = d.name.toLowerCase();
+  if (d.role === 'known' || d.role === 'unseen') return 'attack';
+  if (/modbus|plc/.test(n)) return 'plc';
+  if (/temp|humid/.test(n)) return 'temp';
+  if (/water|level/.test(n)) return 'water';
+  if (/heart/.test(n)) return 'heart';
+  return 'sensor';
+}
+function hubAddress() {   // bağlantıların en sık uç noktası (IP); veriden
+  const cnt = new Map();
+  for (const c of S.D.connections) for (const e of [c.src, c.dst]) { if (!e) continue; const ip = e.replace(/:\d+$/, ''); cnt.set(ip, (cnt.get(ip) || 0) + 1); }
+  let best = null, n = 0; for (const [k, v] of cnt) if (v > n) { best = k; n = v; } return best;
+}
+function buildTopo() {
+  const svg = $('#topo-svg'); svg.innerHTML = '';
+  const W = 770, H = 434, hub = {x: 385, y: 205};
+  const devs = S.D.devices.filter(d => d.role !== 'other');
+  const left = devs.filter(d => d.role === 'known' || d.role === 'unseen'), right = devs.filter(d => !(d.role === 'known' || d.role === 'unseen'));
+  const place = (arr, x, spread) => arr.forEach((d, i) => { const y = arr.length === 1 ? hub.y : 60 + (H - 150) * i / (arr.length - 1);
+    d.x = x + (spread ? Math.abs(y - hub.y) * -0.35 : 0); d.y = y; });
+  place(left, 190, false); place(right, 575, true);
+  S.hub = hub; S.hubIp = hubAddress();
+  const ge = el('g', {}, svg), gn = el('g', {}, svg);
+  S.edges = new Map(); S.nodes = new Map();
+  for (const d of devs) {
+    const path = el('path', {class: 'edge', d: `M${d.x} ${d.y} C ${(d.x + hub.x) / 2} ${d.y}, ${(d.x + hub.x) / 2} ${hub.y}, ${hub.x} ${hub.y}`}, ge);
+    S.edges.set(d.source_id, path);
   }
-  S.core.setAttribute('fill', coreCol || '#0f1214');
-  const lvl = sc.conn.blocked ? c.sb.blk / sc.conn.blocked : 0;
-  S.tank.setAttribute('height', (96 * lvl).toFixed(1)); S.tank.setAttribute('y', (478 - 96 * lvl).toFixed(1));
-  S.tankTxt.textContent = nf(c.sb.blk); S.anTxt.textContent = nf(c.sb.an);
-  S.anLamp.setAttribute('fill', c.sb.an ? (Math.floor(S.clock * 2) % 2 ? '#FF4D3D' : '#5a1d17') : '#3a1512');
-  drawDial(); drawAnn(k); drawLog(); drawDesk(k);
-}
-
-function drawScene(k) {
-  const D = S.data, sc = D.scenes[k], sp = sc.sources.find((s) => s.role === sc.key);
-  D.scenes.forEach((s, i) => { s.btn.className = 'scn' + (i === k ? ' on' : i < k ? ' done' : ''); });
-  S.extGroup.setAttribute('opacity', (sc.key === 'known' || sc.key === 'unseen') && sp ? 1 : 0);
-  if (S.extLabel) {
-    S.extLabel.textContent = (sc.key === 'unseen' ? 'GÖRÜLMEMİŞ · ' : 'BİLİNEN · ') + (sp ? sp.name.toUpperCase() : '');
-    S.extLabel.setAttribute('fill', sc.key === 'unseen' ? '#FF4D3D' : '#FF9F1C');
-  }
-  S.newGroup.setAttribute('opacity', sc.key === 'newdev' && sp ? 1 : 0);
-  $('compress').textContent = 'Kayıt zamanı sıkıştırıldı (paket sırası ve kararlar aynı): ' +
-    sc.sources.map((s) => `${s.name} ${dur(s.record_seconds / (s.role === 'normal' ? 4 : 1))}`).join(' · ') + ` → ${Math.round(sc.end - sc.start)} sn`;
-  if (S.skipIntro === k) { S.skipIntro = null; return; }
-  showIntro(k);
-}
-
-function sceneText(k) {
-  const D = S.data, sc = D.scenes[k], c = sc.conn, sp = sc.sources.find((s) => s.role === sc.key);
-  const nm = sp ? esc(sp.name) : '';
-  const share = c.total ? c.to_analyst / c.total : 0;
-  const none = sc.has_special ? '' : '<p style="color:var(--haz)">Bu oynatmada bu sahneye ait PCAP yok; yalnız arka plan akıyor.</p>';
-  if (sc.key === 'normal') return {col: '#3DDC84', title: 'Normal akış',
-    body: `Sensörler ağ geçidine veri gönderiyor. Bekçi her paketi inceliyor; şüphe tek başına alarm sayılmıyor, yalnız içerik taşıyan şüpheli bağlantılar analiste gidiyor.${none}`,
-    facts: [[nf(c.total), 'bağlantı'], [nf(c.to_analyst), 'analiste giden'], [pct(share, 2), 'analist yükü']]};
-  if (sc.key === 'known') return {col: '#FF9F1C', title: `Bilinen saldırı · ${nm}`,
-    body: `Model bu saldırı ailesini eğitimde gördü. Tanıyor ve kendisi karantinaya alıyor; insanın dikkati bilinmeyene kalıyor.${none}`,
-    facts: [[sp ? nf(sp.n_packets) : '0', 'saldırı paketi'], [nf(c.blocked), 'bağlantı karantinada'], [nf(c.to_analyst), 'emin olmadığı · analiste']]};
-  if (sc.key === 'unseen') return {col: '#FF4D3D', title: `Hiç görülmemiş saldırı · ${nm}`,
-    body: `Model ${esc(D.run.unseen_family)} ailesini hiç görmedi. Bir kısmını bildiği bir saldırıya benzetip yine durduruyor; geri kalanında tahmin uydurmak yerine "tanımıyorum" diyor ve analiste soruyor.${none}`,
-    facts: [[nf(c.blocked), 'bilinen saldırıya benzetip durdurdu'], [nf(c.to_analyst), '"tanımıyorum" · analiste'], [nf(c.blocked_and_analyst), 'ikisi birden']]};
-  const modbus = /modbus/i.test(nm) ? ' Eğitim verisindeki 1,6 milyon normal satırın yalnız 150\'si Modbus.' : '';
-  return {col: '#3EC6E0', title: `Ağa yeni bir cihaz katıldı · ${nm}`,
-    body: `Saldırı değil, ama model bu cihazın trafiğini tanımıyor.${modbus} Bekçi tahmin uydurmuyor; tanımadığı cihazı analiste soruyor. Kayma göstergesi burada devreye giriyor.${none}`,
-    facts: [[sp ? nf(sp.n_packets) : '0', 'cihaz paketi'], [nf(c.to_analyst), 'bağlantı analiste'], [pct(share, 1), 'analist yükü']]};
-}
-
-function showIntro(k) {
-  const t = sceneText(k);
-  $('card').style.setProperty('--c', t.col);
-  $('card').innerHTML = `<div class="hazard"></div><div class="in"><div class="num">${k + 1}</div><div><h1 id="introTitle">${t.title}</h1><p>${t.body}</p></div>
-    <div class="facts">${t.facts.map(([n, l]) => `<div><div class="n">${n}</div><div class="t">${l}</div></div>`).join('')}</div>
-    <div class="go"><div class="bar"><i id="introBar"></i></div><span>tıkla ya da Enter · kontrol odasına geç</span></div></div>`;
-  $('intro').className = 'intro on';
-  S.intro = {start: performance.now()};
-  const tick = () => {
-    if (!S.intro) return;
-    const q = (performance.now() - S.intro.start) / INTRO_MS;
-    const b = $('introBar'); if (b) b.style.width = Math.min(100, q * 100) + '%';
-    if (q >= 1) closeIntro(); else requestAnimationFrame(tick);
+  const node = (d, x, y, icon, label, sub, r = 26) => {
+    const g = el('g', {class: 'node', transform: `translate(${x} ${y})`}, gn);
+    el('circle', {class: 'disc', r}, g);
+    el('path', {d: ICONS[icon], fill: 'none', stroke: icon === 'attack' ? C.amber : C.text, 'stroke-width': 1.6, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'}, g);
+    const anchor = x < hub.x - 5 ? 'end' : x > hub.x + 5 ? 'start' : 'middle';
+    const dx = anchor === 'end' ? -(r + 10) : anchor === 'start' ? r + 10 : 0, dy = anchor === 'middle' ? r + 18 : -2;
+    const t = el('text', {class: 'lbl', x: dx, y: dy, 'text-anchor': anchor}, g); t.textContent = label;
+    const s2 = el('text', {class: 'rl', x: dx, y: dy + 15, 'text-anchor': anchor}, g); s2.textContent = sub;
+    return g;
   };
-  requestAnimationFrame(tick);
-}
-function closeIntro() { if (!S.intro) return; S.intro = null; $('intro').className = 'intro'; last = null; }
-
-function drawDial() {
-  const R = S.recent;
-  if (R.length) {
-    let sw = 0, sa = 0;
-    for (const r of R) { const w = (r.d === 'NORMAL' ? 1 : 6) * (0.4 + 0.6 * (1 - (S.clock - r.t) / RECENT)); sw += w; sa += w * r.a; }
-    S.needle += (sa / sw - S.needle) * 0.08;
+  for (const d of devs) {
+    const g = node(d, d.x, d.y, iconOf(d), d.name, ROLE_TR[d.role]);
+    if (d.role === 'unseen') g.querySelector('path').setAttribute('stroke', C.red);
+    g.onclick = () => selectDevice(d.source_id); S.nodes.set(d.source_id, g);
   }
-  S.needle = clamp(S.needle, 2, 178);
-  S.jit = S.jit * 0.8 + (Math.random() - 0.5) * 0.6;
-  const ang = S.needle + S.jit;
-  S.needleEl.setAttribute('transform', `rotate(${(90 - ang).toFixed(2)} 200 200)`);
-  const cnt = {NORMAL: 0, SALDIRI: 0, KONTROL: 0, ALARM: 0}; R.forEach((r) => { cnt[r.d]++; });
-  const n = R.length || 1;
-  $('mix').innerHTML = ['NORMAL', 'KONTROL', 'SALDIRI', 'ALARM'].map((d) => `<i style="width:${(cnt[d] / n * 100).toFixed(2)}%;background:${COL[d]}"></i>`).join('');
-  $('mixTxt').textContent = `son 5 sn · ${nf(R.length)} paket · normal ${pct(cnt.NORMAL / n, 0)} · emin değil ${pct(cnt.KONTROL / n, 0)} · bilinen ${pct(cnt.SALDIRI / n, 0)} · tanımıyor ${pct(cnt.ALARM / n, 0)}`;
-  const st = ang > 120 ? ['TANIDIK · NORMAL', '#3DDC84'] : ang > 100 ? ['EMİN DEĞİL', '#3EC6E0'] : ang > 50 ? ['TANIDIK · SALDIRI', '#FF9F1C'] : ['TANIMIYORUM', '#FF4D3D'];
-  S.dialTxt.textContent = st[0]; S.dialTxt.setAttribute('fill', st[1]);
+  const hg = node(null, hub.x, hub.y, 'hub', 'Ağ geçidi', S.hubIp || '', 32);
+  hg.querySelector('.disc').setAttribute('stroke', C.blue); hg.style.cursor = 'default';
+  S.devs = devs;
 }
-
-function drawAnn(k) {
-  const D = S.data, R = S.recent, dr = D.drift.series[clamp(Math.floor(S.clock), 0, D.drift.series.length - 1)];
-  const has = (d) => R.some((r) => r.d === d);
-  const queue = D.alerts.some((a) => a.scene === k && a.t <= S.clock && !(S.verdicts[a.id] || (a.status && a.status !== 'acik')));
-  const st = {known: has('SALDIRI'), alarm: has('ALARM'), check: has('KONTROL'), queue,
-              load: dr.alert_rate > D.drift.alert_hi, novel: dr.novel_share > D.drift.novel_hi,
-              newdev: D.scenes[k].key === 'newdev' && D.scenes[k].has_special, drift: dr.warn};
-  for (const [key] of LAMPS) $('L-' + key).className = 'lamp' + (st[key] ? ' on' + (['alarm', 'queue', 'drift'].includes(key) ? ' flash' : '') : '');
-  $('gA').style.width = clamp(dr.alert_rate * 200, 0, 100) + '%'; $('vA').textContent = pct(dr.alert_rate);
-  $('gN').style.width = clamp(dr.novel_share * 200, 0, 100) + '%'; $('vN').textContent = pct(dr.novel_share);
-  $('hz').className = 'hazard' + (dr.warn ? ' anim' : '');
-  S.warnTxt.setAttribute('opacity', dr.warn ? 1 : 0);
+function updateTopo() {
+  const sc = sceneAt(S.t);
+  const active = new Set((S.D.scenes[sc]?.sources || []).map(s => s.source_id));
+  for (const [sid, g] of S.nodes) { g.classList.toggle('idle', !active.has(sid)); g.classList.toggle('sel', S.sel?.type === 'device' && S.sel.id === sid); }
+  // kenar rengi: son 2 sn'de başlayan bağlantıların en ağır sonucu
+  const lo = bsearch(S.connT, S.t - 2), hi = bsearch(S.connT, S.t), worst = new Map(), rank = {NORMAL: 1, SALDIRI: 2, KONTROL: 3, ALARM: 3};
+  for (let i = lo; i < hi; i++) { const c = S.D.connections[i]; if ((rank[c.outcome] || 0) > (rank[worst.get(c.source_id)] || 0)) worst.set(c.source_id, c.outcome); }
+  for (const [sid, p] of S.edges) { const o = worst.get(sid); p.style.stroke = o ? OUT_COLOR[o] : ''; p.style.strokeOpacity = o ? (o === 'NORMAL' ? .45 : .8) : ''; }
+  const s = S.D.scenes[sc]; $('#topo-sub').textContent = s ? `Sahne ${sc + 1} · ${s.name} · ${s.sources.length} kaynak` : '';
 }
-
-function drawLog() {
-  const msg = (c) => c.outcome === 'ALARM' ? (c.blocked ? 'tanımadı · karantina + analist' : 'tanımadı · analiste')
-    : c.outcome === 'KONTROL' ? 'emin değil · analiste' : c.outcome === 'SALDIRI' ? 'bilinen saldırı · karantina' + (c.pred ? ' (' + c.pred + ')' : '') : 'akış normal';
-  const state = (c) => c.outcome === 'NORMAL' ? 'NORMAL' : c.outcome === 'SALDIRI' ? 'ENGELLENDİ' : 'İNCELEME';
-  const rows = S.log.map((c) => `<div style="--c:${COL[c.outcome]}"><span>${mmss(c.t)}</span><span>${esc(S.tags[c.source_id] || '')}</span>` +
-    `<span title="${esc(c.src)} ↔ ${esc(c.dst)}">${esc(msg(c))} · ${esc(c.src || 'paket')}</span><span class="st">${state(c)}</span></div>`).join('');
-  $('log').innerHTML = rows || '<div style="--c:#3a434b"><span>--:--</span><span></span><span>kayıt bekleniyor</span><span class="st"></span></div>';
-}
-
-function drawDesk(k) {
-  const D = S.data, sc = D.scenes[k];
-  const open = D.alerts.filter((a) => a.scene === k && a.t <= S.clock), a = open[open.length - 1];
-  const key = (a ? a.id + ':' + (S.verdicts[a.id] || a.status) : 'none') + ':' + k + ':' + open.length;
-  if (key === S.deskKey) return;
-  S.deskKey = key;
-  $('woCount').textContent = `bu sahnede ${nf(open.length)} / ${nf(sc.conn.to_analyst)} iş emri`;
-  if (!a) {
-    $('desk').innerHTML = `<div class="wo" style="--c:#3DDC84"><div class="hd"><span class="badge">SAKİN</span><span class="mono" style="color:var(--mute)">açık iş emri yok</span></div>
-      <h3>Konsol sakin</h3><p>Bekçi boş paketlere verdiği şüpheyi tek başına alarm saymıyor; yalnız içerik taşıyan şüpheli bağlantılar buraya gelir. Bilinen saldırılar karantinaya kendiliğinden gider.</p></div>`;
-    return;
+function sceneAt(t) { const sc = S.D.scenes; for (let i = sc.length - 1; i >= 0; i--) if (t >= sc[i].start) return i; return 0; }
+const FLOW = 1.4;   // bir bağlantının kenarı geçiş süresi (sunum saniyesi)
+function drawFlow() {
+  const cv = $('#topo-cv'), ctx = cv.getContext('2d'); if (!S.D) return;
+  const w = cv.width, h = cv.height; ctx.clearRect(0, 0, w, h);
+  const sx = w / 770, sy = h / 434, s = Math.min(sx, sy), ox = (w - 770 * s) / 2, oy = (h - 434 * s) / 2;
+  const lo = bsearch(S.connT, S.t - FLOW), hi = bsearch(S.connT, S.t);
+  const step = Math.max(1, Math.ceil((hi - lo) / 90));
+  for (let i = hi - 1; i >= lo; i -= step) {
+    const c = S.D.connections[i], d = S.devices.get(c.source_id); if (d?.x == null) continue;
+    const f = (S.t - c.t) / FLOW, u = Math.min(1, Math.max(0, f));
+    const mx = (d.x + S.hub.x) / 2, x = bez(d.x, mx, mx, S.hub.x, u), y = bez(d.y, d.y, S.hub.y, S.hub.y, u);
+    const col = OUT_COLOR[c.outcome], big = c.outcome !== 'NORMAL';
+    ctx.globalAlpha = 1 - u * 0.6; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(ox + x * s, oy + y * s, (big ? 4 : 2.6) * s * devicePixelRatio / devicePixelRatio, 0, 7); ctx.fill();
+    if (c.to_analyst) { ctx.globalAlpha = (1 - u) * 0.35; ctx.beginPath(); ctx.arc(ox + x * s, oy + y * s, 10 * s, 0, 7); ctx.fill(); }
   }
-  const role = a.role === 'unseen' ? 'unseen' : a.role === 'newdev' ? 'newdev' : 'other';
-  const done = VERD[role].find((v) => v[0] === (S.verdicts[a.id] || a.status));
-  const head = role === 'newdev' ? ['KAYITSIZ CİHAZ', '"Bu cihazı hiç görmedim, sence ne?"', '#3EC6E0']
-    : a.outcome === 'ALARM' ? ['TANIMIYOR', '"Bu bağlantıyı tanımıyorum."', '#FF4D3D'] : ['EMİN DEĞİL', '"Normal dedim ama emin değilim."', '#3EC6E0'];
-  const why = a.outcome === 'ALARM' ? 'TabM üyeleri anlaşamadı: anlaşmazlık, bilinen trafikteki eşiği aştı.' : 'Normal tahmin edildi ama enerji, kontrol eşiğinin üstünde.';
-  $('desk').innerHTML = `<div class="wo" style="--c:${head[2]}"><div class="hd"><span class="badge">${head[0]}</span>${a.blocked ? '<span class="badge" style="--c:#FF9F1C">AYRICA KARANTİNADA</span>' : ''}
-      <span class="mono" style="color:var(--ink2)">${esc(a.src || '')} ↔ ${esc(a.dst || '')}</span>${done ? '' : '<span class="blink" style="width:9px;height:9px;border-radius:50%;background:var(--c)"></span>'}</div>
-    <h3>${head[1]}</h3><p>${why}</p>
-    <div class="kv"><div><div class="n">${nf(a.n_packets)}</div><div class="t">paket</div></div><div><div class="n">${nf(a.n_content)}</div><div class="t">içerik taşıyan</div></div>
-      <div><div class="n" style="color:var(--alm)">${nf(a.n_alarm)}</div><div class="t">alarm paketi</div></div><div><div class="n" style="color:var(--chk)">${nf(a.n_kontrol)}</div><div class="t">kontrol paketi</div></div></div>
-    <div class="xai"><div><b>Neden? · XAI-2</b>${a.explanation ? esc(JSON.stringify(a.explanation)) : 'Gerçek Shapley değerleri #15 adımında.'}</div><div><b>Kaçabilir miydi? · XAI-3</b>Karşı-olgusal açıklama #15 adımında.</div></div>
-    ${done ? `<div class="done">✓ ${done[3]}</div>` : `<div class="acts">${VERD[role].map((v) => `<button class="act ${v[2]}" data-v="${v[0]}">${v[1]}</button>`).join('')}</div>`}</div>`;
-  $('desk').querySelectorAll('button[data-v]').forEach((b) => { b.onclick = () => decide(a, b.dataset.v); });
+  ctx.globalAlpha = 1;
+}
+function bez(a, b, c, d, u) { const v = 1 - u; return v * v * v * a + 3 * v * v * u * b + 3 * v * u * u * c + u * u * u * d; }
+
+/* ---------------------------------------------------------------- 04 konsey halkası */
+function buildRing() {
+  const svg = $('#ring'); svg.innerHTML = '';
+  el('circle', {cx: 150, cy: 150, r: 140, fill: 'none', stroke: C.line2, 'stroke-width': 1}, svg);
+  el('circle', {cx: 150, cy: 150, r: 92, fill: 'none', stroke: C.line, 'stroke-width': 1}, svg);
+  S.ticks = [];
+  for (let i = 0; i < 32; i++) {
+    const a = i / 32 * Math.PI * 2 - Math.PI / 2;
+    S.ticks.push(el('line', {x1: 150 + 104 * Math.cos(a), y1: 150 + 104 * Math.sin(a), x2: 150 + 132 * Math.cos(a), y2: 150 + 132 * Math.sin(a),
+      stroke: C.line2, 'stroke-width': 11, style: 'transition:stroke .25s'}, svg));
+  }
+}
+function currentPacket() {   // son 0,6 sn'deki en şüpheli paket; yoksa son paket
+  const P = S.D.packets, hi = bsearch(S.pkT, S.t); if (!hi) return -1;
+  let best = -1, bm = -Infinity;
+  for (let i = hi - 1; i >= 0 && S.pkT[i] > S.t - 0.6; i--) if (P.decision[i] !== 'NORMAL' && (P.alarm_margin[i] ?? -99) > bm) { bm = P.alarm_margin[i] ?? -99; best = i; }
+  return best >= 0 ? best : hi - 1;
+}
+function updateRing() {
+  const P = S.D.packets, i = currentPacket(), votes = S.D.run.has_member_votes;
+  const mask = i >= 0 ? P.dissent_mask[i] : -1, am = i >= 0 ? P.alarm_margin[i] : null;
+  let n = 0;
+  for (let k = 0; k < 32; k++) {
+    const off = votes && mask >= 0 && Math.floor(mask / 2 ** k) % 2 === 1;   // 2^31 üstü için bit işlemi değil bölme
+    if (off) n++;
+    S.ticks[k].setAttribute('stroke', !votes || mask < 0 ? C.line2 : off ? C.red : C.turq);
+  }
+  $('#agree').innerHTML = votes && mask >= 0 ? `<b style="color:${C.turq}">${32 - n} agreed</b> · <b style="color:${n ? C.red : C.muted}">${n} disagreed</b>` : 'üye oyları yok';
+  $('#dscore').textContent = num(am); $('#dscore').style.color = am > 0 ? C.red : C.text;
+  const st = $('#sigstate'), bad = am != null && am > 0;
+  st.className = 'sigstate ' + (bad ? 'bad' : 'ok'); st.textContent = bad ? 'ANLAŞMAZLIK SİNYALİ AKTİF' : 'UZLAŞI · EŞİK ALTINDA';
 }
 
-async function decide(a, status) {
-  S.verdicts[a.id] = status; S.deskKey = null;
-  if (S.preview) return;
+/* ---------------------------------------------------------------- 05 sapma zaman çizgisi */
+function sizeCanvases() {
+  for (const id of ['#topo-cv', '#tl']) { const c = $(id), r = c.getBoundingClientRect(), s = 1920 / $('#stage').getBoundingClientRect().width;
+    c.width = Math.round(r.width * s * devicePixelRatio); c.height = Math.round(r.height * s * devicePixelRatio); }
+}
+addEventListener('resize', () => S.D && (sizeCanvases(), render(true)));
+function drawTimeline() {
+  const cv = $('#tl'), ctx = cv.getContext('2d'), dpr = devicePixelRatio, W = cv.width / dpr, H = cv.height / dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const D = S.D, sig = D.series.signal, L = 30, R = 16, top = 26, bot = 26, x = t => L + (W - L - R) * t / D.duration;
+  const lanes = [{key: 'disagree_q95', name: 'DISAGREEMENT', col: C.blue}, {key: 'energy_q95', name: 'ENERGY', col: C.turq}];
+  const lh = (H - top - bot - 14) / 2;
+  // sahneler
+  ctx.font = '500 10px "Space Grotesk", system-ui, sans-serif'; ctx.textBaseline = 'middle';
+  D.scenes.forEach((s, i) => {
+    ctx.fillStyle = i % 2 ? 'rgba(23,36,56,.45)' : 'rgba(23,36,56,0)'; ctx.fillRect(x(s.start), top - 6, x(s.end) - x(s.start), H - top - bot + 6);
+    ctx.strokeStyle = C.line2; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(x(s.start) + .5, 8); ctx.lineTo(x(s.start) + .5, H - bot); ctx.stroke();
+    ctx.fillStyle = sceneAt(S.t) === i ? C.text : C.muted; ctx.fillText(`${i + 1} · ${s.name.toUpperCase()}`, x(s.start) + 8, 13);
+  });
+  lanes.forEach((ln, li) => {
+    const y0 = top + li * (lh + 14), vals = sig[ln.key].filter(v => v != null);
+    const hiV = Math.max(1, Math.min(8, Math.max(...vals, 0))), loV = Math.max(-6, Math.min(-1, Math.min(...vals, 0)));
+    const y = v => y0 + lh * (hiV - Math.max(loV, Math.min(hiV, v))) / (hiV - loV);
+    ctx.fillStyle = 'rgba(255,82,104,.06)'; ctx.fillRect(L, y0, W - L - R, y(0) - y0);
+    ctx.fillStyle = ln.col; ctx.font = '600 9.5px "Space Grotesk", system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(ln.name, L + 6, y0 + 8); ctx.textAlign = 'right'; ctx.fillStyle = C.dim;
+    ctx.font = '400 9.5px "IBM Plex Mono", ui-monospace, monospace'; ctx.fillText('0', L - 6, y(0)); ctx.textAlign = 'left';
+    ctx.strokeStyle = 'rgba(232,238,247,.55)'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(L, y(0)); ctx.lineTo(W - R, y(0)); ctx.stroke(); ctx.setLineDash([]);
+    // çizgi (yalnız şu ana kadar; geri kalan soluk)
+    for (const pass of [0, 1]) {
+      ctx.beginPath(); let started = false;
+      sig.t.forEach((t, i) => { const v = sig[ln.key][i]; if (v == null) { started = false; return; }
+        if (pass === 1 && t > S.t + 1) return; const px = x(t), py = y(v); started ? ctx.lineTo(px, py) : ctx.moveTo(px, py); started = true; });
+      ctx.strokeStyle = pass ? ln.col : 'rgba(140,155,179,.14)'; ctx.lineWidth = pass ? 1.8 : 1; ctx.stroke();
+    }
+    // eşik üstü noktalar kırmızı
+    sig.t.forEach((t, i) => { const v = sig[ln.key][i]; if (v != null && v > 0 && t <= S.t) { ctx.fillStyle = C.red; ctx.beginPath(); ctx.arc(x(t), y(v), 2.4, 0, 7); ctx.fill(); } });
+  });
+  // oynatma başı
+  ctx.strokeStyle = C.text; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x(S.t), 20); ctx.lineTo(x(S.t), H - bot); ctx.stroke();
+  ctx.fillStyle = C.text; ctx.font = '500 11px "IBM Plex Mono", ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.fillText(clock(S.t), Math.min(W - 40, Math.max(L + 24, x(S.t))), H - 11);
+  ctx.textAlign = 'left'; ctx.fillStyle = C.dim; ctx.font = '400 10px Inter, system-ui, sans-serif';
+  ctx.fillText("son 1 sn'deki paketlerin %95'liği · eşiğe uzaklık (IQR) · grafiğe tıklayıp sarın", L, H - 11);
+  S.tlX = {L, R, W};
+}
+$('#tl').onclick = e => { const r = e.target.getBoundingClientRect(), {L, R, W} = S.tlX, f = ((e.clientX - r.left) / r.width * W - L) / (W - L - R);
+  if (f < 0 || f > 1) return; S.scene = null; S.end = S.D.duration; markScene(); hideClosing(); setTime(f * S.D.duration); };
+
+/* ---------------------------------------------------------------- 06 olay kaydı */
+const passes = c => S.logFilter === 'all' || (S.logFilter === 'analyst' ? c.to_analyst : c.blocked);
+function endp(c) { const d = S.devices.get(c.source_id); return `${esc(c.src || d?.name || '?')} <span>→</span> ${esc(c.dst || S.hubIp || '?')}`; }
+function updateLog() {
+  const hi = bsearch(S.connT, S.t), box = $('#rows');
+  if (hi < S.logIdx) { S.logIdx = 0; box.innerHTML = ''; }
+  const start = Math.max(S.logIdx, hi - 400), frag = [];
+  for (let i = start; i < hi; i++) { const c = S.D.connections[i]; if (passes(c)) frag.push(i); }
+  S.logIdx = hi;
+  const take = frag.slice(-14);
+  for (const i of take) {
+    const c = S.D.connections[i], row = document.createElement('div');
+    row.className = 'lrow'; row.dataset.i = i;
+    row.innerHTML = `<div class="tm">${clock(c.t)}</div><div class="ep">${endp(c)}</div><div><span class="tag t-${c.outcome}">${c.outcome}</span></div>`;
+    row.onclick = () => selectConn(i, true);
+    box.prepend(row);
+  }
+  while (box.children.length > 16) box.lastChild.remove();
+  box.querySelectorAll('.lrow').forEach(r => r.classList.toggle('sel', S.sel?.type === 'conn' && S.sel.i === +r.dataset.i));
+}
+document.querySelectorAll('#filt button').forEach(b => b.onclick = () => {
+  S.logFilter = b.dataset.f; document.querySelectorAll('#filt button').forEach(x => x.classList.toggle('on', x === b));
+  S.logIdx = 0; $('#rows').innerHTML = ''; updateLog();
+});
+
+/* ---------------------------------------------------------------- 07 analist kartı */
+function followAlerts(force) {
+  const hi = bsearch(S.alertT, S.t);
+  if (hi > S.lastAlertIdx) {
+    const a = S.D.alerts[hi - 1];
+    if (S.follow) { const i = S.D.connections.findIndex(c => c.id === a.connection_id && Math.abs(c.t - a.t) < 60 && c.scene === a.scene); selectAlert(a, i); }
+    const p = $('#analyst'); p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash');
+  }
+  S.lastAlertIdx = hi;
+}
+$('#follow').onclick = () => { S.follow = !S.follow; $('#follow').classList.toggle('on', S.follow); };
+function pinOff() { S.follow = false; $('#follow').classList.remove('on'); }
+function selectConn(i, pin) {
+  if (pin) pinOff();
+  const c = S.D.connections[i], a = c.id != null ? S.alertAt.get(c.id) : null;
+  if (a && c.to_analyst) selectAlert(a, i); else { S.sel = {type: 'conn', i}; renderConn(c); }
+  updateLog();
+}
+function selectAlert(a, i) { S.sel = {type: 'conn', i, alert: a.id}; renderAlert(a, S.D.connections[i]); updateLog(); }
+function selectDevice(sid) { pinOff(); S.sel = {type: 'device', id: sid}; renderDevice(S.devices.get(sid)); updateTopo(); }
+function card(html) { const old = $('#acard'), n = document.createElement('div'); n.id = 'acard'; n.innerHTML = html; old.replaceWith(n); return n; }
+function fact(k, v) { return `<div class="af"><div class="k">${k}</div><div class="v">${v}</div></div>`; }
+
+function renderAlert(a, c) {
+  const d = S.devices.get(a.source_id), ex = a.explanation || {};
+  const n = card(`
+    <div class="ahead">
+      <div class="aid"><span class="n">ALERT #${String(a.id).padStart(3, '0')}</span><span class="tag t-${a.outcome}">${a.outcome}</span>
+        ${a.blocked ? '<span class="tag t-SALDIRI">+ ENGELLENDİ</span>' : ''}<span class="status" style="margin-left:auto" id="ast">${statusTr(a.status)}</span></div>
+      <div class="aep">${endp(a)}</div>
+      <div class="afacts">${fact('ZAMAN', clock(a.t))}${fact('KAYNAK', esc(d?.name || '?'))}${fact('TAHMİN', esc(a.pred || '—'))}${fact('PAKET', `${a.n_content}/${a.n_packets}`)}</div>
+    </div>
+    <div class="tabs">
+      <button data-t="xai1"><b>XAI-1</b><small>Detection signal</small></button>
+      <button data-t="xai2"><b>XAI-2</b><small>SHAP explanation</small></button>
+      <button data-t="xai3"><b>XAI-3</b><small>Counterfactual · twin</small></button>
+    </div>
+    <div class="tabbody" id="tb"></div>
+    <div class="actions">
+      <button class="act attack" data-s="saldiri_onay">Saldırı</button>
+      <button class="act fp" data-s="yanlis_alarm">Yanlış alarm</button>
+      <button class="act inv" data-s="inceleniyor">İncele</button>
+    </div>`);
+  const tabs = n.querySelectorAll('.tabs button');
+  const show = t => { S.tab = t; tabs.forEach(b => b.classList.toggle('on', b.dataset.t === t)); n.querySelector('#tb').innerHTML = TAB[t](a, ex); };
+  tabs.forEach(b => b.onclick = () => show(b.dataset.t)); show(S.tab);
+  n.querySelectorAll('.act').forEach(b => b.onclick = () => verdict(a, b.dataset.s));
+}
+const statusTr = s => ({acik: 'AÇIK', saldiri_onay: 'SALDIRI ONAYLANDI', yanlis_alarm: 'YANLIŞ ALARM', inceleniyor: 'İNCELENİYOR', cihaz_tanit: 'CİHAZ TANITILDI', engelle: 'ENGELLENDİ'}[s] || s);
+function gauge(label, v, col) {
+  const lo = -4, hi = 6, p = x => (Math.max(lo, Math.min(hi, x)) - lo) / (hi - lo) * 100, z = p(0);
+  const fill = v == null ? '' : v >= 0 ? `left:${z}%;width:${p(v) - z}%;background:${C.red}` : `left:${p(v)}%;width:${z - p(v)}%;background:${col}`;
+  return `<div class="gauge"><div class="top"><span>${label}</span><b style="color:${v > 0 ? C.red : C.text}">${num(v)}</b></div>
+    <div class="gbar"><div class="fill" style="${fill}"></div><div class="thr" style="left:${z}%"></div><div class="thrl" style="left:${z}%">eşik</div></div></div>`;
+}
+const TAB = {
+  xai1(a) {
+    const s = a.xai1;
+    const sc = (k, t, sub) => `<div class="sc ${s === k ? 'on' : ''}"><b>${t}</b><small>${sub}</small></div>`;
+    return `<div class="q">Hangi sinyal bu bağlantıyı analiste gönderdi?</div>
+      <div class="sigcards">${sc('anlasmazlik', 'Disagreement', '32 üye ayrıştı')}${sc('enerji', 'Energy', 'tanıdık değil')}${sc('ikisi', 'Both', 'iki sinyal birden')}</div>
+      ${gauge('Üye anlaşmazlığı · en yüksek paket', a.max_alarm_margin, C.blue)}
+      ${gauge('Enerji (tanımazlık) · en yüksek paket', a.max_guard_margin, C.turq)}
+      <div class="note">${s === 'enerji'
+        ? 'Model bu trafiğe "normal" dedi ama enerjisi kalibrasyonda görülen normal trafiğin dışında: tanıdık gelmiyor. Bekçi kuralı bu yüzden insana sordu.'
+        : 'Topluluğun 32 üyesi bu bağlantıdaki en az bir içerikli pakette farklı sınıflar söyledi; ayrışma, bilinen trafikte görülenin %95\'ini aştı. Sistem karar vermek yerine analiste getirdi.'}
+        ${a.blocked ? '<br><br>Aynı bağlantıdaki bazı paketleri model bilinen bir saldırıya benzetip durdurdu (amber); şüpheli kısım yine de size geldi.' : ''}
+        <br><br><span class="mono" style="font-size:11px">Değerler eşiğe uzaklıktır, kalibrasyon IQR'si biriminde; 0'ın üstü eşik aşıldı demektir.</span></div>`;
+  },
+  xai2(a, ex) {
+    const sh = ex.shap || ex.xai2;
+    if (!Array.isArray(sh) || !sh.length) return emptyX('SHAP', 'Kararı en çok etkileyen 5–6 özellik ve etki yönleri');
+    const top = [...sh].sort((p, q) => Math.abs(q.contrib) - Math.abs(p.contrib)).slice(0, 6), mx = Math.max(...top.map(r => Math.abs(r.contrib)));
+    return `<div class="q">Kararı en çok hangi özellikler etkiledi?</div>` + top.map(r => {
+      const w = Math.abs(r.contrib) / mx * 50, pos = r.contrib >= 0;
+      return `<div class="shap"><div title="${esc(r.feature)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.feature)}</div>
+        <div class="bar"><i style="${pos ? `left:50%;width:${w}%;background:${C.red}` : `right:50%;width:${w}%;background:${C.blue}`}"></i></div>
+        <div style="text-align:right;color:${pos ? C.red : C.blue}">${num(r.contrib, 3)}</div></div>`; }).join('') +
+      `<div class="note"><span style="color:${C.red}">■</span> kararı şüpheye iten · <span style="color:${C.blue}">■</span> normale çeken. ${r0(ex.shap_note)}</div>`;
+  },
+  xai3(a, ex) {
+    const cf = ex.counterfactual || ex.xai3?.counterfactual, tw = ex.twin || ex.xai3?.twin;
+    if (!cf && !tw) return emptyX('Karşı-olgu ve ikiz kontrolü', 'Hangi değer değişseydi karar normale dönerdi; eğitimde aynısı var mı');
+    let h = `<div class="sub2">COUNTERFACTUAL</div>`;
+    h += Array.isArray(cf) && cf.length ? cf.map(r => `<div class="cf"><span>${esc(r.feature)}</span><span style="color:${C.dim}">${esc(r.from)} →</span><span style="color:${C.green}">${esc(r.to)}</span></div>`).join('')
+      : `<div class="empty">Bu uyarı için karşı-olgu bulunamadı.</div>`;
+    h += `<div class="sub2" style="margin-top:18px">TWIN CHECK</div>`;
+    h += tw ? `<div class="dlist"><div><span>Eğitimde ikiz</span>${tw.found ? `<b style="color:${C.amber}">VAR</b>` : `<b style="color:${C.turq}">YOK</b>`}</div>
+      ${tw.label ? `<div><span>İkizin etiketi</span>${esc(tw.label)}</div>` : ''}${tw.distance != null ? `<div><span>En yakın uzaklık</span>${num(tw.distance, 3)}</div>` : ''}</div>
+      <div class="note">${tw.found ? 'Eğitimde bire bir aynı özellik vektörü var: model bunu "görmüş" olabilir, karar ezber riskine karşı dikkatle okunmalı.' : 'Eğitimde aynısı yok: bu, model için gerçekten yeni bir örnek.'}</div>`
+      : `<div class="empty">İkiz kontrolü bu uyarı için yok.</div>`;
+    return h;
+  }
+};
+const r0 = s => s ? esc(s) : '';
+function emptyX(name, what) {
+  return `<div class="empty"><b>${name} bu uyarı için henüz hesaplanmadı.</b><br>${what}, replay sırasında
+    <span class="mono">alerts.explanation</span> alanına yazıldığında burada gerçek değerlerle görünecek (#15).<br><br>
+    Örnek değer gösterilmiyor: ekrandaki her açıklama modelin bu bağlantı için gerçek çıktısı olmalı.</div>`;
+}
+async function verdict(a, status) {
+  const btns = document.querySelectorAll('.act'); btns.forEach(b => b.disabled = true);
   try {
-    const r = await fetch(`/api/alerts/${a.id}`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({status})});
-    if (!r.ok) throw new Error(r.status);
-    a.status = status;
-  } catch (e) { delete S.verdicts[a.id]; S.deskKey = null; $('error').style.display = 'block'; $('error').textContent = 'Karar kaydedilemedi: ' + e.message; }
+    if (S.api) { const r = await fetch(`/api/alerts/${a.id}`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({status, note: null})});
+      if (!r.ok) throw new Error((await r.json()).detail || r.status); }
+    a.status = status; const st = $('#ast'); if (st) st.textContent = statusTr(status);
+    toast(S.api ? `#${a.id} · ${statusTr(status)} olarak kaydedildi` : `Önizleme: #${a.id} ${statusTr(status)} (kaydedilmedi)`);
+  } catch (e) { toast('Kaydedilemedi: ' + e.message, true); }
+  btns.forEach(b => b.disabled = false);
 }
+function renderConn(c) {
+  const d = S.devices.get(c.source_id);
+  card(`<div class="ahead"><div class="aid"><span class="n">BAĞLANTI</span><span class="tag t-${c.outcome}">${c.outcome}</span></div>
+      <div class="aep">${endp(c)}</div>
+      <div class="afacts">${fact('ZAMAN', clock(c.t))}${fact('KAYNAK', esc(d?.name || '?'))}${fact('TAHMİN', esc(c.pred || '—'))}${fact('ROL', ROLE_TR[c.role] || '—')}</div></div>
+    <div class="tabbody">${gauge('Üye anlaşmazlığı · en yüksek paket', c.max_alarm_margin, C.blue)}${gauge('Enerji · en yüksek paket', c.max_guard_margin, C.turq)}
+    <div class="note">${c.outcome === 'SALDIRI' ? 'Model bu trafiği bildiği bir saldırı ailesine benzetti ve kendisi durdurdu; analiste gerek görmedi.'
+      : 'İki sinyal de eşiğin altında: model bu bağlantıyı tanıdı ve normal saydı.'}</div></div>`);
+}
+function renderDevice(d) {
+  let tot = 0; const cnt = {NORMAL: 0, SALDIRI: 0, KONTROL: 0, ALARM: 0};
+  for (const s of S.D.scenes) for (const x of s.sources) if (x.source_id === d.source_id) { tot += x.n_packets; for (const k in cnt) cnt[k] += x.counts[k] || 0; }
+  const eps = new Map(); let nconn = 0, nan = 0;
+  for (const c of S.D.connections) if (c.source_id === d.source_id) { nconn++; nan += c.to_analyst; for (const e of [c.src, c.dst]) if (e) eps.set(e, (eps.get(e) || 0) + 1); }
+  const top = [...eps].sort((p, q) => q[1] - p[1]).slice(0, 6);
+  const ports = [...new Set(top.map(([e]) => e.split(':').pop()))].join(', ');
+  card(`<div class="ahead"><div class="aid"><span class="n">${esc(d.name)}</span></div>
+      <div class="aep"><span>${ROLE_TR[d.role]}</span>${d.label ? ' · ' + esc(d.label) : ''}</div>
+      <div class="afacts">${fact('PAKET', fmt(tot))}${fact('KAYIT', fmt(d.record_seconds) + ' sn')}${fact('ANALİSTE', fmt(nan))}${fact('PORT', esc(ports || '—'))}</div></div>
+    <div class="tabbody"><div class="sub2">KARARLAR (PAKET)</div><div class="dlist">
+      ${Object.entries(cnt).map(([k, v]) => `<div><span class="tag t-${k}">${k}</span>${fmt(v)}</div>`).join('')}</div>
+      <div class="sub2" style="margin-top:18px">EN SIK UÇ NOKTALAR</div><div class="dlist">
+      ${top.map(([e, n]) => `<div><span>${esc(e)}</span>${fmt(n)}</div>`).join('')}</div>
+      <div class="note">Paket sayıları tam kayıttan; uç noktalar ekranda gösterilen bağlantılardan (${fmt(nconn)}).</div></div>`);
+}
+let toastT; function toast(m, err) { const t = $('#toast'); t.textContent = m; t.className = 'show' + (err ? ' err' : ''); clearTimeout(toastT); toastT = setTimeout(() => t.className = '', 2600); }
 
-window.__bekci = {S, jump, decide, closeIntro};
-load();
+/* ---------------------------------------------------------------- 08 kapanış */
+function showClosing() {
+  const c = S.D.series.counts, L = c.t.length - 1, un = S.D.by_role?.unseen;
+  $('#c-bl').textContent = fmt(c.blocked[L]); $('#c-an').textContent = fmt(c.to_analyst[L]);
+  $('#c-ld').textContent = pct(c.to_analyst[L] / Math.max(1, c.connections[L]));
+  if (un && un.connections) { $('#c-un').textContent = pct(un.caught / un.connections);
+    $('#c-uns').textContent = `${fmt(un.caught)} / ${fmt(un.connections)} bağlantı durduruldu ya da analiste gitti (analiste: ${fmt(un.to_analyst)})`; }
+  $('#closing').classList.add('show');
 }
+function hideClosing() { $('#closing').classList.remove('show'); }
+$('#replay').onclick = () => chooseScene(null);
+$('#closeclose').onclick = hideClosing;
+
+load();
 </script>
 </body>
 </html>

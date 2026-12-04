@@ -45,15 +45,19 @@ def _entropy(P):
 
 
 def tabm_scores(model, X):
-    """X (n, 32) → olasılık (n, C), üye anlaşmazlığı, enerji. Deneylerdeki formülün aynısı:
-    anlaşmazlık = H(ortalama P) − ortalama H(üye P); enerji = −logsumexp(ortalama logit)."""
+    """X (n, 32) → olasılık (n, C), üye anlaşmazlığı, enerji, ayrılan üyeler maskesi. Deneylerdeki formülün aynısı:
+    anlaşmazlık = H(ortalama P) − ortalama H(üye P); enerji = −logsumexp(ortalama logit).
+    Ayrılan üyeler (arayüzün konsey halkası için; karara katılmaz): k'inci bit 1 ⇔ k'inci üyenin kendi argmax'ı
+    topluluğun argmax'ından farklı. 32 üye 32 bite sığar (int64)."""
     logits = model._logits(model._prep(X))                      # (n, k, C)
     z = logits - logits.max(-1, keepdims=True)
     Pm = np.exp(z) / np.exp(z).sum(-1, keepdims=True)
     P = Pm.mean(axis=1)
     disagree = _entropy(P) - _entropy(Pm).mean(axis=1)
     energy = -logsumexp(logits.mean(axis=1), axis=-1)
-    return P, disagree, energy
+    off = Pm.argmax(-1) != P.argmax(-1)[:, None]                 # (n, k)
+    dissent = (off.astype(np.int64) << np.arange(off.shape[1], dtype=np.int64)).sum(axis=1)
+    return P, disagree, energy, dissent
 
 
 # ---------------------------------------------------------------- senaryo
@@ -73,7 +77,7 @@ class Scenario:
     def decide(self, Xc):
         if list(Xc.columns) != self.meta["features"]:
             raise SystemExit("Çıkarıcının sütunları paketteki modelin beklediği sırayla aynı değil")
-        P, dis, en = tabm_scores(self.model, Xc.to_numpy(np.float32))
+        P, dis, en, dissent = tabm_scores(self.model, Xc.to_numpy(np.float32))
         pred = P.argmax(1)
         alarm = dis > self.tau_alarm
         benign = pred == self.b
@@ -83,7 +87,8 @@ class Scenario:
                              "confidence": P.max(1), "disagree": dis, "energy": en,
                              # eşiğe uzaklık, kalibrasyon IQR'si biriminde (> 0 ise eşik aşıldı)
                              "alarm_margin": (dis - self.tau_alarm) / self.iqr["disagree"],
-                             "guard_margin": (en - self.tau_guard) / self.iqr["energy"]})
+                             "guard_margin": (en - self.tau_guard) / self.iqr["energy"],
+                             "dissent_mask": dissent})
 
 
 def family_of(label):

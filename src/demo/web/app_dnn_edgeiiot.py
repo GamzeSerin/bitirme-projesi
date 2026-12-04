@@ -10,6 +10,9 @@ Uç noktalar:
   GET  /api/runs                         kayıtlı oynatmalar (en yeni önce)
   GET  /api/runs/{id}/timeline           sahneli zaman çizelgesi (timeline_dnn_edgeiiot.timeline); ?window=30&newdev=modbus
   POST /api/alerts/{id}                  analist kararı {"status": ..., "note": ...} → alerts tablosu
+Arayüz (static/index.html, 04.12.2026): Simurg kimliği, 1920×1080 sahne (pencereye ölçeklenir), sekiz bölüm: üst şerit,
+sayaçlar, ağ haritası, konsey halkası, sapma zaman çizgisi, olay kaydı, analist kartı (XAI-1/2/3), kapanış ekranı.
+Derleme adımı yok (tek dosya; React/npm gerekmez); fontlar Google Fonts'tan, çevrimdışıysa sistem fontları.
 Kurallar timeline_dnn_edgeiiot.py'nin docstring'inde (sahneler, kayma göstergesi, durum değerleri). Sunucu yalnız
 localhost'ta dinler (varsayılan 127.0.0.1); veritabanı adresi ve şifresi tarayıcıya gönderilmez.
 """
@@ -29,7 +32,7 @@ from pydantic import BaseModel  # noqa: E402
 import db_dnn_edgeiiot as dbm  # noqa: E402
 import timeline_dnn_edgeiiot as tlm  # noqa: E402
 
-app = FastAPI(title="Bekçi demo")
+app = FastAPI(title="Simurg demo")
 _lock = threading.Lock()   # tek bağlantı; istekler sırayla
 _db = None
 
@@ -81,7 +84,7 @@ if __name__ == "__main__":
     import argparse
 
     import uvicorn
-    p = argparse.ArgumentParser(description="Bekçi demo arayüzü")
+    p = argparse.ArgumentParser(description="Simurg demo arayüzü")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8000)
     a = p.parse_args()

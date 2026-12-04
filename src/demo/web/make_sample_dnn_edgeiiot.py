@@ -29,12 +29,18 @@ def src(name, label, fam, n, dur, attack=None, newdev=False):
         "tcp_len": np.where(rng.random(n) < .5, rng.integers(1, 300, n), 0), "decision": dec, "pred_class": pred,
         "confidence": rng.uniform(.5, 1, n), "disagree": rng.uniform(0, .1, n), "energy": rng.normal(-8, 2, n),
         "alarm_margin": am, "guard_margin": gm})
+def mask(dec):
+    """Sentetik ayrılan üyeler: ALARM'da 3–12 üye, KONTROL'de 0–2, diğerlerinde çoğunlukla 0."""
+    n = np.where(dec == "ALARM", rng.integers(3, 13, len(dec)), np.where(dec == "KONTROL", rng.integers(0, 3, len(dec)),
+                 (rng.random(len(dec)) < .05).astype(int)))
+    return np.array([sum(1 << int(b) for b in rng.choice(32, k, replace=False)) for k in n], dtype=np.int64)
 ev = pd.concat([src("Temperature_and_Humidity.pcap", "Normal", "BENIGN", 900, 150),
                 src("Water_Level.pcap", "Normal", "BENIGN", 700, 150),
                 src("Heart_Rate.pcap", "Normal", "BENIGN", 500, 150),
                 src("Modbus.pcap", "Normal", "BENIGN", 400, 40, newdev=True),
                 src("Password attacks.pcap", "Password", "BRUTEFORCE", 6000, 40, attack="known"),
                 src("SQL_injection_attack.pcap", "SQL_injection", "WEB", 800, 40, attack="unseen")]).sort_values("t_rel").reset_index(drop=True)
+ev["dissent_mask"] = mask(ev["decision"].to_numpy())
 scen = types.SimpleNamespace(meta={"unseen_family": "WEB"}, known=known, tau_alarm=0.05, tau_guard=-6.0)
 kinds = {"Temperature_and_Humidity.pcap": "normal", "Water_Level.pcap": "normal", "Heart_Rate.pcap": "normal", "Modbus.pcap": "normal",
          "Password attacks.pcap": "bilinen", "SQL_injection_attack.pcap": "GÖRÜLMEMİŞ"}
