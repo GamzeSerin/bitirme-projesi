@@ -22,7 +22,9 @@ npz içeriği (aile başına):
   features, known_classes, data_stats (JSON), n_fit
 Ham veri satırı DIŞARI ÇIKMAZ yalnız özetler ve örneklem; dosya GitHub'a girmez (*.npz, *.zip gitignore'da).
 
-ÖNERİLEN YOL (04.12.2026): referans paketle AYNI çalıştırmada üretilir; export_bundle_dnn_edgeiiot.py --usage-data her
+YENİDEN ÜRETİLEBİLİRLİK (04.12.2026): havuz pandas sürümüne bağlı (usage_data docstring'i). 29.10 paketinin havuzu için
+Kaggle'da pandas 2.3.3 / numpy 2.1.3 sabitlenir; check_bundle tutmazsa referans kullanılmaz.
+Yeniden eğitim olursa: referans paketle AYNI çalıştırmada üretilir; export_bundle_dnn_edgeiiot.py --usage-data her
 ailenin klasörüne twin_ref.npz'yi modelin fit satırlarından yazar (make_ref). Ayrı yeniden kurulum (aşağıdaki main) yalnız
 ortam birebir aynıysa tutar: 04.12'de Kaggle'ın pandas'ı değiştiği için kullanım verisindeki etiket beraberlikleri farklı
 bozuldu ve havuz 29.10 paketininkinden ayrıştı (check_bundle yakaladı); beraberlik kuralı artık kararlı.
@@ -86,6 +88,9 @@ def build(data_file, families, cap=40000, seed=42, condition="C_seq_ack_yok", n_
     from common.taxonomy import COMMON_CLASSES
     from usage_data_dnn_edgeiiot import load_usage_data
 
+    import sklearn
+    env = {"numpy": np.__version__, "pandas": pd.__version__, "sklearn": sklearn.__version__}
+    print(f"Ortam: {env} (29.10 paketi: pandas 2.3.3, numpy 2.1.3)")
     spec = registry.get("dnn_edgeiiot")
     X, fine, category, data_stats = load_usage_data(data_file, cap, seed)
     X, _ = registry.apply_condition(X, spec, condition)
@@ -104,6 +109,7 @@ def build(data_file, families, cap=40000, seed=42, condition="C_seq_ack_yok", n_
         Xf = X.iloc[tr_fit].to_numpy(np.float32)
         y = np.array([known.index(c) for c in category[tr_fit]], dtype=np.int16)
         res = make_ref(Xf, y, known, cols, stats_json, n_sample, seed)
+        res["env"] = np.array(json.dumps(env))
         out[fam] = res
         if out_dir:
             d = os.path.join(out_dir, fam)
