@@ -83,17 +83,23 @@ def make_ref(Xf, y, known, cols, stats_json, n_sample=4000, seed=42):
 
 def build(data_file, families, cap=40000, seed=42, condition="C_seq_ack_yok", n_sample=4000, out_dir=None,
           tie="value_counts"):
+    from usage_data_dnn_edgeiiot import load_usage_data
+    X, fine, category, data_stats = load_usage_data(data_file, cap, seed, tie=tie)
+    return build_from_pool(X, fine, category, data_stats, families, seed, condition, n_sample, out_dir)
+
+
+def build_from_pool(X, fine, category, data_stats, families, seed=42, condition="C_seq_ack_yok", n_sample=4000,
+                    out_dir=None):
+    """Kurulmuş kullanım havuzundan (load_usage_data çıktısı) aile başına twin_ref (export_bundle ile aynı bölme)."""
+    import sklearn
     from sklearn.model_selection import train_test_split
 
     from common import open_set_registry as registry
     from common.taxonomy import COMMON_CLASSES
-    from usage_data_dnn_edgeiiot import load_usage_data
 
-    import sklearn
     env = {"numpy": np.__version__, "pandas": pd.__version__, "sklearn": sklearn.__version__}
     print(f"Ortam: {env} (29.10 paketi: pandas 2.3.3, numpy 2.1.3)")
     spec = registry.get("dnn_edgeiiot")
-    X, fine, category, data_stats = load_usage_data(data_file, cap, seed, tie=tie)
     X, _ = registry.apply_condition(X, spec, condition)
     X = X.astype(np.float32)
     cols = list(X.columns)

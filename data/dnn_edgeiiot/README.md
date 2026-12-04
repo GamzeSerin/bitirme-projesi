@@ -745,6 +745,44 @@ En sık 8 içerikli paket tipinin hiçbiri ham veride yok. Model için Modbus g�
 davranışıyla tutarlıdır. Sınırlılık olarak yazılır: sistem sahadaki her cihazın normal trafiğini eğitimde görmelidir.
 Yan bulgu: Modbus cevaplarında `tcp.dstport` istemcinin geçici portu (ör. 63846); oturuma özgü değer, kimlik benzeri davranabilir.
 
+## Canlı demo, XAI-3 ikiz kontrolü: havuz belirsizliğinin etkisi (#15). Analiz planı (sonuçlardan ÖNCE yazıldı, 04.12.2026)
+
+**Neden:** Demo analist kartındaki ikiz kontrolü, uyarı veren paketin 32 özellikli vektörünün kullanım modelinin eğitim
+(fit) satırlarında birebir bulunup bulunmadığını söyler. Mac'te veri seti yok; eğitim havuzunun özeti Kaggle'da yeniden
+kurulmalı. Yeniden kurulum 29.10 paketinin (demo_bundle_usage) havuzunu vermedi: 353.159 ≠ 352.270 satır. Ham, atılan ve
+yeniden etiketlenen satır toplamları aynı; aynı kod (usage_data_dnn_edgeiiot.py, 47a25f4) ve aynı sürümler (pandas 2.3.3,
+numpy 2.1.3, sklearn 1.6.1; Kaggle'da doğrulandı). Fark, en sık iki etiketi EŞİT olan vektörlerde kazanan etiketin seçimi
+(beraberlik). Beş aday beraberlik kuralının hiçbiri paketin parmak izini (ince etiket sayıları, ilk 20 etiket geçişi,
+örneklem, tekil vektör; `outputs/dnn_edgeiiot/demo/bundle_usage_data_stats_2910.json`) tutmadı (`usage_pool_diagnose.json`):
+örneklem 345.671–354.217 arasında değişiyor, paketinki (352.270) bu aralıkta. Paket büyük olasılıkla dosyanın commit
+edilmemiş ara sürümüyle üretildi (paket 16:03, commit 18:20 TSİ); o sürüm geri getirilemiyor.
+
+**Soru:** Bu belirsizlik ikiz kontrolünün cevabını değiştiriyor mu? Paketin havuzu, aynı veri ve kodla kurulan ve yalnız
+beraberlik bozuluşuyla (ve onun örneklemeye etkisiyle) ayrışan havuzlar ailesinin bir üyesi. Beş aday havuzda cevaplar aynıysa
+paketin havuzunun da aynı cevabı vermesi beklenir; değişiyorsa referans güvenilmezdir.
+
+**Yöntem:** WEB senaryosu (demo senaryosu). Beş beraberlik kuralının (value_counts, alpha_first, alpha_last, first_seen,
+last_seen) her biriyle WEB modelinin fit havuzu kurulur, ikiz referansı üretilir (`usage_pool_diagnose_dnn_edgeiiot.py
+--build-rules`, Kaggle). Uyarı vektörleri: run 2 ile aynı 6 PCAP (Temperature, Water_Level, Heart_Rate, Password,
+SQL_injection, Modbus; en fazla 20.000 paket), 29.10 paketinin WEB modeliyle, içerik taşıyan (tcp.len > 0) ve kararı ALARM ya
+da KONTROL olan paketler: XAI-3'ün açıklayacağı paketler (`twin_sensitivity_dnn_edgeiiot.py`, Mac). Her tekil vektör için
+her havuzda: (a) birebir eşi var mı, (b) varsa çoğunluk etiketi, (c) en yakın örneğin etiketi (sınıf başına örneklemde,
+ölçekli uzaklık). Uyum: beş havuzda cevabın aynı olduğu tekil vektör oranı; paket ağırlıklı oran da raporlanır; ayrıca kaynak
+(PCAP) başına.
+
+**Başarı ölçütü (önceden):**
+1. (a) eşi var / yok: tekil uyarı vektörlerinin en az %99'unda beş havuzda aynı.
+2. (b) eşin etiketi: beş havuzda da eşi olan vektörlerin en az %99'unda aynı.
+3. (c) en yakın örneğin etiketi: en az %95'inde aynı. Tutmazsa ikiz kartında en yakın örnek GÖSTERİLMEZ (yalnız birebir eş).
+
+**Karar:** 1 ve 2 sağlanırsa bugünkü kodun havuzu (value_counts) "yaklaşık referans" olarak kullanılır; analist kartında ve
+README'de "yaklaşık" diye belirtilir, model ve demo sonuçları değişmez. 1 ya da 2 sağlanmazsa ikiz kontrolü demoya eklenmez
+ya da kullanım modeli yeniden eğitilir (o durumda: 15 PCAP'in yeniden oynatılması, bağlantı kuralı ve Modbus sonuçlarının
+yeniden üretilmesi, bu bölümün güncellenmesi). Seçim sonuçtan sonra kullanıcıyla yapılır.
+
+**Sınırlılık:** Beş kural olası beraberlik bozuluşlarının tamamı değildir; uyum paketin havuzu için kanıt değil, güçlü
+gösterge sayılır.
+
 ## Zaman bölmesinde iki sinyal kuralı. Analiz planı (sonuçlardan ÖNCE yazıldı, 29.10.2026)
 
 Soru: Tezin ana sonucu (iki sinyal kuralı; koşul C, q = %5'te sessiz kaçış %2,52 → %0,53) rastgele bölmeyle ölçüldü. Kapalı kümede

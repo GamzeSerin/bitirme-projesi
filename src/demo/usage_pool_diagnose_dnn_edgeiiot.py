@@ -14,6 +14,7 @@ Hiçbiri tutmazsa: 2. adım (iki havuz farkının ikiz kontrolüne etkisi ölç�
 
 Kaggle (Edge-IIoTset ekli, GPU gerekmez):
   python src/demo/usage_pool_diagnose_dnn_edgeiiot.py --data-file <DNN-EdgeIIoT-dataset.csv> --build
+  ... --build-rules WEB   (2. adım: her kuralın WEB referansı; twin_ref_rules.zip → Mac'te twin_sensitivity_dnn_edgeiiot.py)
 """
 import argparse
 import json
@@ -52,6 +53,9 @@ def main():
     p.add_argument("--cap", type=int, default=40000)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--build", action="store_true", help="tek kural tutarsa ikiz referansını onunla üret")
+    p.add_argument("--build-rules", default=None,
+                   help="her beraberlik kuralıyla bu ailelerin ikiz referansı (ör. WEB): twin_ref_rules/<kural>/<AİLE>/ "
+                        "(README: havuz belirsizliğinin etkisi)")
     p.add_argument("--out", default="outputs/dnn_edgeiiot/demo/usage_pool_diagnose.json")
     a = p.parse_args()
     import sklearn
@@ -62,8 +66,15 @@ def main():
     base = {k: stats[k] for k in ("rows_raw", "rows_misaligned_dropped", "rows_after_nan_inf")}
     res = {"env": env, "same_before_relabel": {k: [v, tg.get(k)] for k, v in base.items()}, "rules": {}}
     print("Yeniden etiketlemeden önce (bizim, paket):", res["same_before_relabel"])
+    import twin_reference_dnn_edgeiiot as tw
+    rules_dir = "outputs/dnn_edgeiiot/demo/twin_ref_rules"
+    if a.build_rules:
+        shutil.rmtree(rules_dir, ignore_errors=True)
     for tie in ud.TIES:
-        st = ud.relabel_and_sample(X, lab, h, colsC, stats, a.cap, a.seed, tie)[3]
+        Xp, fine, cat, st = ud.relabel_and_sample(X, lab, h, colsC, stats, a.cap, a.seed, tie)
+        if a.build_rules:
+            tw.build_from_pool(Xp, fine, cat, st, a.build_rules.split(","), a.seed,
+                               out_dir=os.path.join(rules_dir, tie))
         c = compare(st, tg)
         ok = all(v["match"] for v in c.values())
         res["rules"][tie] = {"all_match": ok, **c}
@@ -76,8 +87,10 @@ def main():
     with open(a.out, "w", encoding="utf-8") as fh:
         json.dump(res, fh, indent=2, ensure_ascii=False)
     print("Yazıldı:", a.out)
+    if a.build_rules:
+        z = shutil.make_archive(rules_dir, "zip", rules_dir)
+        print(f"Kural başına ikiz referansları: {z} ({os.path.getsize(z) / 1e6:.1f} MB)")
     if a.build and len(hits) == 1:
-        import twin_reference_dnn_edgeiiot as tw
         od = "outputs/dnn_edgeiiot/demo/twin_ref"
         shutil.rmtree(od, ignore_errors=True)
         tw.build(a.data_file, "WEB,BRUTEFORCE,RECON,DDOS,MALWARE".split(","), a.cap, a.seed, out_dir=od, tie=hits[0])
