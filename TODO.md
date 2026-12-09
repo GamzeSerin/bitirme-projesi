@@ -43,7 +43,8 @@ yapılacağı, sırası ve kimde olduğu durur. Teslim: 25 Aralık 2026.
     gösterimidir, genellenebilirlik iddiası değildir (koşul E'de portların çıkarılma gerekçesiyle aynı risk).
 - Kod: `src/demo/port_profile_dnn_edgeiiot.py` (çıkarıcının meta alanları); çıktı `outputs/dnn_edgeiiot/port_profile/`.
 
-**B. Özellik denetimi tablosu:** 34 özelliğin her biri için protokolde ne ölçtüğü, sınıfı (kimlik izi / toplama izi /
+**B. Özellik denetimi tablosu** (09.12: ilk sürüm `docs/feature_audit_dnn_edgeiiot.md`; kapı oltası tam taraması gelince
+güncellenecek; açık nokta: `dns.retransmit_request_in` ve `icmp.seq_le` kimlik izi adayı, ölçülmedi): 34 özelliğin her biri için protokolde ne ölçtüğü, sınıfı (kimlik izi / toplama izi /
 anlamlı davranış) ve kanıtı (#9, ablation, etiket karışıklığı, sızıntı denetimi, XAI). `tcp.dstport`'un hizmet portu ve
 geçici port olarak ikiye ayrılması burada açıklanır. Tezin bölümüne doğrudan girecek biçimde yazılır.
 
