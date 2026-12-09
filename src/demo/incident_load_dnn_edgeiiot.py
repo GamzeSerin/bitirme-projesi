@@ -7,6 +7,9 @@ gerçek rolle uyumu (saldırı izi olan olaylarda bilinen / görülmemiş ayrım
 açıkça raporlanır); yalnız engellenen (bilinen, otomatik durduruldu) olaylar ayrıca.
 
   python src/demo/incident_load_dnn_edgeiiot.py --run 3   → outputs/dnn_edgeiiot/demo/incident_load_run3.json
+
+"Cihazı tanıt" etkisi (TODO D; README plan 09.12.2026). Veritabanına yazmaz, kararlara dokunmaz:
+  python src/demo/incident_load_dnn_edgeiiot.py --run 3 --teach-first   → .../teach_first_run3.json
 """
 import argparse
 import json
@@ -29,8 +32,11 @@ def main():
     p.add_argument("--db", default=None)
     p.add_argument("--windows", default="10,60,300")
     p.add_argument("--out", default=None)
+    p.add_argument("--teach-first", action="store_true", help="ilk 'profilde olmayan cihaz' olayında cihazı tanıt (W=60)")
     a = p.parse_args()
     db = dbm.DB(dbm.database_url(a.db))
+    if a.teach_first:
+        return teach_first(db, a)
     res = {"run": a.run, "windows": {}}
     for W in [float(w) for w in a.windows.split(",")]:
         tl = tlm.timeline(db, a.run, incident_window=W)
@@ -81,6 +87,39 @@ def main():
     with open(out, "w", encoding="utf-8") as fh:
         json.dump(res, fh, indent=2, ensure_ascii=False)
     print("\nYazıldı:", out)
+
+
+def teach_first(db, a):
+    """README "Cihazı tanıt profili günceller" ölçümü: önce/sonra, gerçek rol ve kapanan saldırı izi olan olay."""
+    before = tlm.timeline(db, a.run, incident_window=60.0, taught=[])["incidents"]
+    nd = sorted([i for i in before if i.get("subkind") == "new_device"], key=lambda i: i["t"])
+    if not nd:
+        print("profilde olmayan cihaz olayı yok")
+        return
+    f = nd[0]
+    taught = [{"server": f["server"], "port": f["port"], "t_added": f["t"], "incident_id": f["id"]}]
+    after = tlm.timeline(db, a.run, incident_window=60.0, taught=taught)["incidents"]
+    an = lambda L, r: sum(i["role"] == r and i["kind"] in ("attack_trace", "unfamiliar") for i in L)
+    closed = [i for i in after if i["kind"] == "profiled"]
+    nd_keys = Counter((i["server"], i["port"]) for i in nd)
+    res = {"run": a.run, "window": 60, "taught": taught[0],
+           "newdev_incidents_by_service": {f"{s}:{p}": n for (s, p), n in nd_keys.most_common()},
+           "analyst_incidents_before": {r: an(before, r) for r in ROLES},
+           "analyst_incidents_after": {r: an(after, r) for r in ROLES},
+           "auto_closed": len(closed), "auto_closed_by_true_role": dict(Counter(i["role"] for i in closed)),
+           "auto_closed_attack_trace": sum(i["kind"] == "attack_trace" for i in closed),
+           "criteria": {}}
+    ba, aa = res["analyst_incidents_before"], res["analyst_incidents_after"]
+    res["criteria"] = {"a_newdev_only_taught_left": aa["newdev"] == 1,
+                       "b_closed_all_newdev": bool(closed) and all(i["role"] == "newdev" for i in closed),
+                       "c_no_attack_closed": res["auto_closed_attack_trace"] == 0
+                       and aa["known"] == ba["known"] and aa["unseen"] == ba["unseen"]}
+    out = a.out or os.path.join("outputs", "dnn_edgeiiot", "demo", f"teach_first_run{a.run}.json")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", encoding="utf-8") as fh:
+        json.dump(res, fh, ensure_ascii=False, indent=1)
+    print(json.dumps(res, ensure_ascii=False, indent=1))
+    print("yazıldı:", out)
 
 
 if __name__ == "__main__":

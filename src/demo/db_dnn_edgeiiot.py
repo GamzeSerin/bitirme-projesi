@@ -153,6 +153,11 @@ def schema(kind):
             connection_id {fk} NOT NULL REFERENCES connections(id) ON DELETE CASCADE,
             created_at {ts}, t_rel DOUBLE PRECISION, kind TEXT, status TEXT NOT NULL DEFAULT 'acik',
             analyst_note TEXT, explanation {js}, updated_at {ts})""",
+        # analistin "cihazı tanıt" kararıyla profile eklenen hizmetler (TODO D, 09.12.2026); t_added = oynatma zamanı
+        f"""CREATE TABLE IF NOT EXISTS profile_entries (
+            id {pk}, run_id {fk} NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
+            server TEXT NOT NULL, port INTEGER, t_added DOUBLE PRECISION NOT NULL, incident_id INTEGER,
+            created_at {ts})""",
         "CREATE INDEX IF NOT EXISTS ix_packets_run ON packets(run_id, t_rel)",
         "CREATE INDEX IF NOT EXISTS ix_conn_run ON connections(run_id, flagged)",
         "CREATE INDEX IF NOT EXISTS ix_alerts_run ON alerts(run_id, status)",

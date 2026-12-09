@@ -1,4 +1,4 @@
-# Yapılacaklar (güncel: 4 Aralık 2026 akşamı)
+# Yapılacaklar (güncel: 9 Aralık 2026)
 
 Bu dosya iş listesidir. Sonuçlar ve analiz planları README'lerde kalır (`data/dnn_edgeiiot/README.md`); burada yalnız ne
 yapılacağı, sırası ve kimde olduğu durur. Teslim: 25 Aralık 2026.
@@ -50,6 +50,9 @@ geçici port olarak ikiye ayrılması burada açıklanır. Tezin bölümüne do�
 
 ## Öncelik 2: demoyu "fark et → sınırla → öğren" çerçevesine tamamla
 - **D. Öğren:** "cihazı tanıt" denince kapı profili güncellenir, sonraki alarm kesilir (Modbus sahnesi).
+  - 09.12: KOD HAZIR (plan README'de, ayrı commit). Profil (sunucu, kapı) anahtarlı; sonraki saldırı izi OLMAYAN olaylar
+    "profilde · otomatik kapandı" (Durduruldu sekmesi); saldırı izi olan olay asla kapanmaz. Prova sıfırlama: Shift+R.
+    KALAN: Mac'te ölçüm `incident_load_dnn_edgeiiot.py --run 3 --teach-first` → sonuç README'ye.
 - **C. Sınırla:** kartta "yeni kapıyı engelle / cihazı karantinaya al" kararı ve ekranda etkisi (gerçek ağ kontrolü yok;
   karar kaydı ve gösterim). Takvim kayarsa İLK kesilecek iş budur (D hikâye için daha güçlü).
 - **E. Arayüz düzeltmeleri** (04.12'de yapılanlar: REPLAY, Türkçe başlıklar, ham eşik/değer, uyarı yönü cihaz →

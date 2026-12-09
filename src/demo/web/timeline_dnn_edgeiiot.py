@@ -131,7 +131,7 @@ def _place(pk, src, window):
 
 
 def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_scene=3000, max_connections=3000,
-             incident_window=60.0):
+             incident_window=60.0, taught=None):
     """Sunum zaman çizelgesi (JSON'a hazır sözlük)."""
     run = db.execute("SELECT id, scenario, unseen_family, known_classes, tau_alarm, tau_guard, n_packets "
                      "FROM runs WHERE id = ?", (run_id,)).fetchone()
@@ -247,7 +247,9 @@ def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_sc
                                                    scene0=("_s0", "any")).reset_index()
     gc["role"] = gc["source_id"].map(role_of)
     gc = gc.sort_values("t0", kind="stable")
-    inc_list = incidents(gc, conn, al, role_of, window=incident_window)
+    taught = profile_entries(db, run_id) if taught is None else taught   # ölçüm betiği veritabanına yazmadan dener
+    inc_list = incidents(gc, conn, al, role_of, window=incident_window,
+                         taught=[(e["server"], e["port"], e["t_added"]) for e in taught])
     upto = np.searchsorted(gc["t0"].to_numpy(), secs, side="right")
     cum = lambda m: np.concatenate([[0], np.cumsum(np.asarray(m, int))])[upto].tolist()
     gu, gs = gc["unk"].to_numpy(bool), gc["sal"].to_numpy(bool)
@@ -256,7 +258,7 @@ def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_sc
     for role in ("normal", "newdev", "known", "unseen"):
         m = (gc["role"] == role).to_numpy()
         counts[f"{role}_conn"], counts[f"{role}_caught"] = cum(m), cum(m & (gu | gs))
-    for kind in ("attack_trace", "unfamiliar", "known_blocked"):
+    for kind in ("attack_trace", "unfamiliar", "known_blocked", "profiled"):
         ti = np.sort([i["t"] for i in inc_list if i["kind"] == kind])
         counts[f"inc_{kind}"] = np.searchsorted(ti, secs, side="right").tolist()
     counts["inc_analyst"] = [a + b for a, b in zip(counts["inc_attack_trace"], counts["inc_unfamiliar"])]
@@ -306,7 +308,7 @@ def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_sc
                    "window": window, "duration": total, "time_compressed": True, "scenes": scenes, "devices": devices,
                    "packets": packets, "connections": connections, "alerts": alerts,
                    "series": {"counts": counts, "signal": sig}, "by_role": by_role, "incidents": inc_list,
-                   "incident_window": incident_window,
+                   "incident_window": incident_window, "profile": taught,
                    "drift": {"series": drift, "window": DRIFT_WIN, "alert_hi": ALERT_HI, "novel_hi": NOVEL_HI,
                              "novel_source": "novel" if novel_col else "model_suphesi"}})
 
@@ -344,10 +346,10 @@ def service_sides(end_a, end_b):
     return (ib, ia, pa) if a_srv else (ia, ib, pb)
 
 
-KIND_PRIORITY = {"attack_trace": 0, "unfamiliar": 1, "known_blocked": 2}
+KIND_PRIORITY = {"attack_trace": 0, "unfamiliar": 1, "known_blocked": 2, "profiled": 3}
 
 
-def incidents(gc, conn, al, role_of, window=60.0):
+def incidents(gc, conn, al, role_of, window=60.0, taught=()):
     """Analiste giden (ve yalnız engellenen) bağlantılardan olaylar (README "olay (incident) düzeyi"; kural):
     anahtar = (kaynak, istemci IP, sunucu IP, hizmet kapısı); aynı anahtarlı bağlantılar KAYIT zamanına göre sıralanır,
     önceki bağlantının başlangıcından en fazla `window` sn sonra başlayan aynı olaya girer. Analist olayının kategorisi:
@@ -359,7 +361,10 @@ def incidents(gc, conn, al, role_of, window=60.0):
     Alt tür (yalnız "unfamiliar", 04.12.2026): olayın hizmet kapısı (sunucu IP:port) ağın ilk normal döneminde (1. sahne,
     "Normal akış") görüldüyse "known_device" (bilinen cihazın tanımadık trafiği; karar "bu trafiği normal say"), görülmediyse
     "new_device" (profilde olmayan cihaz, yeni cihaz olabilir; karar "cihazı tanıt"). Kapı oltasının ön sürümü; tam port
-    profili gelince onunla değiştirilir. conn_t: olayın bağlantılarının sunum zamanları (arayüz "şu ana kadar k / N" der)."""
+    profili gelince onunla değiştirilir. conn_t: olayın bağlantılarının sunum zamanları (arayüz "şu ana kadar k / N" der).
+    Tanıtılan cihazlar (TODO D, 09.12.2026; README plan): `taught` = [(sunucu, kapı, t_added)]. t > t_added ile başlayan
+    "unfamiliar" olay aynı (sunucu, kapı)daysa kind = "profiled" (analiste gitmez, "profilde · otomatik kapandı").
+    Saldırı izi olan olay profil yüzünden ASLA kapanmaz."""
     c = gc.merge(conn, on=["source_id", "conn_key"], how="left")
     # ağın ilk normal döneminden (1. sahne) öğrenilen hizmet kapıları: kapı oltasının ön sürümü (docstring)
     prof = set()
@@ -392,6 +397,10 @@ def incidents(gc, conn, al, role_of, window=60.0):
             rep_alert = alert_of.get(int(rep["id"])) if pd.notna(rep["id"]) else None
             st = sorted({a.status for a in alerts})
             sub = None
+            port_k = None if pd.isna(k[4]) else int(k[4])
+            t_start = float(gg["t0"].min())
+            if kind == "unfamiliar" and any(sv == k[3] and pt_ == port_k and t_start > ta for sv, pt_, ta in taught):
+                kind = "profiled"
             if kind == "unfamiliar":
                 sub = "known_device" if (k[3], None if pd.isna(k[4]) else int(k[4])) in prof else "new_device"
             out.append({"kind": kind, "subkind": sub, "priority": KIND_PRIORITY[kind], "source_id": int(k[1]),
@@ -410,6 +419,37 @@ def incidents(gc, conn, al, role_of, window=60.0):
     for n, i in enumerate(out, 1):
         i["id"] = n
     return out
+
+
+def profile_entries(db, run_id):
+    """Analistin tanıttığı hizmetler (TODO D). Eski veritabanında tablo yoksa boş."""
+    try:
+        rows = db.execute("SELECT id, server, port, t_added, incident_id FROM profile_entries WHERE run_id = ? ORDER BY t_added",
+                          (run_id,)).fetchall()
+    except Exception:
+        db.conn.rollback()
+        return []
+    return [{"id": r[0], "server": r[1], "port": None if r[2] is None else int(r[2]), "t_added": float(r[3]),
+             "incident_id": r[4]} for r in rows]
+
+
+def add_profile(db, run_id, server, port, t_added, incident_id=None):
+    db.execute("INSERT INTO profile_entries (run_id, server, port, t_added, incident_id) VALUES (?, ?, ?, ?, ?)",
+               (run_id, server, port, float(t_added), incident_id))
+    db.commit()
+    return profile_entries(db, run_id)
+
+
+def reset_run(db, run_id):
+    """Prova için: oynatmanın bütün analist kararlarını ve tanıtılan cihazları sil (paketler ve model çıktısı kalır)."""
+    db.execute("UPDATE alerts SET status = 'acik', analyst_note = NULL, updated_at = CURRENT_TIMESTAMP WHERE run_id = ?",
+               (run_id,))
+    try:
+        db.execute("DELETE FROM profile_entries WHERE run_id = ?", (run_id,))
+    except Exception:
+        db.conn.rollback()
+    db.commit()
+    return {"run_id": run_id, "reset": True}
 
 
 def set_alerts(db, alert_ids, status, note=None):
