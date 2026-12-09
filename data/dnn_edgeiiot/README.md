@@ -988,7 +988,8 @@ Analist bir olayda "kaynağı engelle" deyince olayın istemci IP'si engelleme l
 sayacının altında "+N analist engelledi" = o istemcinin t*'dan sonra gelen, modelin durdurmadığı bağlantıları; (3)
 topolojide kaynağın altında ENGELLİ, akışı gri ve ağ geçidine varmadan duruyor. GÖSTERİM: kayıttan oynatma, gerçek ağ
 kontrolü yok. Not: Run 3'te Password ve SQL_injection aynı saldırgan IP'sinden (192.168.0.170); birini engellemek
-ikisini de engeller (doğru davranış: aynı makine). Ayrıca cihaz kartında "YENİ KAPI" satırında "Tanıt" butonu: olay
+ikisini de engeller (doğru davranış: aynı makine). Sunumda dürüst anlatım: Password engellenirse görülmemiş SQLi
+"kaynak aynı olduğu için birlikte durdu"; "sistem SQLi'yi tanıdı" DEĞİL (bilineni sınırlamak bilinmeyeni de durdurdu). Ayrıca cihaz kartında "YENİ KAPI" satırında "Tanıt" butonu: olay
 seçmeden hizmeti profile ekler (t* = hizmetin ilk görülmesi).
 
 ## Kapı oltası (port profili, TODO A): ön kontrol sonuçları (09.12.2026; Kaggle CPU, 24 PCAP tamamı, 2,2 GB, 12 dk; tablolar `outputs/dnn_edgeiiot/port_profile/precheck_tables.md`)
@@ -1007,6 +1008,8 @@ Tanımlayıcı; ölçüt yok (betik: `src/demo/port_precheck_dnn_edgeiiot.py`).
   (ICMP / ARP; kapı oltasının kapsamı dışında).
 - UDP arka planı (DNS 53, NTP 123, mDNS 5353, NetBIOS 137/138, SSDP 1900) hem normal hem saldırı kayıtlarında var; NTP
   sunucuları internette değişen adresler (normalde 9, saldırı kayıtlarında başka adresler).
+- Sınırlılık (tez): OS Fingerprinting kaydında SYN kuralıyla port kuralı %0 uyuşuyor (tarama paketleri olağan dışı
+  portlara); bu ailede hizmet tarafı belirsiz, kapı oltası sonucu dikkatle okunmalı.
 - Okuma: (sunucu, kapı) profili Edge-IIoTset'teki TCP saldırılarının neredeyse tamamını "yeni kapı" diye yakalar; ama bunun
   nedeni büyük ölçüde test yatağı: kurban sunucunun 80'i normal kayıtlarda hiç kullanılmamış. Gerçek bir ağda web sunucusu
   normalde de 80'den hizmet verir. Bu yüzden deneyde "80 normalde de açık olsaydı" karşı-olgusu zorunlu.
@@ -1051,6 +1054,31 @@ DDoS_ICMP ve MITM: kapsam dışı (kapısız), tabloda "—".
 Sınırlılıklar: tek test yatağı; zaman bölmesi kayıt içi (kayıtlar farklı günlerde, aynı anda değil); saldırı kaydındaki TCP
 bağlantılarının hepsinin saldırı olduğu varsayımı; UDP saldırı etiketsiz. TabM ile birleşim (kapı oltası VEYA model) bu
 deneyde değil; Run 3 oynatma verisinde ayrıca, tanımlayıcı olarak raporlanır.
+
+## Kapı oltası + TabM birleşimi (Run 3). Analiz planı (sonuçlardan ÖNCE yazıldı, 09.12.2026)
+
+Soru (danışmanın hikâyesi): "ağ" (TabM) ile "olta"yı (kapı profili) birlikte kullanınca ne kazanılıyor, ne kaybediliyor?
+
+Veri: Run 3 oynatması (WEB senaryosu, 6 PCAP, veritabanı; Mac). Birim = bağlantı, (kaynak, bağlantı anahtarı) başına bir kez
+(arayüzün üç göstergesiyle aynı sayım). TabM yakaladı = engellendi (SALDIRI) VEYA analiste (içerikli ALARM/KONTROL).
+Olta yakaladı = bağlantının hizmeti (sunucu IP, kapı; port kuralı) profilde yok. Kapısız birimler (TCP dışı tek paket)
+oltaya görünmez (yakalanmadı sayılır, ayrıca sayısı verilir).
+
+Profiller: R1 = oynatmanın 1. sahnesindeki (normal akış) hizmetler (demodaki profil); R2 = tam veri P1 (Kaggle deneyi
+`port_profile.json`, normal kayıtların ilk yarıları; sonuç gelince). Her biri + C80 (`tcp 192.168.0.128:80` profilde).
+
+Tablo (rol başına: normal / yeni cihaz / bilinen / görülmemiş): bağlantı; yalnız TabM; yalnız olta; ikisi birlikte (VEYA);
+yalnız TabM'nin yakaladığı; yalnız oltanın yakaladığı; ikisinin de kaçırdığı. Normal rolde oranlar yanlış alarm.
+
+Öngörü (yazılı): R1'de olta bilinen ve görülmemiş saldırı bağlantılarının ~%100'ünü yakalar (hepsi 0.128:80), birleşim
+TabM'nin kaçırdığı 45 saldırı bağlantısını (3.529 − 3.484) kapatır; normal yanlış alarm TabM'ninkinden (%0,21) anlamlı
+artmaz (normal cihazlar hep aynı 1883'ü kullanıyor). C80'de olta saldırıların ~%0'ını yakalar, birleşim = TabM (%98,7):
+kazanç tamamen 80'in normalde kapalı olmasından gelir. Yeni cihaz (Modbus) bağlantılarının ~%100'ü oltada yeni
+(TabM %12,0); bu "yakalama" değil "soru" (cihazı tanıt).
+Ölçüt: (a) birleşimin normal yanlış alarmı ≤ %1; (b) C80'de birleşim kazancı (birleşim − TabM, saldırı rolleri) ≤ 1 yüzde
+puan. (b) tutarsa tez iddiası: "olta, ağın tanımadığı yeni hedefe/kapıya giden trafiği tamamlar; tanıdık hizmete gelen
+saldırıda ek kazanç yok". Tutmazsa nedeni yazılır.
+Sınırlılık: tek oynatma, 6 PCAP, kayıt başına 20.000 paket; saldırı kaydındaki her bağlantı saldırı sayılır.
 
 ## Zaman bölmesinde iki sinyal kuralı. Analiz planı (sonuçlardan ÖNCE yazıldı, 29.10.2026)
 
