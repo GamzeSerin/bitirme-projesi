@@ -970,8 +970,12 @@ Otomatik kapanan 4 olay, hepsinin gerçek rolü yeni cihaz (Modbus); kapanan sal
 ikinci Modbus sunucusu (`192.168.7.55`) profilde olmadığı için 2 olayı kaldı. (b) tuttu (4/4 Modbus). (c) tuttu (0).
 Neden: profil anahtarı (sunucu, kapı); planda önceden yazılan durum ("Modbus farklı sunuculara gidiyorsa profil cihaz
 düzeyinde olmalı"). Okuma: kural güvenli (yalnız tanıtılan hizmet ve yalnız saldırı izi olmayan trafik susuyor) ama "bir
-kez tanıt, cihaz susar" hikâyesi için anahtar dar. Anahtar değişikliği ayrı bir planla denenir (sonuç görüldükten sonra
-değiştirildiği açıkça yazılarak).
+kez tanıt, cihaz susar" hikâyesi için anahtar dar.
+
+Karar (09.12.2026, kullanıcı): kural DEĞİŞMEZ, anahtar (sunucu, kapı) kalır. Her yeni hizmet analiste bir kez sorulur;
+Modbus'un iki sunucusu iki tanıtmayla kapanır (beklenen 7 → 2). Daha geniş anahtar (istemci, kapı) "cihaz her Modbus
+sunucusuna gidebilir" iznini verirdi; güvenlik açısından dar anahtar tercih edildi. Sunum hikâyesi: "her yeni hizmet bir
+kez sorulur, sonra susar".
 
 ## Zaman bölmesinde iki sinyal kuralı. Analiz planı (sonuçlardan ÖNCE yazıldı, 29.10.2026)
 

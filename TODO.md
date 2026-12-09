@@ -52,7 +52,8 @@ geçici port olarak ikiye ayrılması burada açıklanır. Tezin bölümüne do�
 - **D. Öğren:** "cihazı tanıt" denince kapı profili güncellenir, sonraki alarm kesilir (Modbus sahnesi).
   - 09.12: KOD HAZIR (plan README'de, ayrı commit). Profil (sunucu, kapı) anahtarlı; sonraki saldırı izi OLMAYAN olaylar
     "profilde · otomatik kapandı" (Durduruldu sekmesi); saldırı izi olan olay asla kapanmaz. Prova sıfırlama: Shift+R.
-    KALAN: Mac'te ölçüm `incident_load_dnn_edgeiiot.py --run 3 --teach-first` → sonuç README'ye.
+    Ölçüm yapıldı (README): Modbus 7 → 3 (iki ayrı Modbus sunucusu); kural böyle kalır (kullanıcı kararı), demoda iki
+    tanıtma → 7 → 2. BİTTİ.
 - **C. Sınırla:** kartta "yeni kapıyı engelle / cihazı karantinaya al" kararı ve ekranda etkisi (gerçek ağ kontrolü yok;
   karar kaydı ve gösterim). Takvim kayarsa İLK kesilecek iş budur (D hikâye için daha güçlü).
 - **E. Arayüz düzeltmeleri** (04.12'de yapılanlar: REPLAY, Türkçe başlıklar, ham eşik/değer, uyarı yönü cihaz →
