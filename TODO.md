@@ -77,7 +77,8 @@ geçici port olarak ikiye ayrılması burada açıklanır. Tezin bölümüne do�
   #27'den sonra her sonuç dosyası yazılım sürümlerini taşıyor.
 
 ## Gamze'de
-- #8 yeniden kalibrasyonun 3 JSON dosyası (Kaggle Output).
+- (Bırakıldı, 09.12: #8 yeniden kalibrasyon JSON'ları. Sonuç ve karar README'de 5 aile ortalamasıyla duruyor; tezde aile
+  başına ayrıntının verilmediği sınırlılık olarak yazılır.)
 
 ## İsteğe bağlı / gelecek çalışma
 - Vakit kalırsa: #22 bağlantı kuralını PCAP'lerin orta/son parçalarında sına; #11 normal paketlerin çakışma diye atıldığını

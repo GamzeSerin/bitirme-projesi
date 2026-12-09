@@ -1016,7 +1016,8 @@ yeniden seçilir. Bu çare bütçeyi geri getiriyor mu, kaçışı bozmadan?
 ### Zaman bölmesinde yeniden kalibrasyon: sonuçlar (02.11.2026; koşul C, 5 aile, tohum 42/1/2)
 
 Kaynak: Kaggle kaydı (her tohumun sonundaki W2 tablosu; enerji kontrolü, 5 aile ortalaması). JSON'lar
-(`two_signal_C_seq_ack_yok_time_recal*.json`) henüz depoya gönderilmedi; aile başına sayılar onlardan eklenecek.
+(`two_signal_C_seq_ack_yok_time_recal*.json`) depoya gönderilmedi ve aranmayacak (09.12.2026 kararı): sayılar kayıttan elle
+aktarıldı, aile başına ayrıntı yok. Tezde sınırlılık olarak yazılır.
 
 | W2, 3 tohum ort. (tohumlar 42 / 1 / 2) | q = %0,5 | q = %1 | q = %5 | q = %10 |
 |---|---|---|---|---|
