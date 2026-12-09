@@ -952,6 +952,27 @@ Modbus kaynağından (gerçek rol yeni cihaz); (c) kapanan saldırı izi olan ol
 olmalı). Sınırlılık: profil (sunucu, kapı) anahtarlı, istemciden bağımsız; aynı hizmete giden tanımadık ama saldırı izi
 olmayan başka bir istemci de susturulur. Tam port profili (TODO A) gelince anahtar onunla değiştirilir.
 
+### "Cihazı tanıt" profili günceller: sonuçlar (09.12.2026; Run 3, W = 60; çıktı `outputs/dnn_edgeiiot/demo/teach_first_run3.json`)
+
+Tanıtılan: olay #8, `192.168.0.128:502` (Modbus), t* = 90,0 sn (yeni cihaz sahnesinin başı). Modbus kaydının "profilde olmayan
+cihaz" olayları İKİ ayrı Modbus sunucusuna gidiyor: `192.168.0.128:502` 5 olay, `192.168.7.55:502` 2 olay.
+
+| Gerçek rol | Analiste giden olay (önce) | (sonra) |
+|---|---|---|
+| Normal cihazlar | 4 | 4 |
+| Yeni cihaz (Modbus) | 7 | **3** |
+| Bilinen saldırı | 1 | 1 |
+| Görülmemiş saldırı | 1 | 1 |
+
+Otomatik kapanan 4 olay, hepsinin gerçek rolü yeni cihaz (Modbus); kapanan saldırı izi olan olay 0.
+
+Ölçüt: (a) **TUTMADI**: 7 → 1 beklendi, 7 → 3 oldu. Tanıtılan sunucunun sonraki 4 olayı kapandı (o sunucu için %100), ama
+ikinci Modbus sunucusu (`192.168.7.55`) profilde olmadığı için 2 olayı kaldı. (b) tuttu (4/4 Modbus). (c) tuttu (0).
+Neden: profil anahtarı (sunucu, kapı); planda önceden yazılan durum ("Modbus farklı sunuculara gidiyorsa profil cihaz
+düzeyinde olmalı"). Okuma: kural güvenli (yalnız tanıtılan hizmet ve yalnız saldırı izi olmayan trafik susuyor) ama "bir
+kez tanıt, cihaz susar" hikâyesi için anahtar dar. Anahtar değişikliği ayrı bir planla denenir (sonuç görüldükten sonra
+değiştirildiği açıkça yazılarak).
+
 ## Zaman bölmesinde iki sinyal kuralı. Analiz planı (sonuçlardan ÖNCE yazıldı, 29.10.2026)
 
 Soru: Tezin ana sonucu (iki sinyal kuralı; koşul C, q = %5'te sessiz kaçış %2,52 → %0,53) rastgele bölmeyle ölçüldü. Kapalı kümede
