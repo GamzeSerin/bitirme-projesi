@@ -931,6 +931,27 @@ olayıydı. Kalan yük: 7 yeni cihaz olayı ("cihazı tanıt" ile kapanması bek
 Beklenti (saldırı kaynaklarında yükün birkaç kat düşmesi) aşıldı: 11× ve 1.698×; Modbus'ta bağlantı sayısına yakın kalma
 beklentisi W = 10'da doğru (2,7×), W = 60'ta değil (9×).
 
+### "Cihazı tanıt" profili günceller (TODO D). Analiz planı (sonuçlardan ÖNCE yazıldı, 09.12.2026)
+
+Soru: analist bir "profilde olmayan cihaz" olayında "cihazı tanıt" deyince, aynı cihazın sonraki tanımadık trafiği analiste
+gitmeyi bırakıyor mu, ve bu kapı saldırıları gizliyor mu?
+
+Kural (arayüz ve sunucu aynı kuralı uygular): "cihazı tanıt" kararı, olayın (sunucu IP, hizmet kapısı) çiftini o oynatmanın
+profiline ekler; ekleme anı = kararın verildiği oynatma zamanı t*. Sonra başlayan (t > t*) ve **saldırı izi olmayan** olaylar
+aynı (sunucu, kapı) çiftindeyse analiste gitmez; "profilde · otomatik kapandı" olarak Durduruldu sekmesinde görünür.
+**Saldırı izi olan olay profil yüzünden asla kapanmaz** (profil bir izin listesi değil, yalnız tanımadık trafiği susturur).
+t*'dan önce başlamış açık olaylar dokunulmadan kalır. Kayıt `profile_entries` tablosunda; prova için sıfırlanabilir.
+
+Ölçüm (Run 3, W = 60, `incident_load_dnn_edgeiiot.py --teach-first`): ilk "profilde olmayan cihaz" olayında tanıtılmış gibi
+t* = o olayın başlangıcı alınır; raporlanan: (1) yeni cihaz (Modbus) olaylarından kaç tanesi hâlâ analiste gider, (2) otomatik
+kapanan olayların gerçek rolü, (3) kapanan saldırı izi olan olay sayısı.
+
+Ölçüt: (a) Modbus'un sonraki olaylarının hepsi kapanır (7 → 1: yalnız tanıtılan olay); (b) otomatik kapanan olayların hepsi
+Modbus kaynağından (gerçek rol yeni cihaz); (c) kapanan saldırı izi olan olay = 0 (kuralla zorunlu; yine de ölçülür).
+(a) tutmazsa nedeni yazılır (ör. Modbus farklı sunucu / kapılara gidiyorsa profil (sunucu, kapı) değil cihaz düzeyinde
+olmalı). Sınırlılık: profil (sunucu, kapı) anahtarlı, istemciden bağımsız; aynı hizmete giden tanımadık ama saldırı izi
+olmayan başka bir istemci de susturulur. Tam port profili (TODO A) gelince anahtar onunla değiştirilir.
+
 ## Zaman bölmesinde iki sinyal kuralı. Analiz planı (sonuçlardan ÖNCE yazıldı, 29.10.2026)
 
 Soru: Tezin ana sonucu (iki sinyal kuralı; koşul C, q = %5'te sessiz kaçış %2,52 → %0,53) rastgele bölmeyle ölçüldü. Kapalı kümede
