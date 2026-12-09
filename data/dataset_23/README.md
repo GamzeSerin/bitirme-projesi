@@ -407,3 +407,34 @@ FLOOD ve MIRAI'de mesafe tabanlı yöntemler (kNN, autoencoder, Mahalanobis) Tab
 **Etiket karışıklığı** (`label_noise/`): Örneklemde aynı özellik vektörünü paylaşan farklı etiketli satır payı %0,1. Karışıklık kendi ailesi içinde: RECON-PORTSCAN↔OSSCAN (%2–3), DOS↔DDOS UDP/TCP/SYN (%0,1–0,3, FLOOD'u tek aile yapma kararını destekliyor), MITM-ARPSPOOFING↔BENIGN (%0,1). Aileler arası karışıklık ihmal edilebilir; LOFO sonuçlarını etiket gürültüsü açıklamıyor.
 
 Zaman bölmesi adımı (`time`) bu veri setinde çalıştırılmadı: CICIoT2023'te satır zaman damgası yok.
+## Baz kurallar, sızıntı denetimi ve bootstrap aralıkları (09.12.2026)
+
+Edge-IIoTset için yazılan üç araç (`trivial_baselines.py`, `leakage_check.py`, `bootstrap_ci.py`; planlar ve ölçütler `data/dnn_edgeiiot/README.md`, 26.11.2026, sonuçlardan önce) aynı kurallarla CICIoT2023'e uygulandı. Uyarlama yalnızca girdiyle ilgili: `--dataset dataset_23` ile aileler kayıttan alınıyor (6 aile) ve tohum klasörlerindeki `_seedN` sonekli dosyalar bulunuyor. Kurallar ve eşikler değişmedi. Girdi: koşul C, tohumlar 42/1/2, TabM two_signal satır dosyaları. Ölçütler Edge planında "5 aile ortalaması" diye geçiyor; burada 6 aile ortalaması kullanıldı.
+
+| Denetim | Ana ölçüt | Tohum 42 / 1 / 2 | Sonuç | Edge-IIoTset |
+|---|---|---|---|---|
+| Baz kurallar | q=%5'te rastgele inceleme / enerji kaçış oranı ≥ 2 | 1,13 / 1,11 / 1,13 | **kısmen** | sağlandı (3,57 kat) |
+| Bootstrap %95 | q=%5'te (kontrolsüz − enerji) kaçış farkının alt ucu > 0 | 0,018 / 0,015 / 0,012 | **sağlandı** | sağlandı |
+| Sızıntı, ölçüt 1 | eşi olmayan bilinenlerde macro-F1 düşüşü ≤ 0,05 | 0,0002 / 0,0002 / 0,0002 | **sağlandı** | sağlandı |
+| Sızıntı, ölçüt 2 | eşi olmayan bilinmeyenlerde enerji/kontrolsüz kaçış ≤ 0,5 | 0,84 / 0,86 / 0,84 | **sağlanmadı** | sağlandı |
+
+**Baz kurallar** (`trivial_baselines/`):
+- Çoğunluk sınıfı macro-F1 0,10; TabM 0,66.
+- "Her şeye normal" kuralında sessiz kaçış %100.
+- Enerji kontrolü, aynı yükte rastgele seçilen normal trafiği incelemeye göre kaçışı q=%5'te 0,134'ten 0,119'a indiriyor (tohum 42). Yani kazancın büyük kısmı inceleme bütçesinden geliyor; enerji skorunun sıralama gücü yalnızca küçük bir ek getiriyor.
+- Oran q=%10'da 1,2–1,3'e çıkıyor.
+
+**Bootstrap** (`bootstrap_ci/`, B=2000):
+- Enerji kontrolünün kaçışı azalttığı istatistiksel olarak güvenilir, ama etki küçük: 6 aile ortalamasında 1,7–2,3 puan (ör. tohum 1: 0,138 → 0,118, aralık [0,015, 0,025]).
+- Tohumlar arası sapma (sd 0,017) bootstrap yarı genişliğinden (0,011) büyük. Belirsizliğin ana kaynağı model tohumu.
+- Aile başına bilinmeyen sayısı WEB'de 378, BRUTEFORCE'ta 202. Bu ailelerin aralıkları geniş (±0,05).
+
+**Sızıntı** (`leakage/`):
+- Koşul C'de (Time_To_Live çıkınca) test satırlarının yalnızca %0,06–0,25'inin eğitimde birebir eşi var. Eşsiz alt kümede sonuçlar tümüyle aynı (macro-F1 farkı 0,0002), yani sızıntı sonuçları şişirmiyor.
+- Ölçüt 2'nin tutmaması sızıntıdan kaynaklanmıyor. Aynı oran tüm satırlarda da 0,84 (0,119/0,141); bu, enerji kontrolünün bu veri setindeki zayıf etkisinin bir başka görünümü.
+- Eş bayrakları `leakage/twins_C_ttl_yok.npz` dosyasında (depoya girmiyor; veriyle 46 sn'de yeniden üretilir).
+
+**Bildiri için anlamı:**
+- Sessiz kaçışı asıl azaltan TabM'in anlaşmazlık alarmı (AUROC 0,92).
+- Enerji kontrolünün ek katkısı Edge-IIoTset'te belirgin (rastgeleden 3,6 kat iyi), CICIoT2023'te küçük (1,1 kat).
+- İki veri setinde aynı yönde ama farklı büyüklükte bir etki olarak raporlanmalı; "enerji kontrolü kaçışı yarıya indirir" genellemesi CICIoT2023 için geçerli değil.

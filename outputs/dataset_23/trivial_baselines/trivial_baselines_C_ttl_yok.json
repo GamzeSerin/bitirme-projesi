@@ -1,0 +1,1617 @@
+{
+  "dataset_id": "dataset_23",
+  "condition": "C_ttl_yok",
+  "guard": "tabm_energy",
+  "families": [
+    "FLOOD",
+    "MIRAI",
+    "RECON",
+    "SPOOFING",
+    "WEB",
+    "BRUTEFORCE"
+  ],
+  "plan": "data/dnn_edgeiiot/README.md, 'Baz modeller' (26.11.2026, sonuçlardan önce)",
+  "always_benign": {
+    "silent_benign": 1.0,
+    "benign_load": 0.0,
+    "note": "tanım gereği"
+  },
+  "seeds": {
+    "42": {
+      "families": {
+        "FLOOD": {
+          "n_known_test": 50101,
+          "n_unknown_test": 97528,
+          "n_benign_test": 8000,
+          "known_categories": [
+            "BENIGN",
+            "BRUTEFORCE",
+            "MIRAI",
+            "RECON",
+            "SPOOFING",
+            "WEB"
+          ],
+          "majority_category": "MIRAI",
+          "majority_macro_f1": 0.108,
+          "tabm_macro_f1": 0.6137,
+          "silent_alarm_only": 0.0,
+          "silent_alarm_only_json": 0.0,
+          "benign_reach_guard": 0.75687
+        },
+        "MIRAI": {
+          "n_known_test": 123629,
+          "n_unknown_test": 24000,
+          "n_benign_test": 8000,
+          "known_categories": [
+            "BENIGN",
+            "BRUTEFORCE",
+            "DDOS",
+            "DOS",
+            "RECON",
+            "SPOOFING",
+            "WEB"
+          ],
+          "majority_category": "DDOS",
+          "majority_macro_f1": 0.1055,
+          "tabm_macro_f1": 0.589,
+          "silent_alarm_only": 0.0,
+          "silent_alarm_only_json": 0.0,
+          "benign_reach_guard": 0.69237
+        },
+        "RECON": {
+          "n_known_test": 137186,
+          "n_unknown_test": 10443,
+          "n_benign_test": 8000,
+          "known_categories": [
+            "BENIGN",
+            "BRUTEFORCE",
+            "DDOS",
+            "DOS",
+            "MIRAI",
+            "SPOOFING",
+            "WEB"
+          ],
+          "majority_category": "DDOS",
+          "majority_macro_f1": 0.0987,
+          "tabm_macro_f1": 0.7069,
+          "silent_alarm_only": 0.30681,
+          "silent_alarm_only_json": 0.3068,
+          "benign_reach_guard": 0.79475
+        },
+        "SPOOFING": {
+          "n_known_test": 140551,
+          "n_unknown_test": 7078,
+          "n_benign_test": 8000,
+          "known_categories": [
+            "BENIGN",
+            "BRUTEFORCE",
+            "DDOS",
+            "DOS",
+            "MIRAI",
+            "RECON",
+            "WEB"
+          ],
+          "majority_category": "DDOS",
+          "majority_macro_f1": 0.0972,
+          "tabm_macro_f1": 0.6333,
+          "silent_alarm_only": 0.115,
+          "silent_alarm_only_json": 0.115,
+          "benign_reach_guard": 0.66525
+        },
+        "WEB": {
+          "n_known_test": 147251,
+          "n_unknown_test": 378,
+          "n_benign_test": 8000,
+          "known_categories": [
+            "BENIGN",
+            "BRUTEFORCE",
+            "DDOS",
+            "DOS",
+            "MIRAI",
+            "RECON",
+            "SPOOFING"
+          ],
+          "majority_category": "DDOS",
+          "majority_macro_f1": 0.0942,
+          "tabm_macro_f1": 0.7261,
+          "silent_alarm_only": 0.22751,
+          "silent_alarm_only_json": 0.2275,
+          "benign_reach_guard": 0.718
+        },
+        "BRUTEFORCE": {
+          "n_known_test": 147427,
+          "n_unknown_test": 202,
+          "n_benign_test": 8000,
+          "known_categories": [
+            "BENIGN",
+            "DDOS",
+            "DOS",
+            "MIRAI",
+            "RECON",
+            "SPOOFING",
+            "WEB"
+          ],
+          "majority_category": "DDOS",
+          "majority_macro_f1": 0.0941,
+          "tabm_macro_f1": 0.7288,
+          "silent_alarm_only": 0.19802,
+          "silent_alarm_only_json": 0.198,
+          "benign_reach_guard": 0.70888
+        }
+      },
+      "results": [
+        {
+          "family": "FLOOD",
+          "q": 0.005,
+          "load": 0.00637,
+          "r": 0.00842,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "FLOOD",
+          "q": 0.01,
+          "load": 0.01175,
+          "r": 0.01552,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "FLOOD",
+          "q": 0.02,
+          "load": 0.01762,
+          "r": 0.02328,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "FLOOD",
+          "q": 0.05,
+          "load": 0.03875,
+          "r": 0.0512,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "FLOOD",
+          "q": 0.1,
+          "load": 0.08138,
+          "r": 0.10752,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "MIRAI",
+          "q": 0.005,
+          "load": 0.00313,
+          "r": 0.00452,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "MIRAI",
+          "q": 0.01,
+          "load": 0.00613,
+          "r": 0.00885,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "MIRAI",
+          "q": 0.02,
+          "load": 0.01063,
+          "r": 0.01535,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "MIRAI",
+          "q": 0.05,
+          "load": 0.03662,
+          "r": 0.05289,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "MIRAI",
+          "q": 0.1,
+          "load": 0.07037,
+          "r": 0.10164,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "RECON",
+          "q": 0.005,
+          "load": 0.0025,
+          "r": 0.00315,
+          "silent_energy": 0.29991,
+          "silent_random": 0.30584,
+          "silent_random_ci95": [
+            0.30518,
+            0.30643
+          ]
+        },
+        {
+          "family": "RECON",
+          "q": 0.01,
+          "load": 0.00762,
+          "r": 0.00959,
+          "silent_energy": 0.29273,
+          "silent_random": 0.30387,
+          "silent_random_ci95": [
+            0.30279,
+            0.30489
+          ]
+        },
+        {
+          "family": "RECON",
+          "q": 0.02,
+          "load": 0.013,
+          "r": 0.01636,
+          "silent_energy": 0.28392,
+          "silent_random": 0.30179,
+          "silent_random_ci95": [
+            0.3003,
+            0.30307
+          ]
+        },
+        {
+          "family": "RECON",
+          "q": 0.05,
+          "load": 0.03525,
+          "r": 0.04435,
+          "silent_energy": 0.2483,
+          "silent_random": 0.2932,
+          "silent_random_ci95": [
+            0.29082,
+            0.29541
+          ]
+        },
+        {
+          "family": "RECON",
+          "q": 0.1,
+          "load": 0.07412,
+          "r": 0.09326,
+          "silent_energy": 0.18778,
+          "silent_random": 0.27819,
+          "silent_random_ci95": [
+            0.27511,
+            0.28124
+          ]
+        },
+        {
+          "family": "SPOOFING",
+          "q": 0.005,
+          "load": 0.00162,
+          "r": 0.00244,
+          "silent_energy": 0.115,
+          "silent_random": 0.11472,
+          "silent_random_ci95": [
+            0.1143,
+            0.115
+          ]
+        },
+        {
+          "family": "SPOOFING",
+          "q": 0.01,
+          "load": 0.00387,
+          "r": 0.00582,
+          "silent_energy": 0.11402,
+          "silent_random": 0.11434,
+          "silent_random_ci95": [
+            0.11359,
+            0.11486
+          ]
+        },
+        {
+          "family": "SPOOFING",
+          "q": 0.02,
+          "load": 0.01038,
+          "r": 0.0156,
+          "silent_energy": 0.11204,
+          "silent_random": 0.11321,
+          "silent_random_ci95": [
+            0.11218,
+            0.11402
+          ]
+        },
+        {
+          "family": "SPOOFING",
+          "q": 0.05,
+          "load": 0.0325,
+          "r": 0.04885,
+          "silent_energy": 0.10215,
+          "silent_random": 0.10939,
+          "silent_random_ci95": [
+            0.10766,
+            0.11105
+          ]
+        },
+        {
+          "family": "SPOOFING",
+          "q": 0.1,
+          "load": 0.06538,
+          "r": 0.09828,
+          "silent_energy": 0.08802,
+          "silent_random": 0.1037,
+          "silent_random_ci95": [
+            0.10116,
+            0.10596
+          ]
+        },
+        {
+          "family": "WEB",
+          "q": 0.005,
+          "load": 0.00175,
+          "r": 0.00244,
+          "silent_energy": 0.22751,
+          "silent_random": 0.22696,
+          "silent_random_ci95": [
+            0.22487,
+            0.22751
+          ]
+        },
+        {
+          "family": "WEB",
+          "q": 0.01,
+          "load": 0.00575,
+          "r": 0.00801,
+          "silent_energy": 0.22487,
+          "silent_random": 0.22569,
+          "silent_random_ci95": [
+            0.22216,
+            0.22751
+          ]
+        },
+        {
+          "family": "WEB",
+          "q": 0.02,
+          "load": 0.01375,
+          "r": 0.01915,
+          "silent_energy": 0.21693,
+          "silent_random": 0.22316,
+          "silent_random_ci95": [
+            0.21693,
+            0.22751
+          ]
+        },
+        {
+          "family": "WEB",
+          "q": 0.05,
+          "load": 0.03787,
+          "r": 0.05274,
+          "silent_energy": 0.19841,
+          "silent_random": 0.21551,
+          "silent_random_ci95": [
+            0.2037,
+            0.22487
+          ]
+        },
+        {
+          "family": "WEB",
+          "q": 0.1,
+          "load": 0.07362,
+          "r": 0.10253,
+          "silent_energy": 0.15608,
+          "silent_random": 0.20419,
+          "silent_random_ci95": [
+            0.19048,
+            0.21693
+          ]
+        },
+        {
+          "family": "BRUTEFORCE",
+          "q": 0.005,
+          "load": 0.00413,
+          "r": 0.00583,
+          "silent_energy": 0.19802,
+          "silent_random": 0.19687,
+          "silent_random_ci95": [
+            0.19307,
+            0.19802
+          ]
+        },
+        {
+          "family": "BRUTEFORCE",
+          "q": 0.01,
+          "load": 0.00838,
+          "r": 0.01182,
+          "silent_energy": 0.19307,
+          "silent_random": 0.19568,
+          "silent_random_ci95": [
+            0.18812,
+            0.19802
+          ]
+        },
+        {
+          "family": "BRUTEFORCE",
+          "q": 0.02,
+          "load": 0.01388,
+          "r": 0.01958,
+          "silent_energy": 0.18317,
+          "silent_random": 0.19414,
+          "silent_random_ci95": [
+            0.18317,
+            0.19802
+          ]
+        },
+        {
+          "family": "BRUTEFORCE",
+          "q": 0.05,
+          "load": 0.03388,
+          "r": 0.04779,
+          "silent_energy": 0.16337,
+          "silent_random": 0.18856,
+          "silent_random_ci95": [
+            0.17327,
+            0.19802
+          ]
+        },
+        {
+          "family": "BRUTEFORCE",
+          "q": 0.1,
+          "load": 0.06913,
+          "r": 0.09752,
+          "silent_energy": 0.14356,
+          "silent_random": 0.17871,
+          "silent_random_ci95": [
+            0.15842,
+            0.19307
+          ]
+        }
+      ],
+      "mean_over_families": {
+        "0.005": {
+          "load": 0.00325,
+          "silent_energy": 0.14007,
+          "silent_random": 0.14073,
+          "ratio_random_over_energy": 1.0
+        },
+        "0.01": {
+          "load": 0.00725,
+          "silent_energy": 0.13745,
+          "silent_random": 0.13993,
+          "ratio_random_over_energy": 1.02
+        },
+        "0.02": {
+          "load": 0.01321,
+          "silent_energy": 0.13268,
+          "silent_random": 0.13872,
+          "ratio_random_over_energy": 1.05
+        },
+        "0.05": {
+          "load": 0.03581,
+          "silent_energy": 0.11871,
+          "silent_random": 0.13444,
+          "ratio_random_over_energy": 1.13
+        },
+        "0.1": {
+          "load": 0.07233,
+          "silent_energy": 0.09591,
+          "silent_random": 0.12747,
+          "ratio_random_over_energy": 1.33
+        }
+      },
+      "majority_macro_f1_mean": 0.0996,
+      "tabm_macro_f1_mean": 0.6663
+    },
+    "1": {
+      "families": {
+        "FLOOD": {
+          "n_known_test": 50101,
+          "n_unknown_test": 97528,
+          "n_benign_test": 8000,
+          "known_categories": [
+            "BENIGN",
+            "BRUTEFORCE",
+            "MIRAI",
+            "RECON",
+            "SPOOFING",
+            "WEB"
+          ],
+          "majority_category": "MIRAI",
+          "majority_macro_f1": 0.108,
+          "tabm_macro_f1": 0.6218,
+          "silent_alarm_only": 3e-05,
+          "silent_alarm_only_json": 0.0,
+          "benign_reach_guard": 0.75075
+        },
+        "MIRAI": {
+          "n_known_test": 123629,
+          "n_unknown_test": 24000,
+          "n_benign_test": 8000,
+          "known_categories": [
+            "BENIGN",
+            "BRUTEFORCE",
+            "DDOS",
+            "DOS",
+            "RECON",
+            "SPOOFING",
+            "WEB"
+          ],
+          "majority_category": "DDOS",
+          "majority_macro_f1": 0.1055,
+          "tabm_macro_f1": 0.5983,
+          "silent_alarm_only": 0.0,
+          "silent_alarm_only_json": 0.0,
+          "benign_reach_guard": 0.66075
+        },
+        "RECON": {
+          "n_known_test": 137186,
+          "n_unknown_test": 10443,
+          "n_benign_test": 8000,
+          "known_categories": [
+            "BENIGN",
+            "BRUTEFORCE",
+            "DDOS",
+            "DOS",
+            "MIRAI",
+            "SPOOFING",
+            "WEB"
+          ],
+          "majority_category": "DDOS",
+          "majority_macro_f1": 0.0987,
+          "tabm_macro_f1": 0.6963,
+          "silent_alarm_only": 0.25874,
+          "silent_alarm_only_json": 0.2587,
+          "benign_reach_guard": 0.752
+        },
+        "SPOOFING": {
+          "n_known_test": 140551,
+          "n_unknown_test": 7078,
+          "n_benign_test": 8000,
+          "known_categories": [
+            "BENIGN",
+            "BRUTEFORCE",
+            "DDOS",
+            "DOS",
+            "MIRAI",
+            "RECON",
+            "WEB"
+          ],
+          "majority_category": "DDOS",
+          "majority_macro_f1": 0.0972,
+          "tabm_macro_f1": 0.6223,
+          "silent_alarm_only": 0.14693,
+          "silent_alarm_only_json": 0.1469,
+          "benign_reach_guard": 0.70037
+        },
+        "WEB": {
+          "n_known_test": 147251,
+          "n_unknown_test": 378,
+          "n_benign_test": 8000,
+          "known_categories": [
+            "BENIGN",
+            "BRUTEFORCE",
+            "DDOS",
+            "DOS",
+            "MIRAI",
+            "RECON",
+            "SPOOFING"
+          ],
+          "majority_category": "DDOS",
+          "majority_macro_f1": 0.0942,
+          "tabm_macro_f1": 0.7165,
+          "silent_alarm_only": 0.19841,
+          "silent_alarm_only_json": 0.1984,
+          "benign_reach_guard": 0.72337
+        },
+        "BRUTEFORCE": {
+          "n_known_test": 147427,
+          "n_unknown_test": 202,
+          "n_benign_test": 8000,
+          "known_categories": [
+            "BENIGN",
+            "DDOS",
+            "DOS",
+            "MIRAI",
+            "RECON",
+            "SPOOFING",
+            "WEB"
+          ],
+          "majority_category": "DDOS",
+          "majority_macro_f1": 0.0941,
+          "tabm_macro_f1": 0.7316,
+          "silent_alarm_only": 0.22277,
+          "silent_alarm_only_json": 0.2228,
+          "benign_reach_guard": 0.68925
+        }
+      },
+      "results": [
+        {
+          "family": "FLOOD",
+          "q": 0.005,
+          "load": 0.00525,
+          "r": 0.00699,
+          "silent_energy": 3e-05,
+          "silent_random": 3e-05,
+          "silent_random_ci95": [
+            3e-05,
+            3e-05
+          ]
+        },
+        {
+          "family": "FLOOD",
+          "q": 0.01,
+          "load": 0.009,
+          "r": 0.01199,
+          "silent_energy": 3e-05,
+          "silent_random": 3e-05,
+          "silent_random_ci95": [
+            2e-05,
+            3e-05
+          ]
+        },
+        {
+          "family": "FLOOD",
+          "q": 0.02,
+          "load": 0.016,
+          "r": 0.02131,
+          "silent_energy": 3e-05,
+          "silent_random": 3e-05,
+          "silent_random_ci95": [
+            2e-05,
+            3e-05
+          ]
+        },
+        {
+          "family": "FLOOD",
+          "q": 0.05,
+          "load": 0.03725,
+          "r": 0.04962,
+          "silent_energy": 2e-05,
+          "silent_random": 3e-05,
+          "silent_random_ci95": [
+            2e-05,
+            3e-05
+          ]
+        },
+        {
+          "family": "FLOOD",
+          "q": 0.1,
+          "load": 0.07075,
+          "r": 0.09424,
+          "silent_energy": 2e-05,
+          "silent_random": 3e-05,
+          "silent_random_ci95": [
+            1e-05,
+            3e-05
+          ]
+        },
+        {
+          "family": "MIRAI",
+          "q": 0.005,
+          "load": 0.00487,
+          "r": 0.00737,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "MIRAI",
+          "q": 0.01,
+          "load": 0.0085,
+          "r": 0.01286,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "MIRAI",
+          "q": 0.02,
+          "load": 0.01438,
+          "r": 0.02176,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "MIRAI",
+          "q": 0.05,
+          "load": 0.0345,
+          "r": 0.05221,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "MIRAI",
+          "q": 0.1,
+          "load": 0.06875,
+          "r": 0.10405,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "RECON",
+          "q": 0.005,
+          "load": 0.00487,
+          "r": 0.00648,
+          "silent_energy": 0.2551,
+          "silent_random": 0.25706,
+          "silent_random_ci95": [
+            0.25625,
+            0.25778
+          ]
+        },
+        {
+          "family": "RECON",
+          "q": 0.01,
+          "load": 0.00737,
+          "r": 0.0098,
+          "silent_energy": 0.25136,
+          "silent_random": 0.2562,
+          "silent_random_ci95": [
+            0.25519,
+            0.25711
+          ]
+        },
+        {
+          "family": "RECON",
+          "q": 0.02,
+          "load": 0.01275,
+          "r": 0.01695,
+          "silent_energy": 0.24686,
+          "silent_random": 0.25435,
+          "silent_random_ci95": [
+            0.25309,
+            0.25558
+          ]
+        },
+        {
+          "family": "RECON",
+          "q": 0.05,
+          "load": 0.03537,
+          "r": 0.04703,
+          "silent_energy": 0.22417,
+          "silent_random": 0.24657,
+          "silent_random_ci95": [
+            0.24437,
+            0.24868
+          ]
+        },
+        {
+          "family": "RECON",
+          "q": 0.1,
+          "load": 0.06888,
+          "r": 0.0916,
+          "silent_energy": 0.19209,
+          "silent_random": 0.23504,
+          "silent_random_ci95": [
+            0.23212,
+            0.23758
+          ]
+        },
+        {
+          "family": "SPOOFING",
+          "q": 0.005,
+          "load": 0.0025,
+          "r": 0.00357,
+          "silent_energy": 0.14637,
+          "silent_random": 0.14641,
+          "silent_random_ci95": [
+            0.1458,
+            0.14679
+          ]
+        },
+        {
+          "family": "SPOOFING",
+          "q": 0.01,
+          "load": 0.00662,
+          "r": 0.00945,
+          "silent_energy": 0.1451,
+          "silent_random": 0.14555,
+          "silent_random_ci95": [
+            0.14467,
+            0.14637
+          ]
+        },
+        {
+          "family": "SPOOFING",
+          "q": 0.02,
+          "load": 0.01375,
+          "r": 0.01963,
+          "silent_energy": 0.14213,
+          "silent_random": 0.14405,
+          "silent_random_ci95": [
+            0.1427,
+            0.14524
+          ]
+        },
+        {
+          "family": "SPOOFING",
+          "q": 0.05,
+          "load": 0.03225,
+          "r": 0.04605,
+          "silent_energy": 0.13648,
+          "silent_random": 0.14017,
+          "silent_random_ci95": [
+            0.13817,
+            0.14199
+          ]
+        },
+        {
+          "family": "SPOOFING",
+          "q": 0.1,
+          "load": 0.0705,
+          "r": 0.10066,
+          "silent_energy": 0.12602,
+          "silent_random": 0.13214,
+          "silent_random_ci95": [
+            0.12956,
+            0.13493
+          ]
+        },
+        {
+          "family": "WEB",
+          "q": 0.005,
+          "load": 0.00225,
+          "r": 0.00311,
+          "silent_energy": 0.19841,
+          "silent_random": 0.1978,
+          "silent_random_ci95": [
+            0.19577,
+            0.19841
+          ]
+        },
+        {
+          "family": "WEB",
+          "q": 0.01,
+          "load": 0.0055,
+          "r": 0.0076,
+          "silent_energy": 0.19048,
+          "silent_random": 0.1969,
+          "silent_random_ci95": [
+            0.19312,
+            0.19841
+          ]
+        },
+        {
+          "family": "WEB",
+          "q": 0.02,
+          "load": 0.01663,
+          "r": 0.02299,
+          "silent_energy": 0.17725,
+          "silent_random": 0.19385,
+          "silent_random_ci95": [
+            0.18783,
+            0.19841
+          ]
+        },
+        {
+          "family": "WEB",
+          "q": 0.05,
+          "load": 0.0385,
+          "r": 0.05322,
+          "silent_energy": 0.16402,
+          "silent_random": 0.18785,
+          "silent_random_ci95": [
+            0.17725,
+            0.19577
+          ]
+        },
+        {
+          "family": "WEB",
+          "q": 0.1,
+          "load": 0.07325,
+          "r": 0.10126,
+          "silent_energy": 0.13757,
+          "silent_random": 0.17832,
+          "silent_random_ci95": [
+            0.16138,
+            0.19048
+          ]
+        },
+        {
+          "family": "BRUTEFORCE",
+          "q": 0.005,
+          "load": 0.00325,
+          "r": 0.00472,
+          "silent_energy": 0.21287,
+          "silent_random": 0.22172,
+          "silent_random_ci95": [
+            0.21287,
+            0.22277
+          ]
+        },
+        {
+          "family": "BRUTEFORCE",
+          "q": 0.01,
+          "load": 0.0055,
+          "r": 0.00798,
+          "silent_energy": 0.20792,
+          "silent_random": 0.22099,
+          "silent_random_ci95": [
+            0.21287,
+            0.22277
+          ]
+        },
+        {
+          "family": "BRUTEFORCE",
+          "q": 0.02,
+          "load": 0.01287,
+          "r": 0.01867,
+          "silent_energy": 0.20792,
+          "silent_random": 0.21861,
+          "silent_random_ci95": [
+            0.20792,
+            0.22277
+          ]
+        },
+        {
+          "family": "BRUTEFORCE",
+          "q": 0.05,
+          "load": 0.04175,
+          "r": 0.06057,
+          "silent_energy": 0.18317,
+          "silent_random": 0.20928,
+          "silent_random_ci95": [
+            0.19307,
+            0.22277
+          ]
+        },
+        {
+          "family": "BRUTEFORCE",
+          "q": 0.1,
+          "load": 0.06663,
+          "r": 0.09667,
+          "silent_energy": 0.15842,
+          "silent_random": 0.20124,
+          "silent_random_ci95": [
+            0.18317,
+            0.21782
+          ]
+        }
+      ],
+      "mean_over_families": {
+        "0.005": {
+          "load": 0.00383,
+          "silent_energy": 0.13546,
+          "silent_random": 0.13717,
+          "ratio_random_over_energy": 1.01
+        },
+        "0.01": {
+          "load": 0.00708,
+          "silent_energy": 0.13248,
+          "silent_random": 0.13661,
+          "ratio_random_over_energy": 1.03
+        },
+        "0.02": {
+          "load": 0.0144,
+          "silent_energy": 0.12903,
+          "silent_random": 0.13515,
+          "ratio_random_over_energy": 1.05
+        },
+        "0.05": {
+          "load": 0.0366,
+          "silent_energy": 0.11798,
+          "silent_random": 0.13065,
+          "ratio_random_over_energy": 1.11
+        },
+        "0.1": {
+          "load": 0.06979,
+          "silent_energy": 0.10235,
+          "silent_random": 0.12446,
+          "ratio_random_over_energy": 1.22
+        }
+      },
+      "majority_macro_f1_mean": 0.0996,
+      "tabm_macro_f1_mean": 0.6645
+    },
+    "2": {
+      "families": {
+        "FLOOD": {
+          "n_known_test": 50101,
+          "n_unknown_test": 97528,
+          "n_benign_test": 8000,
+          "known_categories": [
+            "BENIGN",
+            "BRUTEFORCE",
+            "MIRAI",
+            "RECON",
+            "SPOOFING",
+            "WEB"
+          ],
+          "majority_category": "MIRAI",
+          "majority_macro_f1": 0.108,
+          "tabm_macro_f1": 0.6166,
+          "silent_alarm_only": 0.0,
+          "silent_alarm_only_json": 0.0,
+          "benign_reach_guard": 0.757
+        },
+        "MIRAI": {
+          "n_known_test": 123629,
+          "n_unknown_test": 24000,
+          "n_benign_test": 8000,
+          "known_categories": [
+            "BENIGN",
+            "BRUTEFORCE",
+            "DDOS",
+            "DOS",
+            "RECON",
+            "SPOOFING",
+            "WEB"
+          ],
+          "majority_category": "DDOS",
+          "majority_macro_f1": 0.1055,
+          "tabm_macro_f1": 0.5965,
+          "silent_alarm_only": 0.0,
+          "silent_alarm_only_json": 0.0,
+          "benign_reach_guard": 0.72237
+        },
+        "RECON": {
+          "n_known_test": 137186,
+          "n_unknown_test": 10443,
+          "n_benign_test": 8000,
+          "known_categories": [
+            "BENIGN",
+            "BRUTEFORCE",
+            "DDOS",
+            "DOS",
+            "MIRAI",
+            "SPOOFING",
+            "WEB"
+          ],
+          "majority_category": "DDOS",
+          "majority_macro_f1": 0.0987,
+          "tabm_macro_f1": 0.6925,
+          "silent_alarm_only": 0.14258,
+          "silent_alarm_only_json": 0.1426,
+          "benign_reach_guard": 0.65412
+        },
+        "SPOOFING": {
+          "n_known_test": 140551,
+          "n_unknown_test": 7078,
+          "n_benign_test": 8000,
+          "known_categories": [
+            "BENIGN",
+            "BRUTEFORCE",
+            "DDOS",
+            "DOS",
+            "MIRAI",
+            "RECON",
+            "WEB"
+          ],
+          "majority_category": "DDOS",
+          "majority_macro_f1": 0.0972,
+          "tabm_macro_f1": 0.6268,
+          "silent_alarm_only": 0.10964,
+          "silent_alarm_only_json": 0.1096,
+          "benign_reach_guard": 0.67863
+        },
+        "WEB": {
+          "n_known_test": 147251,
+          "n_unknown_test": 378,
+          "n_benign_test": 8000,
+          "known_categories": [
+            "BENIGN",
+            "BRUTEFORCE",
+            "DDOS",
+            "DOS",
+            "MIRAI",
+            "RECON",
+            "SPOOFING"
+          ],
+          "majority_category": "DDOS",
+          "majority_macro_f1": 0.0942,
+          "tabm_macro_f1": 0.7304,
+          "silent_alarm_only": 0.17725,
+          "silent_alarm_only_json": 0.1772,
+          "benign_reach_guard": 0.67888
+        },
+        "BRUTEFORCE": {
+          "n_known_test": 147427,
+          "n_unknown_test": 202,
+          "n_benign_test": 8000,
+          "known_categories": [
+            "BENIGN",
+            "DDOS",
+            "DOS",
+            "MIRAI",
+            "RECON",
+            "SPOOFING",
+            "WEB"
+          ],
+          "majority_category": "DDOS",
+          "majority_macro_f1": 0.0941,
+          "tabm_macro_f1": 0.724,
+          "silent_alarm_only": 0.20297,
+          "silent_alarm_only_json": 0.203,
+          "benign_reach_guard": 0.71613
+        }
+      },
+      "results": [
+        {
+          "family": "FLOOD",
+          "q": 0.005,
+          "load": 0.00438,
+          "r": 0.00579,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "FLOOD",
+          "q": 0.01,
+          "load": 0.01025,
+          "r": 0.01354,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "FLOOD",
+          "q": 0.02,
+          "load": 0.02013,
+          "r": 0.02659,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "FLOOD",
+          "q": 0.05,
+          "load": 0.0335,
+          "r": 0.04425,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "FLOOD",
+          "q": 0.1,
+          "load": 0.07237,
+          "r": 0.0956,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "MIRAI",
+          "q": 0.005,
+          "load": 0.00225,
+          "r": 0.00311,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "MIRAI",
+          "q": 0.01,
+          "load": 0.00487,
+          "r": 0.00674,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "MIRAI",
+          "q": 0.02,
+          "load": 0.0135,
+          "r": 0.01869,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "MIRAI",
+          "q": 0.05,
+          "load": 0.03525,
+          "r": 0.0488,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "MIRAI",
+          "q": 0.1,
+          "load": 0.0685,
+          "r": 0.09483,
+          "silent_energy": 0.0,
+          "silent_random": 0.0,
+          "silent_random_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "family": "RECON",
+          "q": 0.005,
+          "load": 0.00363,
+          "r": 0.00555,
+          "silent_energy": 0.13933,
+          "silent_random": 0.14179,
+          "silent_random_ci95": [
+            0.14115,
+            0.1423
+          ]
+        },
+        {
+          "family": "RECON",
+          "q": 0.01,
+          "load": 0.0085,
+          "r": 0.01299,
+          "silent_energy": 0.13607,
+          "silent_random": 0.14073,
+          "silent_random_ci95": [
+            0.1399,
+            0.14143
+          ]
+        },
+        {
+          "family": "RECON",
+          "q": 0.02,
+          "load": 0.01312,
+          "r": 0.02006,
+          "silent_energy": 0.13205,
+          "silent_random": 0.13972,
+          "silent_random_ci95": [
+            0.13875,
+            0.14057
+          ]
+        },
+        {
+          "family": "RECON",
+          "q": 0.05,
+          "load": 0.032,
+          "r": 0.04892,
+          "silent_energy": 0.12018,
+          "silent_random": 0.13561,
+          "silent_random_ci95": [
+            0.13406,
+            0.13703
+          ]
+        },
+        {
+          "family": "RECON",
+          "q": 0.1,
+          "load": 0.06275,
+          "r": 0.09593,
+          "silent_energy": 0.10284,
+          "silent_random": 0.12891,
+          "silent_random_ci95": [
+            0.12669,
+            0.131
+          ]
+        },
+        {
+          "family": "SPOOFING",
+          "q": 0.005,
+          "load": 0.001,
+          "r": 0.00147,
+          "silent_energy": 0.10851,
+          "silent_random": 0.10947,
+          "silent_random_ci95": [
+            0.10921,
+            0.10964
+          ]
+        },
+        {
+          "family": "SPOOFING",
+          "q": 0.01,
+          "load": 0.006,
+          "r": 0.00884,
+          "silent_energy": 0.10596,
+          "silent_random": 0.10867,
+          "silent_random_ci95": [
+            0.10794,
+            0.10935
+          ]
+        },
+        {
+          "family": "SPOOFING",
+          "q": 0.02,
+          "load": 0.01625,
+          "r": 0.02395,
+          "silent_energy": 0.10356,
+          "silent_random": 0.10701,
+          "silent_random_ci95": [
+            0.10582,
+            0.10808
+          ]
+        },
+        {
+          "family": "SPOOFING",
+          "q": 0.05,
+          "load": 0.03675,
+          "r": 0.05415,
+          "silent_energy": 0.09424,
+          "silent_random": 0.1037,
+          "silent_random_ci95": [
+            0.10186,
+            0.1054
+          ]
+        },
+        {
+          "family": "SPOOFING",
+          "q": 0.1,
+          "load": 0.05887,
+          "r": 0.08675,
+          "silent_energy": 0.08689,
+          "silent_random": 0.10012,
+          "silent_random_ci95": [
+            0.09791,
+            0.10201
+          ]
+        },
+        {
+          "family": "WEB",
+          "q": 0.005,
+          "load": 0.00325,
+          "r": 0.00479,
+          "silent_energy": 0.16931,
+          "silent_random": 0.1764,
+          "silent_random_ci95": [
+            0.17196,
+            0.17725
+          ]
+        },
+        {
+          "family": "WEB",
+          "q": 0.01,
+          "load": 0.00737,
+          "r": 0.01086,
+          "silent_energy": 0.16667,
+          "silent_random": 0.17532,
+          "silent_random_ci95": [
+            0.16931,
+            0.17725
+          ]
+        },
+        {
+          "family": "WEB",
+          "q": 0.02,
+          "load": 0.018,
+          "r": 0.02651,
+          "silent_energy": 0.16138,
+          "silent_random": 0.17255,
+          "silent_random_ci95": [
+            0.16402,
+            0.17725
+          ]
+        },
+        {
+          "family": "WEB",
+          "q": 0.05,
+          "load": 0.0375,
+          "r": 0.05524,
+          "silent_energy": 0.14815,
+          "silent_random": 0.16746,
+          "silent_random_ci95": [
+            0.15608,
+            0.1746
+          ]
+        },
+        {
+          "family": "WEB",
+          "q": 0.1,
+          "load": 0.06863,
+          "r": 0.10109,
+          "silent_energy": 0.13492,
+          "silent_random": 0.15933,
+          "silent_random_ci95": [
+            0.1455,
+            0.16938
+          ]
+        },
+        {
+          "family": "BRUTEFORCE",
+          "q": 0.005,
+          "load": 0.00438,
+          "r": 0.00612,
+          "silent_energy": 0.20297,
+          "silent_random": 0.20173,
+          "silent_random_ci95": [
+            0.19307,
+            0.20297
+          ]
+        },
+        {
+          "family": "BRUTEFORCE",
+          "q": 0.01,
+          "load": 0.00813,
+          "r": 0.01135,
+          "silent_energy": 0.20297,
+          "silent_random": 0.20067,
+          "silent_random_ci95": [
+            0.19307,
+            0.20297
+          ]
+        },
+        {
+          "family": "BRUTEFORCE",
+          "q": 0.02,
+          "load": 0.016,
+          "r": 0.02234,
+          "silent_energy": 0.20297,
+          "silent_random": 0.19844,
+          "silent_random_ci95": [
+            0.18812,
+            0.20297
+          ]
+        },
+        {
+          "family": "BRUTEFORCE",
+          "q": 0.05,
+          "load": 0.03875,
+          "r": 0.05411,
+          "silent_energy": 0.16832,
+          "silent_random": 0.19199,
+          "silent_random_ci95": [
+            0.17822,
+            0.20297
+          ]
+        },
+        {
+          "family": "BRUTEFORCE",
+          "q": 0.1,
+          "load": 0.07662,
+          "r": 0.10699,
+          "silent_energy": 0.14851,
+          "silent_random": 0.18125,
+          "silent_random_ci95": [
+            0.16337,
+            0.19802
+          ]
+        }
+      ],
+      "mean_over_families": {
+        "0.005": {
+          "load": 0.00315,
+          "silent_energy": 0.10335,
+          "silent_random": 0.1049,
+          "ratio_random_over_energy": 1.01
+        },
+        "0.01": {
+          "load": 0.00752,
+          "silent_energy": 0.10195,
+          "silent_random": 0.10423,
+          "ratio_random_over_energy": 1.02
+        },
+        "0.02": {
+          "load": 0.01617,
+          "silent_energy": 0.09999,
+          "silent_random": 0.10295,
+          "ratio_random_over_energy": 1.03
+        },
+        "0.05": {
+          "load": 0.03563,
+          "silent_energy": 0.08848,
+          "silent_random": 0.09979,
+          "ratio_random_over_energy": 1.13
+        },
+        "0.1": {
+          "load": 0.06796,
+          "silent_energy": 0.07886,
+          "silent_random": 0.09494,
+          "ratio_random_over_energy": 1.2
+        }
+      },
+      "majority_macro_f1_mean": 0.0996,
+      "tabm_macro_f1_mean": 0.6645
+    }
+  },
+  "criterion_q": 0.05,
+  "criterion_ratios": [
+    1.13,
+    1.11,
+    1.13
+  ],
+  "verdict": "kısmen (1-2 kat; kazancın bir kısmı yalnız bütçeden)",
+  "settings": {
+    "dataset": "dataset_23",
+    "runs": [
+      "outputs/dataset_23/two_signal",
+      "outputs/dataset_23/two_signal/s1",
+      "outputs/dataset_23/two_signal/s2"
+    ],
+    "condition": "C_ttl_yok",
+    "out_dir": "outputs/dataset_23/trivial_baselines",
+    "n_draws": 1000
+  },
+  "runtime": {
+    "python": "3.14.8",
+    "os": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "cpu_count": 16,
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "in_colab": false,
+    "in_kaggle": false,
+    "libraries": {
+      "numpy": "2.5.4",
+      "pandas": "3.0.6",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "xgboost": "3.4.1",
+      "lightgbm": "4.7.0",
+      "shap": "0.54.1",
+      "torch": "2.11.0+cu128",
+      "tabm": "0.0.3"
+    }
+  }
+}
