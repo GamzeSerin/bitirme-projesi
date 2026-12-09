@@ -1080,6 +1080,32 @@ puan. (b) tutarsa tez iddiası: "olta, ağın tanımadığı yeni hedefe/kapıya
 saldırıda ek kazanç yok". Tutmazsa nedeni yazılır.
 Sınırlılık: tek oynatma, 6 PCAP, kayıt başına 20.000 paket; saldırı kaydındaki her bağlantı saldırı sayılır.
 
+### Kapı oltası + TabM birleşimi: sonuçlar (09.12.2026; Run 3, profil R1 = 1. sahnenin 3 hizmeti; çıktı Mac'te `outputs/dnn_edgeiiot/port_profile/combo_run3.json`)
+
+Bağlantı başına (parantez: rol içindeki oran). "Kapısız" = TCP dışı tek paket birimi (ARP vb.); oltaya görünmez.
+
+| Rol | Bağlantı (kapısız) | TabM | Olta (R1) | TabM VEYA olta | Yalnız olta | İkisi de kaçırdı |
+|---|---|---|---|---|---|---|
+| Normal cihazlar | 3.779 (146) | 8 (%0,21) | 0 (%0,00) | 8 (%0,21) | 0 | 3.771 |
+| Yeni cihaz (Modbus) | 524 (372) | 63 (%12,02) | 152 (%29,01) | 152 (%29,01) | 89 | 372 |
+| Bilinen saldırı (Password) | 1.802 (28) | 1.774 (%98,45) | 1.774 (%98,45) | 1.774 (%98,45) | 0 | 28 |
+| Görülmemiş saldırı (SQL_injection) | 1.727 (17) | 1.710 (%99,02) | 1.710 (%99,02) | 1.710 (%99,02) | 0 | 17 |
+| **Saldırı toplam** | 3.529 (45) | %98,72 | %98,72 | %98,72 | 0 | 45 |
+
+R1 + C80 (80 profilde): olta saldırılarda %0,00; birleşim yine %98,72 (yalnız TabM); normal ve Modbus satırları aynı.
+
+Ölçüt: (a) birleşimin normal yanlış alarmı %0,21 ≤ %1: TUTTU (R1 ve C80). (b) C80'de birleşim − TabM = 0,00 puan ≤ 1:
+TUTTU. Öngörü "olta TabM'nin kaçırdığı 45 saldırı bağlantısını kapatır": TUTMADI. Neden: 45 bağlantının hepsi kapısız
+(bilinen 28, görülmemiş 17; ayrıca doğrulandı); kapısı olan her saldırı bağlantısını (hepsi 0.128:80) TabM zaten yakalamış.
+Yeni cihaz öngörüsü kapılı bağlantılar için tuttu: kapılı 152 Modbus bağlantısının %100'ü oltada yeni (150 × 0.128:502,
+2 × 7.55:502); 372 kapısız birim kapsam dışı.
+
+Okuma (tez): bu oynatmada "ağ + olta" birleşiminin saldırı yakalamaya katkısı SIFIR; 80 normalde kapalı olsa da (R1) açık
+olsa da (C80) aynı. Oltanın katkısı yeni cihazda: TabM'nin hiç sormadığı 89 Modbus bağlantısını "yeni hizmet" diye analiste
+getiriyor (soru oranı %12 → %29), yanlış alarmı artırmadan (normal %0,21 aynı). İkisinin de kaçırdığı saldırılar kapısız
+birimler (ikisi de içerik / kapı görmüyor). Sınırlılık: tek oynatma, 6 PCAP, kayıt başına 20.000 paket; R2 (tam veri P1)
+Kaggle sonucundan sonra aynı betikle tekrarlanır.
+
 ## Zaman bölmesinde iki sinyal kuralı. Analiz planı (sonuçlardan ÖNCE yazıldı, 29.10.2026)
 
 Soru: Tezin ana sonucu (iki sinyal kuralı; koşul C, q = %5'te sessiz kaçış %2,52 → %0,53) rastgele bölmeyle ölçüldü. Kapalı kümede

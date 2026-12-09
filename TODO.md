@@ -29,6 +29,8 @@ yapılacağı, sırası ve kimde olduğu durur. Teslim: 25 Aralık 2026.
     192.168.0.128:1883); SQL injection aynı 192.168.0.128'i port 80'den hedefliyor. 0.128 normal trafikte 80'i HİÇ
     kullanıyor mu? Kullanmıyorsa kapı oltası web saldırısını da yakalar ("port 80 yakalanmaz" sınırlılığı değişir).
     Water_Level vb. 192.168.3.x / 4.x alt ağlarında: cihaz ya da ağ (alt ağ) bazlı profil kararı ön kontrolde verilir.
+- 09.12: kapı oltası + TabM birleşimi (Run 3) README'de: saldırıda kazanç 0 (kaçırılan 45 bağlantı kapısız), yeni
+  cihazda olta +89 bağlantı (%12 → %29), yanlış alarm aynı. R2 (tam veri P1) Kaggle sonucundan sonra tekrar.
 - Analiz planı + ölçüt (sonuçlardan önce, ayrı commit):
   - Bağlantı = protokol + sırasız uç noktalar. Hizmet portu = SYN'i alan tarafın portu, yoksa ≤ 49151 olan; hangi
     kuralın kaç bağlantıda kullanıldığı raporlanır (PCAP'ler 20.000 pakette kesildiği için SYN eksik olabilir).
