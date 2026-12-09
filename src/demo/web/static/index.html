@@ -86,6 +86,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .node:hover .disc,.node.sel .disc{stroke:var(--turq)}
 .node .lbl{font:500 12px var(--body);fill:var(--text)}
 .node .rl{font:400 10px var(--mono);fill:var(--muted);letter-spacing:.04em}
+.node .pt{font:500 10.5px var(--mono);letter-spacing:.02em} .pt .p-in{fill:var(--dim)} .pt .p-new{fill:var(--amber);font-weight:600} .pt .p-tau{fill:var(--green)}
+.topo-leg{font:400 10px var(--mono);fill:var(--dim)}
 .node.idle{opacity:.38}
 .edge{stroke:var(--line2);stroke-width:1.5;fill:none;transition:stroke .4s}
 .legend{position:absolute;left:18px;bottom:12px;display:flex;gap:16px;font:400 11px var(--body);color:var(--muted)}
@@ -564,6 +566,7 @@ function buildTopo() {
     const dx = anchor === 'end' ? -(r + 10) : anchor === 'start' ? r + 10 : 0, dy = anchor === 'middle' ? r + 18 : -2;
     const t = el('text', {class: 'lbl', x: dx, y: dy, 'text-anchor': anchor}, g); t.textContent = label;
     const s2 = el('text', {class: 'rl', x: dx, y: dy + 15, 'text-anchor': anchor}, g); s2.textContent = sub;
+    if (d) d.ptEl = el('text', {class: 'pt', x: dx, y: dy + 30, 'text-anchor': anchor}, g);   // hizmet kapıları (E)
     return g;
   };
   for (const d of devs) {
@@ -573,6 +576,9 @@ function buildTopo() {
   }
   const hg = node(null, hub.x, hub.y, 'hub', 'Ağ geçidi', S.hubIp || '', 32);
   hg.querySelector('.disc').setAttribute('stroke', C.blue); hg.style.cursor = 'default';
+  const lg = el('text', {class: 'topo-leg', x: 12, y: 16}, svg);
+  [['hizmet kapısı: ', null], ['gri', 'p-in'], [' = ağın ilk normal döneminde görüldü · ', null], ['turuncu', 'p-new'], [' = YENİ kapı · ', null], ['yeşil', 'p-tau'], [' = analist tanıttı', null]]
+    .forEach(([t, c]) => { const ts = el('tspan', c ? {class: c} : {}, lg); ts.textContent = t; });
   S.devs = devs;
 }
 function updateTopo() {
@@ -583,7 +589,27 @@ function updateTopo() {
   const lo = bsearch(S.connT, S.t - 2), hi = bsearch(S.connT, S.t), worst = new Map(), rank = {NORMAL: 1, SALDIRI: 2, KONTROL: 3, ALARM: 3};
   for (let i = lo; i < hi; i++) { const c = S.D.connections[i]; if ((rank[c.outcome] || 0) > (rank[worst.get(c.source_id)] || 0)) worst.set(c.source_id, c.outcome); }
   for (const [sid, p] of S.edges) { const o = worst.get(sid); p.style.stroke = o ? OUT_COLOR[o] : ''; p.style.strokeOpacity = o ? (o === 'NORMAL' ? .45 : .8) : ''; }
+  for (const d of S.devs || []) updatePorts(d);
   const s = S.D.scenes[sc]; $('#topo-sub').textContent = s ? `Sahne ${sc + 1} · ${s.name} · ${s.sources.length} kaynak` : '';
+}
+function portState(sv) {   // profilde (1. sahne) / analist tanıttı / yeni
+  if (sv.in_profile) return 'in';
+  return (S.D.profile || []).some(e => e.server === sv.server && (e.port ?? null) === sv.port && S.t >= e.t_added) ? 'tau' : 'new';
+}
+function updatePorts(d) {
+  if (!d.ptEl) return;
+  const vis = (d.services || []).filter(sv => sv.t_first <= S.t);
+  const ports = new Map();   // aynı kapı farklı sunucularda: en dikkat çekici durum
+  const rank = {new: 2, tau: 1, in: 0};
+  for (const sv of vis) { const st = portState(sv), o = ports.get(sv.port); if (o == null || rank[st] > rank[o]) ports.set(sv.port, st); }
+  const L = [...ports].sort((a, b) => rank[b[1]] - rank[a[1]]), sig = L.map(x => x.join(':')).join(',');
+  if (sig === d.ptSig) return; d.ptSig = sig; d.ptEl.textContent = '';
+  L.slice(0, 3).forEach(([p, st], i) => {
+    const ts = el('tspan', {class: 'p-' + st}, d.ptEl);
+    const name = d.x > S.hub.x && SERVICES[p] ? ' ' + SERVICES[p] : '';   // solda yer dar: yalnız numara
+    ts.textContent = (i ? ' · ' : '') + p + name + (st === 'new' ? ' YENİ' : '');
+  });
+  if (L.length > 3) { const ts = el('tspan', {class: 'p-in'}, d.ptEl); ts.textContent = ` +${L.length - 3}`; }
 }
 function sceneAt(t) { const sc = S.D.scenes; for (let i = sc.length - 1; i >= 0; i--) if (t >= sc[i].start) return i; return 0; }
 const FLOW = 1.4;   // bir bağlantının kenarı geçiş süresi (sunum saniyesi)
@@ -972,7 +998,7 @@ async function verdictIncident(inc, status) {
       if (S.api) { const r = await fetch(`/api/runs/${S.run.id}/profile`, {method: 'POST', headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({server: e.server, port: e.port, t: e.t_added, incident_id: e.incident_id})});
         if (!r.ok) throw new Error('profil: ' + r.status); }
-      closed = applyProfile(e);
+      closed = applyProfile(e); for (const d of S.devs || []) d.ptSig = null;
     }
     inc.status = status; for (const al of S.D.alerts) if (inc.alert_ids.includes(al.id)) al.status = status;
     const st = $('#ast'); if (st) st.textContent = statusTr(status); S.qsig = ''; updateLog();
@@ -1026,9 +1052,11 @@ function renderDevice(d) {
       <div class="afacts">${fact('PAKET', fmt(tot))}${fact('KAYIT', fmt(d.record_seconds) + ' sn')}${fact('ANALİSTE', fmt(nan) + ' bağlantı')}${fact('BAĞLANTI', fmt(nconn))}</div></div>
     <div class="tabbody">
       <div class="sub2">KAPILAR</div><div class="dlist">
-        <div><span>Hizmet kapısı</span><b>${ports.slice(0, 4).map(p => p + (SERVICES[p] ? ' (' + SERVICES[p] + ')' : '')).join(', ') || '—'}</b></div>
-        <div><span>Geçici portlar (istemci tarafı)</span>${fmt(eph.size)} farklı değer · dikkate alınmıyor</div>
-        ${svcs.slice(0, 4).map(([e, n]) => `<div><span>${esc(e)}</span>${fmt(n)} bağlantı</div>`).join('')}</div>
+        ${d.services && d.services.length ? d.services.filter(sv => sv.t_first <= S.t).slice(0, 5).map(sv => { const st = portState(sv);
+          return `<div><span>${esc(sv.server)}:${sv.port}${svcName(sv.port)}</span>${fmt(sv.n_connections)} bağlantı <b class="pt" style="margin-left:14px"><span class="p-${st}" style="color:${st === 'new' ? C.amber : st === 'tau' ? C.green : 'var(--muted)'}">${{in: 'profilde', tau: 'analist tanıttı', new: 'YENİ KAPI'}[st]}</span></b></div>`; }).join('')
+          : `<div><span>Hizmet kapısı</span><b>${ports.slice(0, 4).map(p => p + (SERVICES[p] ? ' (' + SERVICES[p] + ')' : '')).join(', ') || '—'}</b></div>`}
+        <div><span>Geçici portlar (istemci tarafı)</span>${fmt(eph.size)} farklı değer · dikkate alınmıyor</div></div>
+      <div class="ps" style="margin-top:6px">Profil = ağın ilk normal döneminde (1. sahne) görülen hizmetler + analistin tanıttıkları; tam kapı profili ön kontrolden sonra.</div>
       <div class="sub2" style="margin-top:18px">PAKET KARARLARI</div><div class="dlist">
         ${Object.entries(cnt).map(([k, v]) => `<div><span class="tag t-${k}">${k}</span>${fmt(v)}</div>`).join('')}</div>
       <div class="note">Paket kararları her paket için ayrı (tam kayıt). Bağlantı kuralından sonra analiste giden: <b>${fmt(nan)} bağlantı</b>

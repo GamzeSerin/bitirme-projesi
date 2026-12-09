@@ -65,7 +65,9 @@ geçici port olarak ikiye ayrılması burada açıklanır. Tezin bölümüne do�
   - tek dil: Türkçe (panel başlıkları dahil)
   - olay günlüğünde her bağlantı tek satır + paket sayısı
   - konsey sayıları ham değerle ("eşik 0,0020 · değer 0,0183"); IQR birimi ekranda yok, tezde açıklanır
-  - kapı oltası bitince topolojide her cihazın kapıları ve yeni kapı vurgusu
+  - topolojide her cihazın kapıları ve yeni kapı vurgusu: 09.12 YAPILDI (gri = 1. sahnede görüldü, turuncu = YENİ,
+    yeşil = analist tanıttı; cihaz kartında sunucu:kapı başına durum). Profil şimdilik 1. sahne; kapı oltası (A) sonucu
+    gelince aynı alanlar tam profille dolar.
 - **F. #16 sunum:** 3–5 dk (normal → bilinen → görülmemiş → yeni cihaz; fark et → sınırla → öğren); en az iki prova;
   YEDEK VİDEO KESİN (sunum günü Mac / tshark / PostgreSQL sorununa karşı). MALWARE senaryosu isteğe bağlı.
 

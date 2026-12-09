@@ -295,8 +295,10 @@ def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_sc
         rest_c = [rest_c[i] for i in np.linspace(0, len(rest_c) - 1, max_connections).astype(int)]
     connections = sorted(imp_c + rest_c, key=lambda c: c["t"])
 
+    svc = device_services(gc, conn)
     devices = [{"source_id": int(r.id), "name": device_name(r.pcap), "role": r.role, "label": r.label,
-                "record_seconds": round(float(span.get(r.id, 0.0)), 1)} for r in src.itertuples(index=False)]
+                "record_seconds": round(float(span.get(r.id, 0.0)), 1), "services": svc.get(int(r.id), [])}
+               for r in src.itertuples(index=False)]
     cols = ["t", "source_id", "frame", "decision", "pred_class", "alarm_margin", "guard_margin", "disagree", "tcp_len",
             "scene", "dissent_mask"]
     packets = {c: tl[c].round(3).tolist() if tl[c].dtype.kind == "f" else tl[c].tolist() for c in cols}
@@ -450,6 +452,23 @@ def reset_run(db, run_id):
         db.conn.rollback()
     db.commit()
     return {"run_id": run_id, "reset": True}
+
+
+def device_services(gc, conn):
+    """Topoloji için her kaynağın kullandığı hizmetler (sunucu, kapı) ve ilk görülme (sunum) zamanı; "in_profile" =
+    hizmet ağın ilk normal döneminde (1. sahne) görüldü (olay alt türüyle aynı profil; kapı oltasının ön sürümü)."""
+    c = gc.merge(conn, on=["source_id", "conn_key"], how="left")
+    sides = [service_sides(a, b) for a, b in zip(c["end_a"], c["end_b"])]
+    c["server"], c["port"] = [x[1] for x in sides], [x[2] for x in sides]
+    c = c[c["port"].notna()]
+    prof = set(zip(c.loc[c["scene0"], "server"], c.loc[c["scene0"], "port"].astype(int)))
+    out = {}
+    for (sid, srv, port), g in c.groupby(["source_id", "server", "port"]):
+        out.setdefault(int(sid), []).append({"server": srv, "port": int(port), "t_first": round(float(g["t0"].min()), 3),
+                                             "n_connections": int(len(g)), "in_profile": (srv, int(port)) in prof})
+    for v in out.values():
+        v.sort(key=lambda x: -x["n_connections"])
+    return out
 
 
 def set_alerts(db, alert_ids, status, note=None):
