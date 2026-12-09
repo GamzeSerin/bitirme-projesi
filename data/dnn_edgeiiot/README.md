@@ -980,6 +980,67 @@ Arayüz düzeltmesi (09.12.2026): t* arayüzde de tanıtılan olayın BAŞLANGIC
 oynatma anıydı; oynatma bittikten sonra verilen kararda hiçbir olay kapanmıyordu. Planın "ekleme anı = kararın verildiği
 oynatma zamanı" cümlesinin yerine bu geçer; sonuç sayıları değişmez (ölçüm zaten olayın başlangıcıyla yapılmıştı).
 
+## Kapı oltası (port profili, TODO A): ön kontrol sonuçları (09.12.2026; Kaggle CPU, 24 PCAP tamamı, 2,2 GB, 12 dk; tablolar `outputs/dnn_edgeiiot/port_profile/precheck_tables.md`)
+
+Tanımlayıcı; ölçüt yok (betik: `src/demo/port_precheck_dnn_edgeiiot.py`).
+
+- Hizmet kapısı kuralı güvenilir: port kuralı (≤ 49151 olan taraf) SYN kuralıyla 21 TCP kaydında %99,9–100 uyuşuyor.
+  İstisna: OS Fingerprinting %0 (SYN paketleri tuhaf portlara, tarama doğası gereği); orada servis tarafı belirsiz.
+- Normal ağ: 10 cihazın her biri kendi alt ağında (192.168.0–8.x) bir MQTT aracısına (:1883) yayın yapıyor. Modbus kaydı
+  `192.168.7.55:502` (%92), `192.168.7.55:5900` ve `192.168.0.128:502` kullanıyor. Normal TCP hizmetleri yalnız 12 (sunucu,
+  kapı) çifti; kapı numarası olarak yalnız 1883, 502, 5900.
+- `192.168.0.128` normal trafikte yalnız TCP 502 ve 1883 kullanıyor (UDP 5900). **Port 80 normal trafiğin HİÇBİR yerinde yok.**
+- Saldırıların TCP hedefleri: DDoS_HTTP, DDoS_TCP, Password, Port_Scanning, SQL_injection, Vulnerability_scanner, XSS →
+  `192.168.0.128:80` (%99–100); Uploading → `0.128:80` %62 + `192.168.0.170:3333` %38; Backdoor, Ransomware →
+  `192.168.0.170:4321` (%100; 0.170 normal trafikte hiç yok). DDoS_UDP → `0.128` UDP kapı 0. DDoS_ICMP ve MITM'de TCP yok
+  (ICMP / ARP; kapı oltasının kapsamı dışında).
+- UDP arka planı (DNS 53, NTP 123, mDNS 5353, NetBIOS 137/138, SSDP 1900) hem normal hem saldırı kayıtlarında var; NTP
+  sunucuları internette değişen adresler (normalde 9, saldırı kayıtlarında başka adresler).
+- Okuma: (sunucu, kapı) profili Edge-IIoTset'teki TCP saldırılarının neredeyse tamamını "yeni kapı" diye yakalar; ama bunun
+  nedeni büyük ölçüde test yatağı: kurban sunucunun 80'i normal kayıtlarda hiç kullanılmamış. Gerçek bir ağda web sunucusu
+  normalde de 80'den hizmet verir. Bu yüzden deneyde "80 normalde de açık olsaydı" karşı-olgusu zorunlu.
+
+## Kapı oltası: deney. Analiz planı (sonuçlardan ÖNCE yazıldı, 09.12.2026)
+
+Soru: ağın normal döneminden öğrenilen hizmet profili, (1) normal trafiğin geri kalanında ne kadar yanlış alarm verir,
+(2) saldırı ailelerinden hangilerini yakalar, (3) bu yakalamanın ne kadarı veri setinin bir izidir (80'in normalde kapalı olması)?
+
+Veri ve bölme: 24 PCAP'in tamamı (Kaggle CPU, tshark). Birim = bağlantı (protokol + sırasız iki uç IP:port). Her normal
+kayıt ZAMANA göre ikiye: ilk %50 (capinfos ile başlangıç/bitiş zamanı) profil, son %50 yanlış alarm testi. Bir bağlantı ilk
+paketinin zamanına göre yarıya düşer. Profil ağ düzeyinde: 10 normal kaydın ilk yarılarının birleşimi.
+
+Hizmet: TCP'de port kuralı (SYN kuralıyla uyum yukarıda); UDP'de aynı kural. TCP ve UDP her tabloda AYRI satır.
+
+Profil türleri:
+- **P1 (ana):** (protokol, sunucu IP, hizmet kapısı). Bağlantının hizmeti profilde yoksa → analiste.
+- **P2:** (protokol, hizmet kapısı), sunucudan bağımsız (kapı ağın herhangi bir yerinde normalde açık mı).
+- **NEG (negatif kontrol):** ham hedef (protokol, hedef IP, hedef port), paket başına, hizmet kuralı YOK (cevap paketlerinin
+  hedefi istemcinin geçici portu). Bağlantının herhangi bir paketi profilde yoksa → analiste.
+- **C80 (karşı-olgu):** P1 + `tcp 192.168.0.128:80` profile eklenir ("80 normalde de açık olsaydı").
+- **Modbus yeni cihaz (ikincil):** P1 profili Modbus kaydı olmadan kurulur; Modbus'un ikinci yarısındaki bağlantıların
+  yakalanma oranı (demodaki "yeni cihaz" sahnesinin tam veri karşılığı).
+
+Ölçümler: normal ikinci yarıda yanlış alarm oranı (bağlantı başına; TCP, UDP ayrı; kayıt başına ve toplam); saldırı
+kayıtlarında TCP bağlantılarının yakalanma oranı, aile başına. Saldırı kayıtlarındaki UDP bağlantıları çoğunlukla arka plan
+(DNS/NTP/mDNS; yukarıda) olduğundan "yakalama" değil, ayrı satırda "saldırı kaydındaki UDP'nin profilde olmayan payı"
+olarak raporlanır. Saldırı kaydındaki her TCP bağlantısı saldırı sayılır (TCP'nin %99–100'ü ana hedefe; Uploading iki hedef).
+DDoS_ICMP ve MITM: kapsam dışı (kapısız), tabloda "—".
+
+Ölçütler:
+- K1: P1, TCP normal yanlış alarm ≤ %1 (toplam ve her kayıt).
+- K2: NEG'in TCP yanlış alarmı P1'in en az 10 katı ve en az %10 (hizmet kuralının gerekliliği).
+- K3 (öngörü, yazılı): P1'de TCP saldırı aileleri ≥ %95 yakalanır. C80'de 0.128:80'e giden aileler (DDoS_HTTP, DDoS_TCP,
+  Password, Port_Scanning, SQL_injection, Vulnerability_scanner, XSS) ≤ %5'e düşer; Backdoor ve Ransomware ≥ %95 kalır;
+  Uploading ≈ %38. Öngörü tutarsa tez iddiası: "kapı oltası yeni hedefe / yeni kapıya giden saldırıları (ör. MALWARE'in
+  komuta kanalı) yakalar; tanıdık bir hizmete gelen saldırıyı (web) yakalamaz; Edge-IIoTset'teki yüksek oran test yatağının
+  izi". Tutmazsa nedeni yazılır.
+- UDP için ölçüt yok (tanımlayıcı); öngörü: P1 UDP yanlış alarmı NTP sunucuları değiştiği için %1'in üstünde, P2'de altında.
+- Modbus: öngörü ≥ %95 yakalanır (yeni cihaz analiste sorulur; "cihazı tanıt" bunun için).
+
+Sınırlılıklar: tek test yatağı; zaman bölmesi kayıt içi (kayıtlar farklı günlerde, aynı anda değil); saldırı kaydındaki TCP
+bağlantılarının hepsinin saldırı olduğu varsayımı; UDP saldırı etiketsiz. TabM ile birleşim (kapı oltası VEYA model) bu
+deneyde değil; Run 3 oynatma verisinde ayrıca, tanımlayıcı olarak raporlanır.
+
 ## Zaman bölmesinde iki sinyal kuralı. Analiz planı (sonuçlardan ÖNCE yazıldı, 29.10.2026)
 
 Soru: Tezin ana sonucu (iki sinyal kuralı; koşul C, q = %5'te sessiz kaçış %2,52 → %0,53) rastgele bölmeyle ölçüldü. Kapalı kümede
