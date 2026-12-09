@@ -157,7 +157,7 @@ def schema(kind):
         f"""CREATE TABLE IF NOT EXISTS profile_entries (
             id {pk}, run_id {fk} NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
             server TEXT NOT NULL, port INTEGER, t_added DOUBLE PRECISION NOT NULL, incident_id INTEGER,
-            created_at {ts})""",
+            created_at {ts}, kind TEXT)""",   # kind: 'profile' (cihazı tanıt) / 'block' (kaynağı engelle; server = istemci IP)
         "CREATE INDEX IF NOT EXISTS ix_packets_run ON packets(run_id, t_rel)",
         "CREATE INDEX IF NOT EXISTS ix_conn_run ON connections(run_id, flagged)",
         "CREATE INDEX IF NOT EXISTS ix_alerts_run ON alerts(run_id, status)",
@@ -165,7 +165,7 @@ def schema(kind):
 
 
 # Sonradan eklenen sütunlar (eski veritabanları için; CREATE IF NOT EXISTS var olan tabloya sütun eklemez)
-MIGRATIONS = [("packets", "dissent_mask", "BIGINT")]   # 04.12.2026: konsey halkası, ayrılan üyeler maskesi
+MIGRATIONS = [("packets", "dissent_mask", "BIGINT"), ("profile_entries", "kind", "TEXT")]   # 09.12: kaynağı engelle   # 04.12.2026: konsey halkası, ayrılan üyeler maskesi
 
 
 def init(db):

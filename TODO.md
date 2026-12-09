@@ -56,6 +56,8 @@ geçici port olarak ikiye ayrılması burada açıklanır. Tezin bölümüne do�
     tanıtma → 7 → 2. BİTTİ.
 - **C. Sınırla:** kartta "yeni kapıyı engelle / cihazı karantinaya al" kararı ve ekranda etkisi (gerçek ağ kontrolü yok;
   karar kaydı ve gösterim). Takvim kayarsa İLK kesilecek iş budur (D hikâye için daha güçlü).
+  - 09.12 YAPILDI: "Kaynağı engelle" → istemci IP engelleme listesine; sonraki olaylar "Kaynak engellendi · analist",
+    sayaçta "+N analist engelledi", topolojide ENGELLİ ve akış ağ geçidinde duruyor. Cihaz kartında "Tanıt" butonu.
 - **E. Arayüz düzeltmeleri** (04.12'de yapılanlar: REPLAY, Türkçe başlıklar, ham eşik/değer, uyarı yönü cihaz →
   sunucu:hizmet kapısı, olay kaydında art arda aynı bağlantılar tek satır ×N, cihaz kartında hizmet kapısı / geçici port
   ayrımı ve paket/bağlantı notu, konsey ve sapma grafiği yalnız içerikli paketler; kalanlar aşağıda):

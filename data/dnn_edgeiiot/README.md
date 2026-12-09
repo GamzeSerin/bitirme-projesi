@@ -980,6 +980,17 @@ Arayüz düzeltmesi (09.12.2026): t* arayüzde de tanıtılan olayın BAŞLANGIC
 oynatma anıydı; oynatma bittikten sonra verilen kararda hiçbir olay kapanmıyordu. Planın "ekleme anı = kararın verildiği
 oynatma zamanı" cümlesinin yerine bu geçer; sonuç sayıları değişmez (ölçüm zaten olayın başlangıcıyla yapılmıştı).
 
+### "Kaynağı engelle" (TODO C, 09.12.2026; tasarım notu, ölçüm yok)
+
+Analist bir olayda "kaynağı engelle" deyince olayın istemci IP'si engelleme listesine girer (`profile_entries`, kind =
+"block"; t* = olayın başı, "cihazı tanıt" ile aynı). Etki: (1) o istemciden t*'dan sonra başlayan analist olayları
+"Kaynak engellendi · analist" olarak Durduruldu sekmesine geçer (modelin kendi durdurdukları değişmez); (2) ENGELLENDİ
+sayacının altında "+N analist engelledi" = o istemcinin t*'dan sonra gelen, modelin durdurmadığı bağlantıları; (3)
+topolojide kaynağın altında ENGELLİ, akışı gri ve ağ geçidine varmadan duruyor. GÖSTERİM: kayıttan oynatma, gerçek ağ
+kontrolü yok. Not: Run 3'te Password ve SQL_injection aynı saldırgan IP'sinden (192.168.0.170); birini engellemek
+ikisini de engeller (doğru davranış: aynı makine). Ayrıca cihaz kartında "YENİ KAPI" satırında "Tanıt" butonu: olay
+seçmeden hizmeti profile ekler (t* = hizmetin ilk görülmesi).
+
 ## Kapı oltası (port profili, TODO A): ön kontrol sonuçları (09.12.2026; Kaggle CPU, 24 PCAP tamamı, 2,2 GB, 12 dk; tablolar `outputs/dnn_edgeiiot/port_profile/precheck_tables.md`)
 
 Tanımlayıcı; ölçüt yok (betik: `src/demo/port_precheck_dnn_edgeiiot.py`).

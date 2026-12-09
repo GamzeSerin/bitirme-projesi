@@ -249,7 +249,8 @@ def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_sc
     gc = gc.sort_values("t0", kind="stable")
     taught = profile_entries(db, run_id) if taught is None else taught   # ölçüm betiği veritabanına yazmadan dener
     inc_list = incidents(gc, conn, al, role_of, window=incident_window,
-                         taught=[(e["server"], e["port"], e["t_added"]) for e in taught])
+                         taught=[(e["server"], e["port"], e["t_added"]) for e in taught if e.get("kind", "profile") != "block"],
+                         blocked=[(e["server"], e["t_added"]) for e in taught if e.get("kind") == "block"])
     upto = np.searchsorted(gc["t0"].to_numpy(), secs, side="right")
     cum = lambda m: np.concatenate([[0], np.cumsum(np.asarray(m, int))])[upto].tolist()
     gu, gs = gc["unk"].to_numpy(bool), gc["sal"].to_numpy(bool)
@@ -258,7 +259,7 @@ def timeline(db, run_id, window=30.0, newdev_pattern="modbus", max_per_source_sc
     for role in ("normal", "newdev", "known", "unseen"):
         m = (gc["role"] == role).to_numpy()
         counts[f"{role}_conn"], counts[f"{role}_caught"] = cum(m), cum(m & (gu | gs))
-    for kind in ("attack_trace", "unfamiliar", "known_blocked", "profiled"):
+    for kind in ("attack_trace", "unfamiliar", "known_blocked", "profiled", "analyst_blocked"):
         ti = np.sort([i["t"] for i in inc_list if i["kind"] == kind])
         counts[f"inc_{kind}"] = np.searchsorted(ti, secs, side="right").tolist()
     counts["inc_analyst"] = [a + b for a, b in zip(counts["inc_attack_trace"], counts["inc_unfamiliar"])]
@@ -348,10 +349,10 @@ def service_sides(end_a, end_b):
     return (ib, ia, pa) if a_srv else (ia, ib, pb)
 
 
-KIND_PRIORITY = {"attack_trace": 0, "unfamiliar": 1, "known_blocked": 2, "profiled": 3}
+KIND_PRIORITY = {"attack_trace": 0, "unfamiliar": 1, "known_blocked": 2, "profiled": 3, "analyst_blocked": 4}
 
 
-def incidents(gc, conn, al, role_of, window=60.0, taught=()):
+def incidents(gc, conn, al, role_of, window=60.0, taught=(), blocked=()):
     """Analiste giden (ve yalnız engellenen) bağlantılardan olaylar (README "olay (incident) düzeyi"; kural):
     anahtar = (kaynak, istemci IP, sunucu IP, hizmet kapısı); aynı anahtarlı bağlantılar KAYIT zamanına göre sıralanır,
     önceki bağlantının başlangıcından en fazla `window` sn sonra başlayan aynı olaya girer. Analist olayının kategorisi:
@@ -366,7 +367,10 @@ def incidents(gc, conn, al, role_of, window=60.0, taught=()):
     profili gelince onunla değiştirilir. conn_t: olayın bağlantılarının sunum zamanları (arayüz "şu ana kadar k / N" der).
     Tanıtılan cihazlar (TODO D, 09.12.2026; README plan): `taught` = [(sunucu, kapı, t_added)]. t > t_added ile başlayan
     "unfamiliar" olay aynı (sunucu, kapı)daysa kind = "profiled" (analiste gitmez, "profilde · otomatik kapandı").
-    Saldırı izi olan olay profil yüzünden ASLA kapanmaz."""
+    Saldırı izi olan olay profil yüzünden ASLA kapanmaz.
+    Kaynağı engelle (TODO C, 09.12.2026): `blocked` = [(istemci IP, t_added)]. t > t_added ile başlayan analist olayı
+    (saldırı izi olan ya da olmayan) aynı istemcidense kind = "analyst_blocked" ("kaynak engellendi"; gösterim, gerçek ağ
+    kontrolü yok). Modelin kendisinin durdurduğu olaylar (known_blocked) değişmez."""
     c = gc.merge(conn, on=["source_id", "conn_key"], how="left")
     # ağın ilk normal döneminden (1. sahne) öğrenilen hizmet kapıları: kapı oltasının ön sürümü (docstring)
     prof = set()
@@ -401,6 +405,8 @@ def incidents(gc, conn, al, role_of, window=60.0, taught=()):
             sub = None
             port_k = None if pd.isna(k[4]) else int(k[4])
             t_start = float(gg["t0"].min())
+            if kind in ("attack_trace", "unfamiliar") and any(ip == k[2] and t_start > ta for ip, ta in blocked):
+                kind = "analyst_blocked"
             if kind == "unfamiliar" and any(sv == k[3] and pt_ == port_k and t_start > ta for sv, pt_, ta in taught):
                 kind = "profiled"
             if kind == "unfamiliar":
@@ -425,19 +431,25 @@ def incidents(gc, conn, al, role_of, window=60.0, taught=()):
 
 def profile_entries(db, run_id):
     """Analistin tanıttığı hizmetler (TODO D). Eski veritabanında tablo yoksa boş."""
-    try:
-        rows = db.execute("SELECT id, server, port, t_added, incident_id FROM profile_entries WHERE run_id = ? ORDER BY t_added",
-                          (run_id,)).fetchall()
-    except Exception:
-        db.conn.rollback()
+    rows = None
+    for sql in ("SELECT id, server, port, t_added, incident_id, kind FROM profile_entries WHERE run_id = ? ORDER BY t_added",
+                "SELECT id, server, port, t_added, incident_id, NULL FROM profile_entries WHERE run_id = ? ORDER BY t_added"):
+        try:   # ikincisi: kind sütunu eklenmeden önceki tablo
+            rows = db.execute(sql, (run_id,)).fetchall()
+            break
+        except Exception:
+            db.conn.rollback()
+    if rows is None:
         return []
     return [{"id": r[0], "server": r[1], "port": None if r[2] is None else int(r[2]), "t_added": float(r[3]),
-             "incident_id": r[4]} for r in rows]
+             "incident_id": r[4], "kind": r[5] or "profile"} for r in rows]
 
 
-def add_profile(db, run_id, server, port, t_added, incident_id=None):
-    db.execute("INSERT INTO profile_entries (run_id, server, port, t_added, incident_id) VALUES (?, ?, ?, ?, ?)",
-               (run_id, server, port, float(t_added), incident_id))
+def add_profile(db, run_id, server, port, t_added, incident_id=None, kind="profile"):
+    if kind not in ("profile", "block"):
+        raise ValueError(f"geçersiz tür: {kind}")
+    db.execute("INSERT INTO profile_entries (run_id, server, port, t_added, incident_id, kind) VALUES (?, ?, ?, ?, ?, ?)",
+               (run_id, server, port, float(t_added), incident_id, kind))
     db.commit()
     return profile_entries(db, run_id)
 

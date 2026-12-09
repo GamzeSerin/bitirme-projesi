@@ -11,7 +11,8 @@ Uç noktalar:
   GET  /api/runs/{id}/timeline           sahneli zaman çizelgesi (timeline_dnn_edgeiiot.timeline); ?window=30&newdev=modbus
   POST /api/alerts/{id}                  analist kararı {"status": ..., "note": ...} → alerts tablosu
   POST /api/alerts/bulk                  olay kararı {"ids": [...], "status": ..., "note": ...} (olaydaki bütün uyarılar)
-  POST /api/runs/{id}/profile            cihazı tanıt {"server", "port", "t", "incident_id"} → profile_entries (TODO D)
+  POST /api/runs/{id}/profile            cihazı tanıt {"server", "port", "t", "incident_id"} → profile_entries (TODO D);
+                                         kaynağı engelle: aynı uç, "kind": "block", "server" = istemci IP (TODO C)
   POST /api/runs/{id}/reset              prova: bütün kararlar "açık", tanıtılan cihazlar silinir
 Arayüz (static/index.html, 04.12.2026): Simurg kimliği, 1920×1080 sahne (pencereye ölçeklenir), sekiz bölüm: üst şerit,
 sayaçlar, ağ haritası, konsey halkası, sapma zaman çizgisi, olay kaydı, analist kartı (XAI-1/2/3), kapanış ekranı.
@@ -94,13 +95,17 @@ class ProfileAdd(BaseModel):
     port: int | None = None
     t: float
     incident_id: int | None = None
+    kind: str = "profile"   # "profile" (cihazı tanıt) / "block" (kaynağı engelle; server = istemci IP)
 
 
 @app.post("/api/runs/{run_id}/profile")
 def profile_add(run_id: int, v: ProfileAdd):
     with _lock:
-        dbm.init(db())   # eski veritabanında profile_entries tablosu yoksa oluştur
-        return tlm.add_profile(db(), run_id, v.server, v.port, v.t, v.incident_id)
+        dbm.init(db())   # eski veritabanında profile_entries tablosu / kind sütunu yoksa oluştur
+        try:
+            return tlm.add_profile(db(), run_id, v.server, v.port, v.t, v.incident_id, v.kind)
+        except ValueError as e:
+            raise HTTPException(400, str(e))
 
 
 @app.post("/api/runs/{run_id}/reset")
