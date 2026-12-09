@@ -994,7 +994,7 @@ async function verdictIncident(inc, status) {
       if (!r.ok) throw new Error((await r.json()).detail || r.status); }
     let closed = 0;
     if (status === 'cihaz_tanit' && inc.server) {   // TODO D: hizmet profile eklenir, sonraki tanımadık trafiği kapanır
-      const e = {server: inc.server, port: inc.port, t_added: S.t, incident_id: inc.id};
+      const e = {server: inc.server, port: inc.port, t_added: inc.t, incident_id: inc.id};   // t* = olayın başı (ölçümle aynı; README)
       if (S.api) { const r = await fetch(`/api/runs/${S.run.id}/profile`, {method: 'POST', headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({server: e.server, port: e.port, t: e.t_added, incident_id: e.incident_id})});
         if (!r.ok) throw new Error('profil: ' + r.status); }

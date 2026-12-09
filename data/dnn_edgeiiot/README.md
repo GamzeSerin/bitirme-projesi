@@ -976,6 +976,9 @@ Karar (09.12.2026, kullanıcı): kural DEĞİŞMEZ, anahtar (sunucu, kapı) kal�
 Modbus'un iki sunucusu iki tanıtmayla kapanır (beklenen 7 → 2). Daha geniş anahtar (istemci, kapı) "cihaz her Modbus
 sunucusuna gidebilir" iznini verirdi; güvenlik açısından dar anahtar tercih edildi. Sunum hikâyesi: "her yeni hizmet bir
 kez sorulur, sonra susar".
+Arayüz düzeltmesi (09.12.2026): t* arayüzde de tanıtılan olayın BAŞLANGICI alınır (ölçümle aynı). Önce kararın verildiği
+oynatma anıydı; oynatma bittikten sonra verilen kararda hiçbir olay kapanmıyordu. Planın "ekleme anı = kararın verildiği
+oynatma zamanı" cümlesinin yerine bu geçer; sonuç sayıları değişmez (ölçüm zaten olayın başlangıcıyla yapılmıştı).
 
 ## Zaman bölmesinde iki sinyal kuralı. Analiz planı (sonuçlardan ÖNCE yazıldı, 29.10.2026)
 
