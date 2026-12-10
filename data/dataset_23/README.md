@@ -464,3 +464,40 @@ Kod: `src/xai_faithfulness_dnn_edgeiiot.py --dataset dataset_23` (Edge-IIoTset't
 - k = 1 ve k = 5 yalnızca betimleyici.
 
 **Betimleyici karşılaştırma (eşik yok):** Edge tablosundaki satırlar: SHAP ~ permütasyon / drop-one Spearman, LIME ~ permütasyon, SHAP ~ LIME, LIME kararlılığı.
+
+## Açıklama doğrulama (XAI-1) sonuçları (10.12.2026)
+
+Plan ve ölçüt yukarıdaki bölümde, koşulardan önce yazıldı. Koşular: DT (5,6 dk), RF (98 dk), RF ayrıklaştırmasız LIME (29 dk). Çıktılar: `outputs/dataset_23/xai_faithfulness/faithfulness_{DT_A_tam,RF_A_tam,RF_A_tam_nodisc}.json`, model başına şekiller ve özet şekil `fig_xai_faithfulness_summary_dataset_23_RF_DT.png`. Koşul A'da test macro-F1: RF 0,7056, DT 0,6436.
+
+**Ana ölçüt: bozma sınaması, k = 3, SHAP**
+
+| Model | Olasılık düşüşü (en önemli 3 / rastgele 3) | Karar değişme oranı (en önemli / rastgele) | Wilcoxon p (tek yönlü) |
+|---|---|---|---|
+| RF | 0,499 / 0,100 | 0,644 / 0,103 | 1,4e-124 |
+| DT | 0,748 / 0,187 | 0,781 / 0,201 | 3,7e-104 |
+
+**Sonuç: sağlandı.** İki modelde de SHAP'ın en önemli 3 özelliğini bozmak kararı rastgele 3 özellikten çok daha fazla değiştiriyor. Bu durum k = 1 ve k = 5'te de aynı. Örneğin RF'de k = 1'de olasılık düşüşü 0,300'e karşı 0,039, k = 5'te 0,573'e karşı 0,168.
+
+**LIME (tamamlayıcı, k = 3):**
+- RF, ayrıklaştırmalı: düşüş 0,296'ya karşı 0,108; karar değişme oranı 0,335'e karşı 0,118; p = 3,8e-30.
+- RF, ayrıklaştırmasız: düşüş 0,351'e karşı 0,108; karar değişme oranı 0,408'e karşı 0,118; p = 2,0e-45.
+- DT: düşüş 0,285'e karşı 0,194; karar değişme oranı 0,315'e karşı 0,213; p = 6,8e-4.
+- LIME de rastgeleden iyi, ama farkı SHAP'tan belirgin biçimde küçük.
+- DT'de bağsız satırların yalnızca %44'ünde en önemli özellikleri bozmak daha çok zarar veriyor. Wilcoxon anlamlılığı fark büyüklüğünden geliyor; DT'de LIME açıklaması satır düzeyinde zayıf.
+
+**Betimleyici karşılaştırma (Spearman, 36 özellik):**
+
+| | RF | DT |
+|---|---|---|
+| SHAP ~ permütasyon | 0,918 | 0,963 |
+| SHAP ~ drop-one | 0,297 | 0,174 |
+| LIME ~ permütasyon | 0,202 (ayrıklaştırmasız 0,860) | −0,072 |
+| SHAP ~ LIME | 0,244 (ayrıklaştırmasız 0,935) | −0,081 |
+| LIME kararlılığı, ilk 5 Jaccard ort. | 0,44 (ayrıklaştırmasız 0,77) | 0,31 |
+
+**Yorum:**
+- SHAP, modelin karar verirken kullandığı özellikleri doğru gösteriyor. Hem bozma sınaması hem permütasyon uyumu bunu destekliyor.
+- Drop-one ile uyumun düşük olması beklenen bir durum. Bir özellik çıkarılıp model yeniden eğitilince, ilişkili özellikler (AVG, Tot sum, Max, Min, Std gibi boyut istatistikleri) onun yerini alıyor. Bu yüzden drop-one değerleri küçük (en büyüğü 0,02) ve sıralaması gürültülü.
+- LIME'ın varsayılan ayrıklaştırması RF'de sıralamayı bozuyor. Ayrıklaştırma kapatılınca LIME, SHAP ve permütasyonla uyumlu hale geliyor ve daha kararlı oluyor.
+- DT'de LIME ayrıklaştırmalı haliyle güvenilir değil; DT için ayrıklaştırmasız koşu yapılmadı.
+- Bildiride açıklamalar için SHAP kullanılmalı. LIME ancak ayrıklaştırmasız ayarla ve tamamlayıcı olarak verilmeli.

@@ -1,0 +1,578 @@
+{
+  "dataset_id": "dataset_23",
+  "condition": "A_tam_nodisc",
+  "dropped_features": [],
+  "model": "RF (resmi koşunun ayarlı parametreleri {'n_estimators': 200, 'min_samples_leaf': 5, 'max_features': 0.5, 'max_depth': 40} (result_RF_4deb3c.joblib))",
+  "test_macro_f1": 0.7056,
+  "classes": [
+    "BENIGN",
+    "RECON",
+    "SPOOFING",
+    "BRUTEFORCE",
+    "WEB",
+    "DOS",
+    "DDOS",
+    "MIRAI"
+  ],
+  "settings": {
+    "dataset": "dataset_23",
+    "run_dir": "work/dataset_23/3ed30bf6",
+    "out_dir": "outputs/dataset_23/xai_faithfulness",
+    "cap": 40000,
+    "seed": 42,
+    "drop_features": "",
+    "tag": "A_tam_nodisc",
+    "model": "RF",
+    "shap_per_class": 100,
+    "lime_per_class": 50,
+    "lime_samples": 1000,
+    "stability_rows": 30,
+    "perm_rows": 20000,
+    "skip_drop_one": false,
+    "drop_one_from": "outputs/dataset_23/xai_faithfulness/faithfulness_RF_A_tam.json",
+    "lime_no_discretize": true,
+    "n_jobs": -1,
+    "quick": false
+  },
+  "top10_by_method": {
+    "Drop-one": [
+      [
+        "Min",
+        0.01692
+      ],
+      [
+        "SSH",
+        0.00988
+      ],
+      [
+        "Max",
+        0.00886
+      ],
+      [
+        "HTTPS",
+        0.00474
+      ],
+      [
+        "Time_To_Live",
+        0.00455
+      ],
+      [
+        "HTTP",
+        0.00438
+      ],
+      [
+        "cwr_flag_number",
+        0.00367
+      ],
+      [
+        "IAT",
+        0.00363
+      ],
+      [
+        "IPv",
+        0.00322
+      ],
+      [
+        "LLC",
+        0.00322
+      ]
+    ],
+    "Permütasyon": [
+      [
+        "Tot sum",
+        0.12192
+      ],
+      [
+        "AVG",
+        0.07344
+      ],
+      [
+        "HTTPS",
+        0.0734
+      ],
+      [
+        "Max",
+        0.06751
+      ],
+      [
+        "Std",
+        0.03963
+      ],
+      [
+        "Min",
+        0.03587
+      ],
+      [
+        "IAT",
+        0.0339
+      ],
+      [
+        "SSH",
+        0.03294
+      ],
+      [
+        "Header_Length",
+        0.02856
+      ],
+      [
+        "Time_To_Live",
+        0.02855
+      ]
+    ],
+    "SHAP": [
+      [
+        "Tot sum",
+        0.04788
+      ],
+      [
+        "AVG",
+        0.03058
+      ],
+      [
+        "ack_flag_number",
+        0.02901
+      ],
+      [
+        "IAT",
+        0.02143
+      ],
+      [
+        "Max",
+        0.01772
+      ],
+      [
+        "HTTPS",
+        0.0169
+      ],
+      [
+        "Min",
+        0.01493
+      ],
+      [
+        "Rate",
+        0.01253
+      ],
+      [
+        "SSH",
+        0.01048
+      ],
+      [
+        "Std",
+        0.00993
+      ]
+    ],
+    "LIME": [
+      [
+        "Tot sum",
+        0.04944
+      ],
+      [
+        "Min",
+        0.04392
+      ],
+      [
+        "ack_count",
+        0.02682
+      ],
+      [
+        "AVG",
+        0.02323
+      ],
+      [
+        "SSH",
+        0.0199
+      ],
+      [
+        "HTTPS",
+        0.01273
+      ],
+      [
+        "IAT",
+        0.01212
+      ],
+      [
+        "ack_flag_number",
+        0.01167
+      ],
+      [
+        "Max",
+        0.0097
+      ],
+      [
+        "Std",
+        0.00918
+      ]
+    ]
+  },
+  "rank_agreement": {
+    "Drop-one ~ Permütasyon": {
+      "spearman": 0.341,
+      "kendall": 0.251,
+      "top5_jaccard": 0.25,
+      "top10_jaccard": 0.429
+    },
+    "Drop-one ~ SHAP": {
+      "spearman": 0.297,
+      "kendall": 0.208,
+      "top5_jaccard": 0.111,
+      "top10_jaccard": 0.333
+    },
+    "Drop-one ~ LIME": {
+      "spearman": 0.272,
+      "kendall": 0.199,
+      "top5_jaccard": 0.25,
+      "top10_jaccard": 0.333
+    },
+    "Permütasyon ~ SHAP": {
+      "spearman": 0.918,
+      "kendall": 0.775,
+      "top5_jaccard": 0.429,
+      "top10_jaccard": 0.667
+    },
+    "Permütasyon ~ LIME": {
+      "spearman": 0.86,
+      "kendall": 0.705,
+      "top5_jaccard": 0.25,
+      "top10_jaccard": 0.667
+    },
+    "SHAP ~ LIME": {
+      "spearman": 0.935,
+      "kendall": 0.794,
+      "top5_jaccard": 0.25,
+      "top10_jaccard": 0.818
+    }
+  },
+  "per_class_shap_vs_lime_top3": {
+    "BENIGN": {
+      "SHAP": [
+        "Max",
+        "HTTPS",
+        "ack_flag_number"
+      ],
+      "LIME": [
+        "Min",
+        "Tot sum",
+        "SSH"
+      ],
+      "top3_jaccard": 0.0
+    },
+    "RECON": {
+      "SHAP": [
+        "Tot sum",
+        "HTTPS",
+        "IAT"
+      ],
+      "LIME": [
+        "Min",
+        "Tot sum",
+        "SSH"
+      ],
+      "top3_jaccard": 0.2
+    },
+    "SPOOFING": {
+      "SHAP": [
+        "Min",
+        "Max",
+        "Tot sum"
+      ],
+      "LIME": [
+        "Tot sum",
+        "Min",
+        "ack_count"
+      ],
+      "top3_jaccard": 0.5
+    },
+    "BRUTEFORCE": {
+      "SHAP": [
+        "SSH",
+        "Tot sum",
+        "ack_flag_number"
+      ],
+      "LIME": [
+        "Min",
+        "SSH",
+        "Tot sum"
+      ],
+      "top3_jaccard": 0.5
+    },
+    "WEB": {
+      "SHAP": [
+        "HTTPS",
+        "Max",
+        "IAT"
+      ],
+      "LIME": [
+        "Min",
+        "Tot sum",
+        "SSH"
+      ],
+      "top3_jaccard": 0.0
+    },
+    "DOS": {
+      "SHAP": [
+        "AVG",
+        "ack_flag_number",
+        "Tot sum"
+      ],
+      "LIME": [
+        "AVG",
+        "Tot sum",
+        "ack_count"
+      ],
+      "top3_jaccard": 0.5
+    },
+    "DDOS": {
+      "SHAP": [
+        "AVG",
+        "Tot sum",
+        "ack_flag_number"
+      ],
+      "LIME": [
+        "AVG",
+        "ack_count",
+        "Tot sum"
+      ],
+      "top3_jaccard": 0.5
+    },
+    "MIRAI": {
+      "SHAP": [
+        "Tot sum",
+        "ack_flag_number",
+        "AVG"
+      ],
+      "LIME": [
+        "Tot sum",
+        "Min",
+        "Std"
+      ],
+      "top3_jaccard": 0.2
+    }
+  },
+  "lime_stability": {
+    "rows": 24,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "num_samples": 1000,
+    "top5_jaccard_mean": 0.768,
+    "top5_jaccard_min": 0.429,
+    "weight_spearman_mean": 0.641
+  },
+  "deletion_test": {
+    "SHAP": {
+      "1": {
+        "n_rows": 800,
+        "prob_drop_top": 0.3002,
+        "prob_drop_random": 0.039,
+        "flip_rate_top": 0.3425,
+        "flip_rate_random": 0.0435,
+        "share_top_worse": 0.8675,
+        "wilcoxon_p_greater": 2.5221927855853402e-107
+      },
+      "3": {
+        "n_rows": 800,
+        "prob_drop_top": 0.4992,
+        "prob_drop_random": 0.0998,
+        "flip_rate_top": 0.6438,
+        "flip_rate_random": 0.1025,
+        "share_top_worse": 0.9356,
+        "wilcoxon_p_greater": 1.4495605366523357e-124
+      },
+      "5": {
+        "n_rows": 800,
+        "prob_drop_top": 0.5734,
+        "prob_drop_random": 0.1682,
+        "flip_rate_top": 0.7662,
+        "flip_rate_random": 0.1817,
+        "share_top_worse": 0.952,
+        "wilcoxon_p_greater": 6.703006805625591e-127
+      }
+    },
+    "LIME": {
+      "1": {
+        "n_rows": 400,
+        "prob_drop_top": 0.1613,
+        "prob_drop_random": 0.037,
+        "flip_rate_top": 0.1675,
+        "flip_rate_random": 0.041,
+        "share_top_worse": 0.6164,
+        "wilcoxon_p_greater": 4.124733628613595e-15
+      },
+      "3": {
+        "n_rows": 400,
+        "prob_drop_top": 0.3508,
+        "prob_drop_random": 0.1076,
+        "flip_rate_top": 0.4075,
+        "flip_rate_random": 0.1175,
+        "share_top_worse": 0.8035,
+        "wilcoxon_p_greater": 1.9614005686133387e-45
+      },
+      "5": {
+        "n_rows": 400,
+        "prob_drop_top": 0.4574,
+        "prob_drop_random": 0.1584,
+        "flip_rate_top": 0.59,
+        "flip_rate_random": 0.162,
+        "share_top_worse": 0.8766,
+        "wilcoxon_p_greater": 1.4114495596840504e-55
+      }
+    }
+  },
+  "importances": {
+    "Drop-one": {
+      "Header_Length": 0.00182,
+      "Protocol Type": 0.000775,
+      "Time_To_Live": 0.004548,
+      "Rate": 0.000554,
+      "fin_flag_number": 0.001456,
+      "syn_flag_number": 0.001379,
+      "rst_flag_number": 0.002456,
+      "psh_flag_number": 0.001626,
+      "ack_flag_number": 0.001794,
+      "ece_flag_number": 0.001389,
+      "cwr_flag_number": 0.003668,
+      "ack_count": 0.00147,
+      "syn_count": 0.002366,
+      "fin_count": 0.001839,
+      "rst_count": 0.000416,
+      "HTTP": 0.004376,
+      "HTTPS": 0.004737,
+      "DNS": 0.001657,
+      "Telnet": 0.001045,
+      "SMTP": 0.000694,
+      "SSH": 0.009876,
+      "IRC": 0.000373,
+      "TCP": 0.002056,
+      "UDP": 0.002558,
+      "DHCP": 0.00222,
+      "ARP": 0.001601,
+      "ICMP": 0.002944,
+      "IGMP": -0.000598,
+      "IPv": 0.00322,
+      "LLC": 0.00322,
+      "Tot sum": 8.1e-05,
+      "Min": 0.016922,
+      "Max": 0.008859,
+      "AVG": 0.001663,
+      "Std": 0.002449,
+      "IAT": 0.003627
+    },
+    "Permütasyon": {
+      "Header_Length": 0.028556,
+      "Protocol Type": 0.00236,
+      "Time_To_Live": 0.028547,
+      "Rate": 0.014314,
+      "fin_flag_number": 0.010562,
+      "syn_flag_number": 0.004748,
+      "rst_flag_number": 0.002708,
+      "psh_flag_number": 0.025347,
+      "ack_flag_number": 0.01154,
+      "ece_flag_number": 0.0,
+      "cwr_flag_number": 0.0,
+      "ack_count": 0.004405,
+      "syn_count": 0.002789,
+      "fin_count": 0.000773,
+      "rst_count": 0.002015,
+      "HTTP": 0.005838,
+      "HTTPS": 0.073402,
+      "DNS": 0.000672,
+      "Telnet": 5e-05,
+      "SMTP": 0.0,
+      "SSH": 0.032944,
+      "IRC": -0.0,
+      "TCP": -0.000351,
+      "UDP": 0.001117,
+      "DHCP": 0.000128,
+      "ARP": 0.000404,
+      "ICMP": 0.003884,
+      "IGMP": 0.0,
+      "IPv": 0.000742,
+      "LLC": 0.00014,
+      "Tot sum": 0.121916,
+      "Min": 0.035873,
+      "Max": 0.067511,
+      "AVG": 0.073441,
+      "Std": 0.039632,
+      "IAT": 0.033901
+    },
+    "SHAP": {
+      "Header_Length": 0.008277,
+      "Protocol Type": 0.007352,
+      "Time_To_Live": 0.008385,
+      "Rate": 0.012533,
+      "fin_flag_number": 0.003665,
+      "syn_flag_number": 0.00577,
+      "rst_flag_number": 0.002696,
+      "psh_flag_number": 0.006946,
+      "ack_flag_number": 0.029012,
+      "ece_flag_number": 3.1e-05,
+      "cwr_flag_number": 1e-05,
+      "ack_count": 0.006286,
+      "syn_count": 0.003744,
+      "fin_count": 0.002494,
+      "rst_count": 0.001898,
+      "HTTP": 0.005694,
+      "HTTPS": 0.016903,
+      "DNS": 0.002003,
+      "Telnet": 0.0,
+      "SMTP": 0.0,
+      "SSH": 0.010477,
+      "IRC": 1e-06,
+      "TCP": 0.003342,
+      "UDP": 0.004031,
+      "DHCP": 0.000156,
+      "ARP": 0.000793,
+      "ICMP": 0.003057,
+      "IGMP": 3.7e-05,
+      "IPv": 0.000692,
+      "LLC": 0.00074,
+      "Tot sum": 0.047884,
+      "Min": 0.014933,
+      "Max": 0.017724,
+      "AVG": 0.030575,
+      "Std": 0.009931,
+      "IAT": 0.021434
+    },
+    "LIME": {
+      "Header_Length": 0.007754,
+      "Protocol Type": 0.007462,
+      "Time_To_Live": 0.005149,
+      "Rate": 0.006953,
+      "fin_flag_number": 0.003503,
+      "syn_flag_number": 0.005449,
+      "rst_flag_number": 0.004616,
+      "psh_flag_number": 0.005124,
+      "ack_flag_number": 0.011666,
+      "ece_flag_number": 0.002695,
+      "cwr_flag_number": 0.002456,
+      "ack_count": 0.026816,
+      "syn_count": 0.005204,
+      "fin_count": 0.004325,
+      "rst_count": 0.004006,
+      "HTTP": 0.004223,
+      "HTTPS": 0.012731,
+      "DNS": 0.003204,
+      "Telnet": 0.00246,
+      "SMTP": 0.002647,
+      "SSH": 0.019905,
+      "IRC": 0.002561,
+      "TCP": 0.004935,
+      "UDP": 0.003887,
+      "DHCP": 0.002811,
+      "ARP": 0.003166,
+      "ICMP": 0.003689,
+      "IGMP": 0.002539,
+      "IPv": 0.003263,
+      "LLC": 0.003345,
+      "Tot sum": 0.049437,
+      "Min": 0.043921,
+      "Max": 0.009698,
+      "AVG": 0.023232,
+      "Std": 0.009176,
+      "IAT": 0.012122
+    }
+  },
+  "runtime_seconds": 1717.1
+}

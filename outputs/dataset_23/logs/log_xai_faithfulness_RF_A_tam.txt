@@ -1,0 +1,75 @@
+5 dosya okunuyor: ['Merged01.csv', 'Merged02.csv', 'Merged03.csv', 'Merged04.csv', 'Merged05.csv']
+Örneklem: 738144 satır, 36 özellik, 8 kategori (A_tam)
+RF test macro-F1 = 0.7056
+  drop-one  1/36 Header_Length                kayıp=+0.0018
+  drop-one  2/36 Protocol Type                kayıp=+0.0008
+  drop-one  3/36 Time_To_Live                 kayıp=+0.0045
+  drop-one  4/36 Rate                         kayıp=+0.0006
+  drop-one  5/36 fin_flag_number              kayıp=+0.0015
+  drop-one  6/36 syn_flag_number              kayıp=+0.0014
+  drop-one  7/36 rst_flag_number              kayıp=+0.0025
+  drop-one  8/36 psh_flag_number              kayıp=+0.0016
+  drop-one  9/36 ack_flag_number              kayıp=+0.0018
+  drop-one 10/36 ece_flag_number              kayıp=+0.0014
+  drop-one 11/36 cwr_flag_number              kayıp=+0.0037
+  drop-one 12/36 ack_count                    kayıp=+0.0015
+  drop-one 13/36 syn_count                    kayıp=+0.0024
+  drop-one 14/36 fin_count                    kayıp=+0.0018
+  drop-one 15/36 rst_count                    kayıp=+0.0004
+  drop-one 16/36 HTTP                         kayıp=+0.0044
+  drop-one 17/36 HTTPS                        kayıp=+0.0047
+  drop-one 18/36 DNS                          kayıp=+0.0017
+  drop-one 19/36 Telnet                       kayıp=+0.0010
+  drop-one 20/36 SMTP                         kayıp=+0.0007
+  drop-one 21/36 SSH                          kayıp=+0.0099
+  drop-one 22/36 IRC                          kayıp=+0.0004
+  drop-one 23/36 TCP                          kayıp=+0.0021
+  drop-one 24/36 UDP                          kayıp=+0.0026
+  drop-one 25/36 DHCP                         kayıp=+0.0022
+  drop-one 26/36 ARP                          kayıp=+0.0016
+  drop-one 27/36 ICMP                         kayıp=+0.0029
+  drop-one 28/36 IGMP                         kayıp=-0.0006
+  drop-one 29/36 IPv                          kayıp=+0.0032
+  drop-one 30/36 LLC                          kayıp=+0.0032
+  drop-one 31/36 Tot sum                      kayıp=+0.0001
+  drop-one 32/36 Min                          kayıp=+0.0169
+  drop-one 33/36 Max                          kayıp=+0.0089
+  drop-one 34/36 AVG                          kayıp=+0.0017
+  drop-one 35/36 Std                          kayıp=+0.0024
+  drop-one 36/36 IAT                          kayıp=+0.0036
+Permütasyon önemi tamam
+SHAP tamam (800 satır)
+LIME tamam (400 satır, 15 s)
+LIME kararlılığı: {'rows': 24, 'seeds': [0, 1, 2], 'num_samples': 1000, 'top5_jaccard_mean': 0.44, 'top5_jaccard_min': 0.111, 'weight_spearman_mean': 0.515}
+  bozma SHAP k=1: olasılık düşüşü 0.3002 / rastgele 0.039  karar değişti 0.3425 / 0.0435  p=2.7120019036846358e-107
+  bozma SHAP k=3: olasılık düşüşü 0.4992 / rastgele 0.0998  karar değişti 0.6438 / 0.1025  p=1.4495605366523357e-124
+  bozma SHAP k=5: olasılık düşüşü 0.5734 / rastgele 0.1682  karar değişti 0.7662 / 0.1817  p=6.703006805625591e-127
+  bozma LIME k=1: olasılık düşüşü 0.1519 / rastgele 0.037  karar değişti 0.1525 / 0.041  p=5.838394957250396e-12
+  bozma LIME k=3: olasılık düşüşü 0.2962 / rastgele 0.1076  karar değişti 0.335 / 0.1175  p=3.760990451078672e-30
+  bozma LIME k=5: olasılık düşüşü 0.3786 / rastgele 0.1584  karar değişti 0.47 / 0.162  p=6.342389026401774e-41
+
+İlk 5 özellik:
+  Drop-one     ['Min', 'SSH', 'Max', 'HTTPS', 'Time_To_Live']
+  Permütasyon  ['Tot sum', 'AVG', 'HTTPS', 'Max', 'Std']
+  SHAP         ['Tot sum', 'AVG', 'ack_flag_number', 'IAT', 'Max']
+  LIME         ['Tot sum', 'Min', 'AVG', 'SSH', 'ack_count']
+
+Sıra uyumu (Spearman | Kendall | ilk-5 Jaccard | ilk-10 Jaccard):
+  Drop-one ~ Permütasyon       +0.341 | +0.251 | 0.25 | 0.43
+  Drop-one ~ SHAP              +0.297 | +0.208 | 0.11 | 0.33
+  Drop-one ~ LIME              -0.186 | -0.138 | 0.25 | 0.18
+  Permütasyon ~ SHAP           +0.918 | +0.775 | 0.43 | 0.67
+  Permütasyon ~ LIME           +0.202 | +0.155 | 0.25 | 0.25
+  SHAP ~ LIME                  +0.244 | +0.214 | 0.25 | 0.25
+
+Sınıf bazında SHAP ve LIME ilk-3 uyumu:
+  BENIGN      J=0.20  SHAP ['Max', 'HTTPS', 'ack_flag_number']  LIME ['Min', 'Tot sum', 'HTTPS']
+  RECON       J=0.20  SHAP ['Tot sum', 'HTTPS', 'IAT']  LIME ['Min', 'Tot sum', 'IGMP']
+  SPOOFING    J=0.50  SHAP ['Min', 'Max', 'Tot sum']  LIME ['Min', 'Tot sum', 'ack_count']
+  BRUTEFORCE  J=0.50  SHAP ['SSH', 'Tot sum', 'ack_flag_number']  LIME ['SSH', 'Min', 'Tot sum']
+  WEB         J=0.00  SHAP ['HTTPS', 'Max', 'IAT']  LIME ['Min', 'Tot sum', 'IGMP']
+  DOS         J=1.00  SHAP ['AVG', 'ack_flag_number', 'Tot sum']  LIME ['AVG', 'Tot sum', 'ack_flag_number']
+  DDOS        J=0.20  SHAP ['AVG', 'Tot sum', 'ack_flag_number']  LIME ['AVG', 'ack_count', 'IAT']
+  MIRAI       J=0.20  SHAP ['Tot sum', 'ack_flag_number', 'AVG']  LIME ['Tot sum', 'Protocol Type', 'Min']
+
+Çıktılar: outputs/dataset_23/xai_faithfulness  (5894 s)
