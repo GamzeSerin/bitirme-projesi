@@ -1,0 +1,49 @@
+
+=== model tohumu 42 (outputs/dataset_23/two_signal)
+macro-F1 (6 aile ort.): çoğunluk 0.0996  TabM 0.6663
+  FLOOD      çoğunluk=MIRAI     F1 0.1080 / TabM 0.6137  kontrolsüz kaçış 0.0000 (JSON 0.0)  normalin kontrole ulaşan payı 0.7569
+  MIRAI      çoğunluk=DDOS      F1 0.1055 / TabM 0.5890  kontrolsüz kaçış 0.0000 (JSON 0.0)  normalin kontrole ulaşan payı 0.6924
+  RECON      çoğunluk=DDOS      F1 0.0987 / TabM 0.7069  kontrolsüz kaçış 0.3068 (JSON 0.3068)  normalin kontrole ulaşan payı 0.7947
+  SPOOFING   çoğunluk=DDOS      F1 0.0972 / TabM 0.6333  kontrolsüz kaçış 0.1150 (JSON 0.115)  normalin kontrole ulaşan payı 0.6653
+  WEB        çoğunluk=DDOS      F1 0.0942 / TabM 0.7261  kontrolsüz kaçış 0.2275 (JSON 0.2275)  normalin kontrole ulaşan payı 0.7180
+  BRUTEFORCE çoğunluk=DDOS      F1 0.0941 / TabM 0.7288  kontrolsüz kaçış 0.1980 (JSON 0.198)  normalin kontrole ulaşan payı 0.7089
+  q=0.005 yük 0.0032  kaçış enerji 0.14007  rastgele 0.14073  oran 1.0
+  q=0.01  yük 0.0073  kaçış enerji 0.13745  rastgele 0.13993  oran 1.02
+  q=0.02  yük 0.0132  kaçış enerji 0.13268  rastgele 0.13872  oran 1.05
+  q=0.05  yük 0.0358  kaçış enerji 0.11871  rastgele 0.13444  oran 1.13
+  q=0.1   yük 0.0723  kaçış enerji 0.09591  rastgele 0.12747  oran 1.33
+
+=== model tohumu 1 (outputs/dataset_23/two_signal/s1)
+macro-F1 (6 aile ort.): çoğunluk 0.0996  TabM 0.6645
+  FLOOD      çoğunluk=MIRAI     F1 0.1080 / TabM 0.6218  kontrolsüz kaçış 0.0000 (JSON 0.0)  normalin kontrole ulaşan payı 0.7508
+  MIRAI      çoğunluk=DDOS      F1 0.1055 / TabM 0.5983  kontrolsüz kaçış 0.0000 (JSON 0.0)  normalin kontrole ulaşan payı 0.6607
+  RECON      çoğunluk=DDOS      F1 0.0987 / TabM 0.6963  kontrolsüz kaçış 0.2587 (JSON 0.2587)  normalin kontrole ulaşan payı 0.7520
+  SPOOFING   çoğunluk=DDOS      F1 0.0972 / TabM 0.6223  kontrolsüz kaçış 0.1469 (JSON 0.1469)  normalin kontrole ulaşan payı 0.7004
+  WEB        çoğunluk=DDOS      F1 0.0942 / TabM 0.7165  kontrolsüz kaçış 0.1984 (JSON 0.1984)  normalin kontrole ulaşan payı 0.7234
+  BRUTEFORCE çoğunluk=DDOS      F1 0.0941 / TabM 0.7316  kontrolsüz kaçış 0.2228 (JSON 0.2228)  normalin kontrole ulaşan payı 0.6893
+  q=0.005 yük 0.0038  kaçış enerji 0.13546  rastgele 0.13717  oran 1.01
+  q=0.01  yük 0.0071  kaçış enerji 0.13248  rastgele 0.13661  oran 1.03
+  q=0.02  yük 0.0144  kaçış enerji 0.12903  rastgele 0.13515  oran 1.05
+  q=0.05  yük 0.0366  kaçış enerji 0.11798  rastgele 0.13065  oran 1.11
+  q=0.1   yük 0.0698  kaçış enerji 0.10235  rastgele 0.12446  oran 1.22
+
+=== model tohumu 2 (outputs/dataset_23/two_signal/s2)
+macro-F1 (6 aile ort.): çoğunluk 0.0996  TabM 0.6645
+  FLOOD      çoğunluk=MIRAI     F1 0.1080 / TabM 0.6166  kontrolsüz kaçış 0.0000 (JSON 0.0)  normalin kontrole ulaşan payı 0.7570
+  MIRAI      çoğunluk=DDOS      F1 0.1055 / TabM 0.5965  kontrolsüz kaçış 0.0000 (JSON 0.0)  normalin kontrole ulaşan payı 0.7224
+  RECON      çoğunluk=DDOS      F1 0.0987 / TabM 0.6925  kontrolsüz kaçış 0.1426 (JSON 0.1426)  normalin kontrole ulaşan payı 0.6541
+  SPOOFING   çoğunluk=DDOS      F1 0.0972 / TabM 0.6268  kontrolsüz kaçış 0.1096 (JSON 0.1096)  normalin kontrole ulaşan payı 0.6786
+  WEB        çoğunluk=DDOS      F1 0.0942 / TabM 0.7304  kontrolsüz kaçış 0.1772 (JSON 0.1772)  normalin kontrole ulaşan payı 0.6789
+  BRUTEFORCE çoğunluk=DDOS      F1 0.0941 / TabM 0.7240  kontrolsüz kaçış 0.2030 (JSON 0.203)  normalin kontrole ulaşan payı 0.7161
+  q=0.005 yük 0.0032  kaçış enerji 0.10335  rastgele 0.10490  oran 1.01
+  q=0.01  yük 0.0075  kaçış enerji 0.10195  rastgele 0.10423  oran 1.02
+  q=0.02  yük 0.0162  kaçış enerji 0.09999  rastgele 0.10295  oran 1.03
+  q=0.05  yük 0.0356  kaçış enerji 0.08848  rastgele 0.09979  oran 1.13
+  q=0.1   yük 0.0680  kaçış enerji 0.07886  rastgele 0.09494  oran 1.2
+
+Ana ölçüt (q=%5, rastgele/enerji kaçış oranı, tohum başına): [1.13, 1.11, 1.13] -> kısmen (1-2 kat; kazancın bir kısmı yalnız bütçeden)
+outputs/dataset_23/trivial_baselines\trivial_baselines_C_ttl_yok.json
+
+real	0m20.438s
+user	0m0.015s
+sys	0m0.000s

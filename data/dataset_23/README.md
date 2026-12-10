@@ -407,3 +407,97 @@ FLOOD ve MIRAI'de mesafe tabanlı yöntemler (kNN, autoencoder, Mahalanobis) Tab
 **Etiket karışıklığı** (`label_noise/`): Örneklemde aynı özellik vektörünü paylaşan farklı etiketli satır payı %0,1. Karışıklık kendi ailesi içinde: RECON-PORTSCAN↔OSSCAN (%2–3), DOS↔DDOS UDP/TCP/SYN (%0,1–0,3, FLOOD'u tek aile yapma kararını destekliyor), MITM-ARPSPOOFING↔BENIGN (%0,1). Aileler arası karışıklık ihmal edilebilir; LOFO sonuçlarını etiket gürültüsü açıklamıyor.
 
 Zaman bölmesi adımı (`time`) bu veri setinde çalıştırılmadı: CICIoT2023'te satır zaman damgası yok.
+## Baz kurallar, sızıntı denetimi ve bootstrap aralıkları (09.12.2026)
+
+Edge-IIoTset için yazılan üç araç (`trivial_baselines.py`, `leakage_check.py`, `bootstrap_ci.py`; planlar ve ölçütler `data/dnn_edgeiiot/README.md`, 26.11.2026, sonuçlardan önce) aynı kurallarla CICIoT2023'e uygulandı. Uyarlama yalnızca girdiyle ilgili: `--dataset dataset_23` ile aileler kayıttan alınıyor (6 aile) ve tohum klasörlerindeki `_seedN` sonekli dosyalar bulunuyor. Kurallar ve eşikler değişmedi. Girdi: koşul C, tohumlar 42/1/2, TabM two_signal satır dosyaları. Ölçütler Edge planında "5 aile ortalaması" diye geçiyor; burada 6 aile ortalaması kullanıldı.
+
+| Denetim | Ana ölçüt | Tohum 42 / 1 / 2 | Sonuç | Edge-IIoTset |
+|---|---|---|---|---|
+| Baz kurallar | q=%5'te rastgele inceleme / enerji kaçış oranı ≥ 2 | 1,13 / 1,11 / 1,13 | **kısmen** | sağlandı (3,57 kat) |
+| Bootstrap %95 | q=%5'te (kontrolsüz − enerji) kaçış farkının alt ucu > 0 | 0,018 / 0,015 / 0,012 | **sağlandı** | sağlandı |
+| Sızıntı, ölçüt 1 | eşi olmayan bilinenlerde macro-F1 düşüşü ≤ 0,05 | 0,0002 / 0,0002 / 0,0002 | **sağlandı** | sağlandı |
+| Sızıntı, ölçüt 2 | eşi olmayan bilinmeyenlerde enerji/kontrolsüz kaçış ≤ 0,5 | 0,84 / 0,86 / 0,84 | **sağlanmadı** | sağlandı |
+
+**Baz kurallar** (`trivial_baselines/`):
+- Çoğunluk sınıfı macro-F1 0,10; TabM 0,66.
+- "Her şeye normal" kuralında sessiz kaçış %100.
+- Enerji kontrolü, aynı yükte rastgele seçilen normal trafiği incelemeye göre kaçışı q=%5'te 0,134'ten 0,119'a indiriyor (tohum 42). Yani kazancın büyük kısmı inceleme bütçesinden geliyor; enerji skorunun sıralama gücü yalnızca küçük bir ek getiriyor.
+- Oran q=%10'da 1,2–1,3'e çıkıyor.
+
+**Bootstrap** (`bootstrap_ci/`, B=2000):
+- Enerji kontrolünün kaçışı azalttığı istatistiksel olarak güvenilir, ama etki küçük: 6 aile ortalamasında 1,7–2,3 puan (ör. tohum 1: 0,138 → 0,118, aralık [0,015, 0,025]).
+- Tohumlar arası sapma (sd 0,017) bootstrap yarı genişliğinden (0,011) büyük. Belirsizliğin ana kaynağı model tohumu.
+- Aile başına bilinmeyen sayısı WEB'de 378, BRUTEFORCE'ta 202. Bu ailelerin aralıkları geniş (±0,05).
+
+**Sızıntı** (`leakage/`):
+- Koşul C'de (Time_To_Live çıkınca) test satırlarının yalnızca %0,06–0,25'inin eğitimde birebir eşi var. Eşsiz alt kümede sonuçlar tümüyle aynı (macro-F1 farkı 0,0002), yani sızıntı sonuçları şişirmiyor.
+- Ölçüt 2'nin tutmaması sızıntıdan kaynaklanmıyor. Aynı oran tüm satırlarda da 0,84 (0,119/0,141); bu, enerji kontrolünün bu veri setindeki zayıf etkisinin bir başka görünümü.
+- Eş bayrakları `leakage/twins_C_ttl_yok.npz` dosyasında (depoya girmiyor; veriyle 46 sn'de yeniden üretilir).
+
+**Bildiri için anlamı:**
+- Sessiz kaçışı asıl azaltan TabM'in anlaşmazlık alarmı (AUROC 0,92).
+- Enerji kontrolünün ek katkısı Edge-IIoTset'te belirgin (rastgeleden 3,6 kat iyi), CICIoT2023'te küçük (1,1 kat).
+- İki veri setinde aynı yönde ama farklı büyüklükte bir etki olarak raporlanmalı; "enerji kontrolü kaçışı yarıya indirir" genellemesi CICIoT2023 için geçerli değil.
+
+**Sıra notu (10.12.2026):** Bu bölümdeki üç denetim, README'ye ayrı bir plan yazılmadan çalıştırıldı. Ölçütler ve eşikler Edge-IIoTset'in sonuçlardan önce yazılan planından (26.11.2026) olduğu gibi alındı, CICIoT2023 sonuçlarına bakılarak değiştirilmedi. Tutmayan iki ölçüt (baz kurallar, sızıntı 2) "tutmadı" olarak yazıldı.
+
+**1,37 milyon tekrar ve sızıntı:** Tam satır tekrarları temizlikte atıldığı için, birebir eş yalnızca koşul C'de Time_To_Live çıkınca önceden farklı olan satırlar aynılaşınca oluşabiliyor. Ölçülen pay da bu yüzden küçük (%0,06–0,25).
+
+## Açıklama doğrulama (XAI-1) planı ve ölçütü (10.12.2026, sonuçlardan önce)
+
+Kod: `src/xai_faithfulness_dnn_edgeiiot.py --dataset dataset_23` (Edge-IIoTset'teki betik genelleştirildi; Edge davranışı aynı, yalnızca yeni bir alan ekleniyor). Çıktı: `outputs/dataset_23/xai_faithfulness/`.
+
+**Kurulum** (Edge ile aynı):
+- Koşul A (36 özellik), asıl deneyin satırları ve 80/20 bölmesi.
+- RF ve DT, resmi koşudaki ayarlı parametrelerle (`work/dataset_23/3ed30bf6/result_<model>_*.joblib`), kapalı küme.
+- SHAP TreeExplainer: sınıf başına 100 test satırı. LIME: sınıf başına 50 satır.
+- Referans önemler: drop-one ve permütasyon.
+- LIME kararlılığı: 30 satır, 3 tohum.
+- Koşular: DT, RF ve RF'de ayrıklaştırmasız LIME (drop-one ilk RF koşusundan alınır). Edge'deki "LIME 5000 örnek" koşusu yapılmayacak: Edge'de sonucu değiştirmedi ve RF'de SHAP tek başına ~45 dk sürüyor.
+
+**Ana ölçüt: bozma sınaması (Gamze'nin tarifi; Edge'de bu ölçüt yoktu, aynı betik onda da üretiyor):**
+- Her açıklanan satırda, açıklamanın en önemli k özelliği bozulur: değerleri rastgele bir eğitim satırınınkiyle değiştirilir.
+- Aynı satırda rastgele k özellik aynı değiştirme satırıyla bozulur. Rastgele seçim 5 kez tekrarlanır ve ortalanır.
+- Ölçülenler: tahmin edilen sınıfın olasılık düşüşü ve kararın değişme oranı.
+- **SHAP için ölçüt:** k = 3'te, RF'de ve DT'de olasılık düşüşü rastgeleden büyük, eşleştirilmiş tek yönlü Wilcoxon p < 0,01, karar değişme oranı da rastgeleden yüksek. İki modelde tutarsa "sağlandı", birinde tutarsa "kısmen", hiçbirinde tutmazsa "tutmadı".
+- **LIME için:** aynı sınama yapılır, sonuç tamamlayıcı olarak raporlanır.
+- k = 1 ve k = 5 yalnızca betimleyici.
+
+**Betimleyici karşılaştırma (eşik yok):** Edge tablosundaki satırlar: SHAP ~ permütasyon / drop-one Spearman, LIME ~ permütasyon, SHAP ~ LIME, LIME kararlılığı.
+
+## Açıklama doğrulama (XAI-1) sonuçları (10.12.2026)
+
+Plan ve ölçüt yukarıdaki bölümde, koşulardan önce yazıldı. Koşular: DT (5,6 dk), RF (98 dk), RF ayrıklaştırmasız LIME (29 dk). Çıktılar: `outputs/dataset_23/xai_faithfulness/faithfulness_{DT_A_tam,RF_A_tam,RF_A_tam_nodisc}.json`, model başına şekiller ve özet şekil `fig_xai_faithfulness_summary_dataset_23_RF_DT.png`. Koşul A'da test macro-F1: RF 0,7056, DT 0,6436.
+
+**Ana ölçüt: bozma sınaması, k = 3, SHAP**
+
+| Model | Olasılık düşüşü (en önemli 3 / rastgele 3) | Karar değişme oranı (en önemli / rastgele) | Wilcoxon p (tek yönlü) |
+|---|---|---|---|
+| RF | 0,499 / 0,100 | 0,644 / 0,103 | 1,4e-124 |
+| DT | 0,748 / 0,187 | 0,781 / 0,201 | 3,7e-104 |
+
+**Sonuç: sağlandı.** İki modelde de SHAP'ın en önemli 3 özelliğini bozmak kararı rastgele 3 özellikten çok daha fazla değiştiriyor. Bu durum k = 1 ve k = 5'te de aynı. Örneğin RF'de k = 1'de olasılık düşüşü 0,300'e karşı 0,039, k = 5'te 0,573'e karşı 0,168.
+
+**LIME (tamamlayıcı, k = 3):**
+- RF, ayrıklaştırmalı: düşüş 0,296'ya karşı 0,108; karar değişme oranı 0,335'e karşı 0,118; p = 3,8e-30.
+- RF, ayrıklaştırmasız: düşüş 0,351'e karşı 0,108; karar değişme oranı 0,408'e karşı 0,118; p = 2,0e-45.
+- DT: düşüş 0,285'e karşı 0,194; karar değişme oranı 0,315'e karşı 0,213; p = 6,8e-4.
+- LIME de rastgeleden iyi, ama farkı SHAP'tan belirgin biçimde küçük.
+- DT'de bağsız satırların yalnızca %44'ünde en önemli özellikleri bozmak daha çok zarar veriyor. Wilcoxon anlamlılığı fark büyüklüğünden geliyor; DT'de LIME açıklaması satır düzeyinde zayıf.
+
+**Betimleyici karşılaştırma (Spearman, 36 özellik):**
+
+| | RF | DT |
+|---|---|---|
+| SHAP ~ permütasyon | 0,918 | 0,963 |
+| SHAP ~ drop-one | 0,297 | 0,174 |
+| LIME ~ permütasyon | 0,202 (ayrıklaştırmasız 0,860) | −0,072 |
+| SHAP ~ LIME | 0,244 (ayrıklaştırmasız 0,935) | −0,081 |
+| LIME kararlılığı, ilk 5 Jaccard ort. | 0,44 (ayrıklaştırmasız 0,77) | 0,31 |
+
+**Yorum:**
+- SHAP, modelin karar verirken kullandığı özellikleri doğru gösteriyor. Hem bozma sınaması hem permütasyon uyumu bunu destekliyor.
+- Drop-one ile uyumun düşük olması beklenen bir durum. Bir özellik çıkarılıp model yeniden eğitilince, ilişkili özellikler (AVG, Tot sum, Max, Min, Std gibi boyut istatistikleri) onun yerini alıyor. Bu yüzden drop-one değerleri küçük (en büyüğü 0,02) ve sıralaması gürültülü.
+- LIME'ın varsayılan ayrıklaştırması RF'de sıralamayı bozuyor. Ayrıklaştırma kapatılınca LIME, SHAP ve permütasyonla uyumlu hale geliyor ve daha kararlı oluyor.
+- DT'de LIME ayrıklaştırmalı haliyle güvenilir değil; DT için ayrıklaştırmasız koşu yapılmadı.
+- Bildiride açıklamalar için SHAP kullanılmalı. LIME ancak ayrıklaştırmasız ayarla ve tamamlayıcı olarak verilmeli.

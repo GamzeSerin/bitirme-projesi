@@ -1,0 +1,48 @@
+5 dosya okunuyor: ['Merged01.csv', 'Merged02.csv', 'Merged03.csv', 'Merged04.csv', 'Merged05.csv']
+FLOOD: eşi olan test satırı 0.062% (91/147629)
+MIRAI: eşi olan test satırı 0.242% (358/147629)
+RECON: eşi olan test satırı 0.200% (295/147629)
+SPOOFING: eşi olan test satırı 0.236% (349/147629)
+WEB: eşi olan test satırı 0.245% (362/147629)
+BRUTEFORCE: eşi olan test satırı 0.245% (362/147629)
+
+=== tohum 42
+  all      {'macro_f1': 0.6663, 'silent_alarm_only': 0.14122, 'silent_energy_q05': 0.11871, 'guard_load_q05': 0.03581}
+  twin     {'macro_f1': 0.61843, 'silent_alarm_only': 0.75, 'silent_energy_q05': 0.75, 'guard_load_q05': 0.0}
+  no_twin  {'macro_f1': 0.66612, 'silent_alarm_only': 0.14117, 'silent_energy_q05': 0.11865, 'guard_load_q05': 0.03584}
+  FLOOD      eş payı {'known': 0.00182, 'unknown': 0.0, 'benign': 0.00088}  aynı kategori 0.91209  eşsiz: bilinmeyen 97528, kaçan 0->0
+  MIRAI      eş payı {'known': 0.0029, 'unknown': 0.0, 'benign': 0.00088}  aynı kategori 0.7933  eşsiz: bilinmeyen 24000, kaçan 0->0
+  RECON      eş payı {'known': 0.00214, 'unknown': 0.00019, 'benign': 0.00088}  aynı kategori 0.75427  eşsiz: bilinmeyen 10441, kaçan 3203->2592
+  SPOOFING   eş payı {'known': 0.00247, 'unknown': 0.00028, 'benign': 0.0005}  aynı kategori 0.80403  eşsiz: bilinmeyen 7076, kaçan 812->721
+  WEB        eş payı {'known': 0.00246, 'unknown': 0.0, 'benign': 0.00088}  aynı kategori 0.79558  eşsiz: bilinmeyen 378, kaçan 86->75
+  BRUTEFORCE eş payı {'known': 0.00246, 'unknown': 0.0, 'benign': 0.00088}  aynı kategori 0.79558  eşsiz: bilinmeyen 202, kaçan 40->33
+
+=== tohum 1
+  all      {'macro_f1': 0.66447, 'silent_alarm_only': 0.13781, 'silent_energy_q05': 0.11798, 'guard_load_q05': 0.0366}
+  twin     {'macro_f1': 0.61537, 'silent_alarm_only': 0.75, 'silent_energy_q05': 0.75, 'guard_load_q05': 0.0}
+  no_twin  {'macro_f1': 0.66427, 'silent_alarm_only': 0.13776, 'silent_energy_q05': 0.11793, 'guard_load_q05': 0.03664}
+  FLOOD      eş payı {'known': 0.00182, 'unknown': 0.0, 'benign': 0.00088}  aynı kategori 0.91209  eşsiz: bilinmeyen 97528, kaçan 3->2
+  MIRAI      eş payı {'known': 0.0029, 'unknown': 0.0, 'benign': 0.00088}  aynı kategori 0.7933  eşsiz: bilinmeyen 24000, kaçan 0->0
+  RECON      eş payı {'known': 0.00214, 'unknown': 0.00019, 'benign': 0.00088}  aynı kategori 0.75427  eşsiz: bilinmeyen 10441, kaçan 2701->2340
+  SPOOFING   eş payı {'known': 0.00247, 'unknown': 0.00028, 'benign': 0.0005}  aynı kategori 0.80403  eşsiz: bilinmeyen 7076, kaçan 1038->964
+  WEB        eş payı {'known': 0.00246, 'unknown': 0.0, 'benign': 0.00088}  aynı kategori 0.79558  eşsiz: bilinmeyen 378, kaçan 75->62
+  BRUTEFORCE eş payı {'known': 0.00246, 'unknown': 0.0, 'benign': 0.00088}  aynı kategori 0.79558  eşsiz: bilinmeyen 202, kaçan 45->37
+
+=== tohum 2
+  all      {'macro_f1': 0.66447, 'silent_alarm_only': 0.10541, 'silent_energy_q05': 0.08848, 'guard_load_q05': 0.03563}
+  twin     {'macro_f1': 0.61842, 'silent_alarm_only': 0.75, 'silent_energy_q05': 0.75, 'guard_load_q05': 0.0}
+  no_twin  {'macro_f1': 0.66428, 'silent_alarm_only': 0.10535, 'silent_energy_q05': 0.08842, 'guard_load_q05': 0.03565}
+  FLOOD      eş payı {'known': 0.00182, 'unknown': 0.0, 'benign': 0.00088}  aynı kategori 0.91209  eşsiz: bilinmeyen 97528, kaçan 0->0
+  MIRAI      eş payı {'known': 0.0029, 'unknown': 0.0, 'benign': 0.00088}  aynı kategori 0.7933  eşsiz: bilinmeyen 24000, kaçan 0->0
+  RECON      eş payı {'known': 0.00214, 'unknown': 0.00019, 'benign': 0.00088}  aynı kategori 0.75427  eşsiz: bilinmeyen 10441, kaçan 1488->1254
+  SPOOFING   eş payı {'known': 0.00247, 'unknown': 0.00028, 'benign': 0.0005}  aynı kategori 0.80403  eşsiz: bilinmeyen 7076, kaçan 774->665
+  WEB        eş payı {'known': 0.00246, 'unknown': 0.0, 'benign': 0.00088}  aynı kategori 0.79558  eşsiz: bilinmeyen 378, kaçan 67->56
+  BRUTEFORCE eş payı {'known': 0.00246, 'unknown': 0.0, 'benign': 0.00088}  aynı kategori 0.79558  eşsiz: bilinmeyen 202, kaçan 41->34
+
+Ölçüt 1 (macro-F1 düşüşü <= 0,05): [0.0002, 0.0002, 0.0002] -> sağlandı
+Ölçüt 2 (eşsizde enerji/kontrolsüz <= 0,5): [0.84, 0.856, 0.839] -> sağlanmadı
+outputs/dataset_23/leakage\leakage_C_ttl_yok.json
+
+real	0m46.002s
+user	0m0.000s
+sys	0m0.015s

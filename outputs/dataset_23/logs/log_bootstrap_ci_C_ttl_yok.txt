@@ -1,0 +1,41 @@
+
+=== tohum 42: kontrolsüz kaçış {'est': 0.14122, 'ci95': [0.12895, 0.15299]}
+  q=0.01: enerji {'est': 0.13745, 'ci95': [0.12532, 0.14899]}  fark {'est': 0.00378, 'ci95': [0.0023, 0.0059]}  yük {'est': 0.00725, 'ci95': [0.0065, 0.008]}
+  q=0.05: enerji {'est': 0.11871, 'ci95': [0.10745, 0.12971]}  fark {'est': 0.02252, 'ci95': [0.01776, 0.02757]}  yük {'est': 0.03581, 'ci95': [0.03412, 0.03754]}
+  q=0.1: enerji {'est': 0.09591, 'ci95': [0.08609, 0.10607]}  fark {'est': 0.04532, 'ci95': [0.03882, 0.05241]}  yük {'est': 0.07233, 'ci95': [0.06996, 0.07454]}
+  FLOOD      bilinen  50101 bilinmeyen  97528 normal  8000 kaçan(kontrolsüz)     0 kaçan(q=5)    0  enerji {'est': 0.0, 'ci95': [0.0, 0.0]}  yük {'est': 0.03875, 'ci95': [0.03462, 0.043]}
+  MIRAI      bilinen 123629 bilinmeyen  24000 normal  8000 kaçan(kontrolsüz)     0 kaçan(q=5)    0  enerji {'est': 0.0, 'ci95': [0.0, 0.0]}  yük {'est': 0.03662, 'ci95': [0.0325, 0.04075]}
+  RECON      bilinen 137186 bilinmeyen  10443 normal  8000 kaçan(kontrolsüz)  3204 kaçan(q=5) 2593  enerji {'est': 0.2483, 'ci95': [0.23997, 0.25615]}  yük {'est': 0.03525, 'ci95': [0.0315, 0.03938]}
+  SPOOFING   bilinen 140551 bilinmeyen   7078 normal  8000 kaçan(kontrolsüz)   814 kaçan(q=5)  723  enerji {'est': 0.10215, 'ci95': [0.09522, 0.10949]}  yük {'est': 0.0325, 'ci95': [0.02863, 0.0365]}
+  WEB        bilinen 147251 bilinmeyen    378 normal  8000 kaçan(kontrolsüz)    86 kaçan(q=5)   75  enerji {'est': 0.19841, 'ci95': [0.15873, 0.2381]}  yük {'est': 0.03787, 'ci95': [0.03363, 0.042]}
+  BRUTEFORCE bilinen 147427 bilinmeyen    202 normal  8000 kaçan(kontrolsüz)    40 kaçan(q=5)   33  enerji {'est': 0.16337, 'ci95': [0.11386, 0.21782]}  yük {'est': 0.03388, 'ci95': [0.02987, 0.03775]}
+
+=== tohum 1: kontrolsüz kaçış {'est': 0.13781, 'ci95': [0.12597, 0.14959]}
+  q=0.01: enerji {'est': 0.13248, 'ci95': [0.12076, 0.14404]}  fark {'est': 0.00533, 'ci95': [0.00244, 0.00875]}  yük {'est': 0.00708, 'ci95': [0.00629, 0.00783]}
+  q=0.05: enerji {'est': 0.11798, 'ci95': [0.10697, 0.129]}  fark {'est': 0.01984, 'ci95': [0.01493, 0.02514]}  yük {'est': 0.0366, 'ci95': [0.03487, 0.03827]}
+  q=0.1: enerji {'est': 0.10235, 'ci95': [0.09219, 0.11291]}  fark {'est': 0.03546, 'ci95': [0.02903, 0.04214]}  yük {'est': 0.06979, 'ci95': [0.0675, 0.07196]}
+  FLOOD      bilinen  50101 bilinmeyen  97528 normal  8000 kaçan(kontrolsüz)     3 kaçan(q=5)    2  enerji {'est': 2e-05, 'ci95': [0.0, 5e-05]}  yük {'est': 0.03725, 'ci95': [0.03325, 0.04138]}
+  MIRAI      bilinen 123629 bilinmeyen  24000 normal  8000 kaçan(kontrolsüz)     0 kaçan(q=5)    0  enerji {'est': 0.0, 'ci95': [0.0, 0.0]}  yük {'est': 0.0345, 'ci95': [0.03075, 0.03837]}
+  RECON      bilinen 137186 bilinmeyen  10443 normal  8000 kaçan(kontrolsüz)  2702 kaçan(q=5) 2341  enerji {'est': 0.22417, 'ci95': [0.21622, 0.23183]}  yük {'est': 0.03537, 'ci95': [0.03125, 0.03938]}
+  SPOOFING   bilinen 140551 bilinmeyen   7078 normal  8000 kaçan(kontrolsüz)  1040 kaçan(q=5)  966  enerji {'est': 0.13648, 'ci95': [0.12857, 0.14453]}  yük {'est': 0.03225, 'ci95': [0.02838, 0.03625]}
+  WEB        bilinen 147251 bilinmeyen    378 normal  8000 kaçan(kontrolsüz)    75 kaçan(q=5)   62  enerji {'est': 0.16402, 'ci95': [0.12698, 0.20106]}  yük {'est': 0.0385, 'ci95': [0.0345, 0.04288]}
+  BRUTEFORCE bilinen 147427 bilinmeyen    202 normal  8000 kaçan(kontrolsüz)    45 kaçan(q=5)   37  enerji {'est': 0.18317, 'ci95': [0.12871, 0.23762]}  yük {'est': 0.04175, 'ci95': [0.03762, 0.04613]}
+
+=== tohum 2: kontrolsüz kaçış {'est': 0.10541, 'ci95': [0.09424, 0.1169]}
+  q=0.01: enerji {'est': 0.10195, 'ci95': [0.09119, 0.11343]}  fark {'est': 0.00346, 'ci95': [0.00197, 0.00538]}  yük {'est': 0.00752, 'ci95': [0.00679, 0.00829]}
+  q=0.05: enerji {'est': 0.08848, 'ci95': [0.07846, 0.09929]}  fark {'est': 0.01693, 'ci95': [0.01196, 0.02244]}  yük {'est': 0.03563, 'ci95': [0.03398, 0.03733]}
+  q=0.1: enerji {'est': 0.07886, 'ci95': [0.06925, 0.08966]}  fark {'est': 0.02655, 'ci95': [0.0203, 0.03316]}  yük {'est': 0.06796, 'ci95': [0.06567, 0.07035]}
+  FLOOD      bilinen  50101 bilinmeyen  97528 normal  8000 kaçan(kontrolsüz)     0 kaçan(q=5)    0  enerji {'est': 0.0, 'ci95': [0.0, 0.0]}  yük {'est': 0.0335, 'ci95': [0.02962, 0.03737]}
+  MIRAI      bilinen 123629 bilinmeyen  24000 normal  8000 kaçan(kontrolsüz)     0 kaçan(q=5)    0  enerji {'est': 0.0, 'ci95': [0.0, 0.0]}  yük {'est': 0.03525, 'ci95': [0.03138, 0.0395]}
+  RECON      bilinen 137186 bilinmeyen  10443 normal  8000 kaçan(kontrolsüz)  1489 kaçan(q=5) 1255  enerji {'est': 0.12018, 'ci95': [0.11405, 0.12669]}  yük {'est': 0.032, 'ci95': [0.028, 0.03587]}
+  SPOOFING   bilinen 140551 bilinmeyen   7078 normal  8000 kaçan(kontrolsüz)   776 kaçan(q=5)  667  enerji {'est': 0.09424, 'ci95': [0.0876, 0.10116]}  yük {'est': 0.03675, 'ci95': [0.03275, 0.041]}
+  WEB        bilinen 147251 bilinmeyen    378 normal  8000 kaçan(kontrolsüz)    67 kaçan(q=5)   56  enerji {'est': 0.14815, 'ci95': [0.11376, 0.18525]}  yük {'est': 0.0375, 'ci95': [0.03338, 0.04175]}
+  BRUTEFORCE bilinen 147427 bilinmeyen    202 normal  8000 kaçan(kontrolsüz)    41 kaçan(q=5)   34  enerji {'est': 0.16832, 'ci95': [0.11881, 0.21782]}  yük {'est': 0.03875, 'ci95': [0.0345, 0.04312]}
+
+tohum sd vs bootstrap yarı genişlik: {'0.01': {'silent_energy_seed_sd': 0.01922, 'silent_energy_boot_half_width_mean': 0.01153}, '0.05': {'silent_energy_seed_sd': 0.01725, 'silent_energy_boot_half_width_mean': 0.01085}, '0.1': {'silent_energy_seed_sd': 0.01214, 'silent_energy_boot_half_width_mean': 0.01018}}
+Ana ölçüt: farkın alt uçları [0.01776, 0.01493, 0.01196] -> sağlandı (her tohumda farkın %95 alt ucu > 0)
+outputs/dataset_23/bootstrap_ci\bootstrap_ci_C_ttl_yok.json
+
+real	0m3.756s
+user	0m0.015s
+sys	0m0.000s

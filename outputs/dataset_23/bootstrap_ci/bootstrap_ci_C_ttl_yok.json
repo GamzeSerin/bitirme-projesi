@@ -1,0 +1,2274 @@
+{
+  "dataset_id": "dataset_23",
+  "condition": "C_ttl_yok",
+  "guard": "tabm_energy",
+  "families": [
+    "FLOOD",
+    "MIRAI",
+    "RECON",
+    "SPOOFING",
+    "WEB",
+    "BRUTEFORCE"
+  ],
+  "plan": "data/dnn_edgeiiot/README.md, '#26' (26.11.2026, sonuçlardan önce)",
+  "seeds": {
+    "42": {
+      "families": {
+        "FLOOD": {
+          "n_known_test": 50101,
+          "n_unknown_test": 97528,
+          "n_benign_test": 8000,
+          "n_silent_alarm_only": 0,
+          "silent_alarm_only": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "q": {
+            "0.01": {
+              "n_silent_energy": 0,
+              "silent_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "guard_load": {
+                "est": 0.01175,
+                "ci95": [
+                  0.00937,
+                  0.01413
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.072,
+                "ci95": [
+                  0.0665,
+                  0.07775
+                ]
+              }
+            },
+            "0.05": {
+              "n_silent_energy": 0,
+              "silent_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "guard_load": {
+                "est": 0.03875,
+                "ci95": [
+                  0.03462,
+                  0.043
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.099,
+                "ci95": [
+                  0.09262,
+                  0.10575
+                ]
+              }
+            },
+            "0.1": {
+              "n_silent_energy": 0,
+              "silent_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "guard_load": {
+                "est": 0.08138,
+                "ci95": [
+                  0.07512,
+                  0.08725
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.14163,
+                "ci95": [
+                  0.13412,
+                  0.14913
+                ]
+              }
+            }
+          }
+        },
+        "MIRAI": {
+          "n_known_test": 123629,
+          "n_unknown_test": 24000,
+          "n_benign_test": 8000,
+          "n_silent_alarm_only": 0,
+          "silent_alarm_only": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "q": {
+            "0.01": {
+              "n_silent_energy": 0,
+              "silent_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "guard_load": {
+                "est": 0.00613,
+                "ci95": [
+                  0.00438,
+                  0.00788
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.18338,
+                "ci95": [
+                  0.17487,
+                  0.19162
+                ]
+              }
+            },
+            "0.05": {
+              "n_silent_energy": 0,
+              "silent_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "guard_load": {
+                "est": 0.03662,
+                "ci95": [
+                  0.0325,
+                  0.04075
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.21388,
+                "ci95": [
+                  0.20425,
+                  0.22263
+                ]
+              }
+            },
+            "0.1": {
+              "n_silent_energy": 0,
+              "silent_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "guard_load": {
+                "est": 0.07037,
+                "ci95": [
+                  0.06475,
+                  0.076
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.24763,
+                "ci95": [
+                  0.23788,
+                  0.25713
+                ]
+              }
+            }
+          }
+        },
+        "RECON": {
+          "n_known_test": 137186,
+          "n_unknown_test": 10443,
+          "n_benign_test": 8000,
+          "n_silent_alarm_only": 3204,
+          "silent_alarm_only": {
+            "est": 0.30681,
+            "ci95": [
+              0.29819,
+              0.31571
+            ]
+          },
+          "q": {
+            "0.01": {
+              "n_silent_energy": 3057,
+              "silent_energy": {
+                "est": 0.29273,
+                "ci95": [
+                  0.28411,
+                  0.30116
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.01408,
+                "ci95": [
+                  0.01178,
+                  0.01637
+                ]
+              },
+              "guard_load": {
+                "est": 0.00762,
+                "ci95": [
+                  0.00587,
+                  0.0095
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.17213,
+                "ci95": [
+                  0.16412,
+                  0.18025
+                ]
+              }
+            },
+            "0.05": {
+              "n_silent_energy": 2593,
+              "silent_energy": {
+                "est": 0.2483,
+                "ci95": [
+                  0.23997,
+                  0.25615
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.05851,
+                "ci95": [
+                  0.0541,
+                  0.06282
+                ]
+              },
+              "guard_load": {
+                "est": 0.03525,
+                "ci95": [
+                  0.0315,
+                  0.03938
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.19975,
+                "ci95": [
+                  0.191,
+                  0.20838
+                ]
+              }
+            },
+            "0.1": {
+              "n_silent_energy": 1961,
+              "silent_energy": {
+                "est": 0.18778,
+                "ci95": [
+                  0.1805,
+                  0.19515
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.11903,
+                "ci95": [
+                  0.11309,
+                  0.12516
+                ]
+              },
+              "guard_load": {
+                "est": 0.07412,
+                "ci95": [
+                  0.06838,
+                  0.07988
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.23863,
+                "ci95": [
+                  0.22925,
+                  0.248
+                ]
+              }
+            }
+          }
+        },
+        "SPOOFING": {
+          "n_known_test": 140551,
+          "n_unknown_test": 7078,
+          "n_benign_test": 8000,
+          "n_silent_alarm_only": 814,
+          "silent_alarm_only": {
+            "est": 0.115,
+            "ci95": [
+              0.10752,
+              0.12249
+            ]
+          },
+          "q": {
+            "0.01": {
+              "n_silent_energy": 807,
+              "silent_energy": {
+                "est": 0.11402,
+                "ci95": [
+                  0.10652,
+                  0.1215
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.00099,
+                "ci95": [
+                  0.00028,
+                  0.00184
+                ]
+              },
+              "guard_load": {
+                "est": 0.00387,
+                "ci95": [
+                  0.00263,
+                  0.00525
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.2325,
+                "ci95": [
+                  0.22287,
+                  0.2415
+                ]
+              }
+            },
+            "0.05": {
+              "n_silent_energy": 723,
+              "silent_energy": {
+                "est": 0.10215,
+                "ci95": [
+                  0.09522,
+                  0.10949
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.01286,
+                "ci95": [
+                  0.01031,
+                  0.01554
+                ]
+              },
+              "guard_load": {
+                "est": 0.0325,
+                "ci95": [
+                  0.02863,
+                  0.0365
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.26112,
+                "ci95": [
+                  0.25137,
+                  0.271
+                ]
+              }
+            },
+            "0.1": {
+              "n_silent_energy": 623,
+              "silent_energy": {
+                "est": 0.08802,
+                "ci95": [
+                  0.08152,
+                  0.0948
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.02699,
+                "ci95": [
+                  0.02303,
+                  0.03094
+                ]
+              },
+              "guard_load": {
+                "est": 0.06538,
+                "ci95": [
+                  0.06012,
+                  0.07063
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.294,
+                "ci95": [
+                  0.28362,
+                  0.304
+                ]
+              }
+            }
+          }
+        },
+        "WEB": {
+          "n_known_test": 147251,
+          "n_unknown_test": 378,
+          "n_benign_test": 8000,
+          "n_silent_alarm_only": 86,
+          "silent_alarm_only": {
+            "est": 0.22751,
+            "ci95": [
+              0.18519,
+              0.26984
+            ]
+          },
+          "q": {
+            "0.01": {
+              "n_silent_energy": 85,
+              "silent_energy": {
+                "est": 0.22487,
+                "ci95": [
+                  0.18254,
+                  0.26455
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.00265,
+                "ci95": [
+                  0.0,
+                  0.00794
+                ]
+              },
+              "guard_load": {
+                "est": 0.00575,
+                "ci95": [
+                  0.00425,
+                  0.00737
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.17213,
+                "ci95": [
+                  0.16362,
+                  0.18025
+                ]
+              }
+            },
+            "0.05": {
+              "n_silent_energy": 75,
+              "silent_energy": {
+                "est": 0.19841,
+                "ci95": [
+                  0.15873,
+                  0.2381
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.0291,
+                "ci95": [
+                  0.01323,
+                  0.04762
+                ]
+              },
+              "guard_load": {
+                "est": 0.03787,
+                "ci95": [
+                  0.03363,
+                  0.042
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.20425,
+                "ci95": [
+                  0.19525,
+                  0.213
+                ]
+              }
+            },
+            "0.1": {
+              "n_silent_energy": 59,
+              "silent_energy": {
+                "est": 0.15608,
+                "ci95": [
+                  0.11905,
+                  0.19319
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.07143,
+                "ci95": [
+                  0.04497,
+                  0.09788
+                ]
+              },
+              "guard_load": {
+                "est": 0.07362,
+                "ci95": [
+                  0.06812,
+                  0.07938
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.24,
+                "ci95": [
+                  0.23075,
+                  0.24963
+                ]
+              }
+            }
+          }
+        },
+        "BRUTEFORCE": {
+          "n_known_test": 147427,
+          "n_unknown_test": 202,
+          "n_benign_test": 8000,
+          "n_silent_alarm_only": 40,
+          "silent_alarm_only": {
+            "est": 0.19802,
+            "ci95": [
+              0.14356,
+              0.25248
+            ]
+          },
+          "q": {
+            "0.01": {
+              "n_silent_energy": 39,
+              "silent_energy": {
+                "est": 0.19307,
+                "ci95": [
+                  0.13861,
+                  0.25248
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.00495,
+                "ci95": [
+                  0.0,
+                  0.01485
+                ]
+              },
+              "guard_load": {
+                "est": 0.00838,
+                "ci95": [
+                  0.0065,
+                  0.01038
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.18213,
+                "ci95": [
+                  0.17375,
+                  0.19062
+                ]
+              }
+            },
+            "0.05": {
+              "n_silent_energy": 33,
+              "silent_energy": {
+                "est": 0.16337,
+                "ci95": [
+                  0.11386,
+                  0.21782
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.03465,
+                "ci95": [
+                  0.01485,
+                  0.05953
+                ]
+              },
+              "guard_load": {
+                "est": 0.03388,
+                "ci95": [
+                  0.02987,
+                  0.03775
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.20763,
+                "ci95": [
+                  0.199,
+                  0.21675
+                ]
+              }
+            },
+            "0.1": {
+              "n_silent_energy": 29,
+              "silent_energy": {
+                "est": 0.14356,
+                "ci95": [
+                  0.09406,
+                  0.19307
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.05446,
+                "ci95": [
+                  0.02475,
+                  0.08416
+                ]
+              },
+              "guard_load": {
+                "est": 0.06913,
+                "ci95": [
+                  0.06375,
+                  0.07487
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.24288,
+                "ci95": [
+                  0.2335,
+                  0.2525
+                ]
+              }
+            }
+          }
+        }
+      },
+      "mean_over_families": {
+        "silent_alarm_only": {
+          "est": 0.14122,
+          "ci95": [
+            0.12895,
+            0.15299
+          ]
+        },
+        "q": {
+          "0.01": {
+            "silent_energy": {
+              "est": 0.13745,
+              "ci95": [
+                0.12532,
+                0.14899
+              ]
+            },
+            "diff_alarm_only_minus_energy": {
+              "est": 0.00378,
+              "ci95": [
+                0.0023,
+                0.0059
+              ]
+            },
+            "guard_load": {
+              "est": 0.00725,
+              "ci95": [
+                0.0065,
+                0.008
+              ]
+            },
+            "ci95_half_width_silent_energy": 0.01183
+          },
+          "0.05": {
+            "silent_energy": {
+              "est": 0.11871,
+              "ci95": [
+                0.10745,
+                0.12971
+              ]
+            },
+            "diff_alarm_only_minus_energy": {
+              "est": 0.02252,
+              "ci95": [
+                0.01776,
+                0.02757
+              ]
+            },
+            "guard_load": {
+              "est": 0.03581,
+              "ci95": [
+                0.03412,
+                0.03754
+              ]
+            },
+            "ci95_half_width_silent_energy": 0.01113
+          },
+          "0.1": {
+            "silent_energy": {
+              "est": 0.09591,
+              "ci95": [
+                0.08609,
+                0.10607
+              ]
+            },
+            "diff_alarm_only_minus_energy": {
+              "est": 0.04532,
+              "ci95": [
+                0.03882,
+                0.05241
+              ]
+            },
+            "guard_load": {
+              "est": 0.07233,
+              "ci95": [
+                0.06996,
+                0.07454
+              ]
+            },
+            "ci95_half_width_silent_energy": 0.00999
+          }
+        }
+      }
+    },
+    "1": {
+      "families": {
+        "FLOOD": {
+          "n_known_test": 50101,
+          "n_unknown_test": 97528,
+          "n_benign_test": 8000,
+          "n_silent_alarm_only": 3,
+          "silent_alarm_only": {
+            "est": 3e-05,
+            "ci95": [
+              0.0,
+              7e-05
+            ]
+          },
+          "q": {
+            "0.01": {
+              "n_silent_energy": 3,
+              "silent_energy": {
+                "est": 3e-05,
+                "ci95": [
+                  0.0,
+                  7e-05
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "guard_load": {
+                "est": 0.009,
+                "ci95": [
+                  0.007,
+                  0.01112
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.07863,
+                "ci95": [
+                  0.073,
+                  0.0845
+                ]
+              }
+            },
+            "0.05": {
+              "n_silent_energy": 2,
+              "silent_energy": {
+                "est": 2e-05,
+                "ci95": [
+                  0.0,
+                  5e-05
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 1e-05,
+                "ci95": [
+                  0.0,
+                  3e-05
+                ]
+              },
+              "guard_load": {
+                "est": 0.03725,
+                "ci95": [
+                  0.03325,
+                  0.04138
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.10687,
+                "ci95": [
+                  0.10025,
+                  0.11363
+                ]
+              }
+            },
+            "0.1": {
+              "n_silent_energy": 2,
+              "silent_energy": {
+                "est": 2e-05,
+                "ci95": [
+                  0.0,
+                  5e-05
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 1e-05,
+                "ci95": [
+                  0.0,
+                  3e-05
+                ]
+              },
+              "guard_load": {
+                "est": 0.07075,
+                "ci95": [
+                  0.06538,
+                  0.07637
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.14037,
+                "ci95": [
+                  0.13325,
+                  0.14825
+                ]
+              }
+            }
+          }
+        },
+        "MIRAI": {
+          "n_known_test": 123629,
+          "n_unknown_test": 24000,
+          "n_benign_test": 8000,
+          "n_silent_alarm_only": 0,
+          "silent_alarm_only": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "q": {
+            "0.01": {
+              "n_silent_energy": 0,
+              "silent_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "guard_load": {
+                "est": 0.0085,
+                "ci95": [
+                  0.0065,
+                  0.0105
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.21813,
+                "ci95": [
+                  0.20887,
+                  0.22725
+                ]
+              }
+            },
+            "0.05": {
+              "n_silent_energy": 0,
+              "silent_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "guard_load": {
+                "est": 0.0345,
+                "ci95": [
+                  0.03075,
+                  0.03837
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.24413,
+                "ci95": [
+                  0.23462,
+                  0.25362
+                ]
+              }
+            },
+            "0.1": {
+              "n_silent_energy": 0,
+              "silent_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "guard_load": {
+                "est": 0.06875,
+                "ci95": [
+                  0.06325,
+                  0.074
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.27837,
+                "ci95": [
+                  0.26824,
+                  0.28775
+                ]
+              }
+            }
+          }
+        },
+        "RECON": {
+          "n_known_test": 137186,
+          "n_unknown_test": 10443,
+          "n_benign_test": 8000,
+          "n_silent_alarm_only": 2702,
+          "silent_alarm_only": {
+            "est": 0.25874,
+            "ci95": [
+              0.25031,
+              0.26697
+            ]
+          },
+          "q": {
+            "0.01": {
+              "n_silent_energy": 2625,
+              "silent_energy": {
+                "est": 0.25136,
+                "ci95": [
+                  0.24294,
+                  0.25951
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.00737,
+                "ci95": [
+                  0.00584,
+                  0.0091
+                ]
+              },
+              "guard_load": {
+                "est": 0.00737,
+                "ci95": [
+                  0.00562,
+                  0.00937
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.18912,
+                "ci95": [
+                  0.18087,
+                  0.19788
+                ]
+              }
+            },
+            "0.05": {
+              "n_silent_energy": 2341,
+              "silent_energy": {
+                "est": 0.22417,
+                "ci95": [
+                  0.21622,
+                  0.23183
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.03457,
+                "ci95": [
+                  0.03093,
+                  0.0384
+                ]
+              },
+              "guard_load": {
+                "est": 0.03537,
+                "ci95": [
+                  0.03125,
+                  0.03938
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.21713,
+                "ci95": [
+                  0.20837,
+                  0.226
+                ]
+              }
+            },
+            "0.1": {
+              "n_silent_energy": 2006,
+              "silent_energy": {
+                "est": 0.19209,
+                "ci95": [
+                  0.18452,
+                  0.19946
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.06665,
+                "ci95": [
+                  0.06186,
+                  0.07163
+                ]
+              },
+              "guard_load": {
+                "est": 0.06888,
+                "ci95": [
+                  0.06313,
+                  0.0745
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.25062,
+                "ci95": [
+                  0.241,
+                  0.26025
+                ]
+              }
+            }
+          }
+        },
+        "SPOOFING": {
+          "n_known_test": 140551,
+          "n_unknown_test": 7078,
+          "n_benign_test": 8000,
+          "n_silent_alarm_only": 1040,
+          "silent_alarm_only": {
+            "est": 0.14693,
+            "ci95": [
+              0.13846,
+              0.15527
+            ]
+          },
+          "q": {
+            "0.01": {
+              "n_silent_energy": 1027,
+              "silent_energy": {
+                "est": 0.1451,
+                "ci95": [
+                  0.13676,
+                  0.1533
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.00184,
+                "ci95": [
+                  0.00085,
+                  0.00297
+                ]
+              },
+              "guard_load": {
+                "est": 0.00662,
+                "ci95": [
+                  0.00487,
+                  0.00838
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.16687,
+                "ci95": [
+                  0.15887,
+                  0.17513
+                ]
+              }
+            },
+            "0.05": {
+              "n_silent_energy": 966,
+              "silent_energy": {
+                "est": 0.13648,
+                "ci95": [
+                  0.12857,
+                  0.14453
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.01045,
+                "ci95": [
+                  0.00819,
+                  0.01286
+                ]
+              },
+              "guard_load": {
+                "est": 0.03225,
+                "ci95": [
+                  0.02838,
+                  0.03625
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.1925,
+                "ci95": [
+                  0.18388,
+                  0.20125
+                ]
+              }
+            },
+            "0.1": {
+              "n_silent_energy": 892,
+              "silent_energy": {
+                "est": 0.12602,
+                "ci95": [
+                  0.11825,
+                  0.13394
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.02091,
+                "ci95": [
+                  0.01752,
+                  0.0243
+                ]
+              },
+              "guard_load": {
+                "est": 0.0705,
+                "ci95": [
+                  0.06513,
+                  0.07587
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.23075,
+                "ci95": [
+                  0.22175,
+                  0.24
+                ]
+              }
+            }
+          }
+        },
+        "WEB": {
+          "n_known_test": 147251,
+          "n_unknown_test": 378,
+          "n_benign_test": 8000,
+          "n_silent_alarm_only": 75,
+          "silent_alarm_only": {
+            "est": 0.19841,
+            "ci95": [
+              0.15608,
+              0.24074
+            ]
+          },
+          "q": {
+            "0.01": {
+              "n_silent_energy": 72,
+              "silent_energy": {
+                "est": 0.19048,
+                "ci95": [
+                  0.15079,
+                  0.2328
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.00794,
+                "ci95": [
+                  0.0,
+                  0.01852
+                ]
+              },
+              "guard_load": {
+                "est": 0.0055,
+                "ci95": [
+                  0.004,
+                  0.00725
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.124,
+                "ci95": [
+                  0.11675,
+                  0.13125
+                ]
+              }
+            },
+            "0.05": {
+              "n_silent_energy": 62,
+              "silent_energy": {
+                "est": 0.16402,
+                "ci95": [
+                  0.12698,
+                  0.20106
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.03439,
+                "ci95": [
+                  0.01587,
+                  0.05291
+                ]
+              },
+              "guard_load": {
+                "est": 0.0385,
+                "ci95": [
+                  0.0345,
+                  0.04288
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.157,
+                "ci95": [
+                  0.14875,
+                  0.165
+                ]
+              }
+            },
+            "0.1": {
+              "n_silent_energy": 52,
+              "silent_energy": {
+                "est": 0.13757,
+                "ci95": [
+                  0.10317,
+                  0.1746
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.06085,
+                "ci95": [
+                  0.03704,
+                  0.08466
+                ]
+              },
+              "guard_load": {
+                "est": 0.07325,
+                "ci95": [
+                  0.068,
+                  0.07888
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.19175,
+                "ci95": [
+                  0.18325,
+                  0.2005
+                ]
+              }
+            }
+          }
+        },
+        "BRUTEFORCE": {
+          "n_known_test": 147427,
+          "n_unknown_test": 202,
+          "n_benign_test": 8000,
+          "n_silent_alarm_only": 45,
+          "silent_alarm_only": {
+            "est": 0.22277,
+            "ci95": [
+              0.16832,
+              0.27723
+            ]
+          },
+          "q": {
+            "0.01": {
+              "n_silent_energy": 42,
+              "silent_energy": {
+                "est": 0.20792,
+                "ci95": [
+                  0.15347,
+                  0.26238
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.01485,
+                "ci95": [
+                  0.0,
+                  0.03465
+                ]
+              },
+              "guard_load": {
+                "est": 0.0055,
+                "ci95": [
+                  0.00387,
+                  0.00725
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.2075,
+                "ci95": [
+                  0.1985,
+                  0.21663
+                ]
+              }
+            },
+            "0.05": {
+              "n_silent_energy": 37,
+              "silent_energy": {
+                "est": 0.18317,
+                "ci95": [
+                  0.12871,
+                  0.23762
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.0396,
+                "ci95": [
+                  0.01485,
+                  0.06931
+                ]
+              },
+              "guard_load": {
+                "est": 0.04175,
+                "ci95": [
+                  0.03762,
+                  0.04613
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.24375,
+                "ci95": [
+                  0.23387,
+                  0.25338
+                ]
+              }
+            },
+            "0.1": {
+              "n_silent_energy": 32,
+              "silent_energy": {
+                "est": 0.15842,
+                "ci95": [
+                  0.10891,
+                  0.21287
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.06436,
+                "ci95": [
+                  0.03465,
+                  0.09901
+                ]
+              },
+              "guard_load": {
+                "est": 0.06663,
+                "ci95": [
+                  0.06125,
+                  0.07212
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.26863,
+                "ci95": [
+                  0.259,
+                  0.27837
+                ]
+              }
+            }
+          }
+        }
+      },
+      "mean_over_families": {
+        "silent_alarm_only": {
+          "est": 0.13781,
+          "ci95": [
+            0.12597,
+            0.14959
+          ]
+        },
+        "q": {
+          "0.01": {
+            "silent_energy": {
+              "est": 0.13248,
+              "ci95": [
+                0.12076,
+                0.14404
+              ]
+            },
+            "diff_alarm_only_minus_energy": {
+              "est": 0.00533,
+              "ci95": [
+                0.00244,
+                0.00875
+              ]
+            },
+            "guard_load": {
+              "est": 0.00708,
+              "ci95": [
+                0.00629,
+                0.00783
+              ]
+            },
+            "ci95_half_width_silent_energy": 0.01164
+          },
+          "0.05": {
+            "silent_energy": {
+              "est": 0.11798,
+              "ci95": [
+                0.10697,
+                0.129
+              ]
+            },
+            "diff_alarm_only_minus_energy": {
+              "est": 0.01984,
+              "ci95": [
+                0.01493,
+                0.02514
+              ]
+            },
+            "guard_load": {
+              "est": 0.0366,
+              "ci95": [
+                0.03487,
+                0.03827
+              ]
+            },
+            "ci95_half_width_silent_energy": 0.01101
+          },
+          "0.1": {
+            "silent_energy": {
+              "est": 0.10235,
+              "ci95": [
+                0.09219,
+                0.11291
+              ]
+            },
+            "diff_alarm_only_minus_energy": {
+              "est": 0.03546,
+              "ci95": [
+                0.02903,
+                0.04214
+              ]
+            },
+            "guard_load": {
+              "est": 0.06979,
+              "ci95": [
+                0.0675,
+                0.07196
+              ]
+            },
+            "ci95_half_width_silent_energy": 0.01036
+          }
+        }
+      }
+    },
+    "2": {
+      "families": {
+        "FLOOD": {
+          "n_known_test": 50101,
+          "n_unknown_test": 97528,
+          "n_benign_test": 8000,
+          "n_silent_alarm_only": 0,
+          "silent_alarm_only": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "q": {
+            "0.01": {
+              "n_silent_energy": 0,
+              "silent_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "guard_load": {
+                "est": 0.01025,
+                "ci95": [
+                  0.00813,
+                  0.01263
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.07425,
+                "ci95": [
+                  0.06863,
+                  0.08025
+                ]
+              }
+            },
+            "0.05": {
+              "n_silent_energy": 0,
+              "silent_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "guard_load": {
+                "est": 0.0335,
+                "ci95": [
+                  0.02962,
+                  0.03737
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.0975,
+                "ci95": [
+                  0.09137,
+                  0.10462
+                ]
+              }
+            },
+            "0.1": {
+              "n_silent_energy": 0,
+              "silent_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "guard_load": {
+                "est": 0.07237,
+                "ci95": [
+                  0.06688,
+                  0.078
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.13637,
+                "ci95": [
+                  0.12925,
+                  0.14425
+                ]
+              }
+            }
+          }
+        },
+        "MIRAI": {
+          "n_known_test": 123629,
+          "n_unknown_test": 24000,
+          "n_benign_test": 8000,
+          "n_silent_alarm_only": 0,
+          "silent_alarm_only": {
+            "est": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "q": {
+            "0.01": {
+              "n_silent_energy": 0,
+              "silent_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "guard_load": {
+                "est": 0.00487,
+                "ci95": [
+                  0.00337,
+                  0.0065
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.17012,
+                "ci95": [
+                  0.16212,
+                  0.17825
+                ]
+              }
+            },
+            "0.05": {
+              "n_silent_energy": 0,
+              "silent_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "guard_load": {
+                "est": 0.03525,
+                "ci95": [
+                  0.03138,
+                  0.0395
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.2005,
+                "ci95": [
+                  0.19187,
+                  0.20925
+                ]
+              }
+            },
+            "0.1": {
+              "n_silent_energy": 0,
+              "silent_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "guard_load": {
+                "est": 0.0685,
+                "ci95": [
+                  0.063,
+                  0.07462
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.23375,
+                "ci95": [
+                  0.22487,
+                  0.243
+                ]
+              }
+            }
+          }
+        },
+        "RECON": {
+          "n_known_test": 137186,
+          "n_unknown_test": 10443,
+          "n_benign_test": 8000,
+          "n_silent_alarm_only": 1489,
+          "silent_alarm_only": {
+            "est": 0.14258,
+            "ci95": [
+              0.13588,
+              0.14958
+            ]
+          },
+          "q": {
+            "0.01": {
+              "n_silent_energy": 1421,
+              "silent_energy": {
+                "est": 0.13607,
+                "ci95": [
+                  0.12956,
+                  0.14297
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.00651,
+                "ci95": [
+                  0.00508,
+                  0.00804
+                ]
+              },
+              "guard_load": {
+                "est": 0.0085,
+                "ci95": [
+                  0.0065,
+                  0.01075
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.287,
+                "ci95": [
+                  0.27737,
+                  0.2965
+                ]
+              }
+            },
+            "0.05": {
+              "n_silent_energy": 1255,
+              "silent_energy": {
+                "est": 0.12018,
+                "ci95": [
+                  0.11405,
+                  0.12669
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.02241,
+                "ci95": [
+                  0.01963,
+                  0.02528
+                ]
+              },
+              "guard_load": {
+                "est": 0.032,
+                "ci95": [
+                  0.028,
+                  0.03587
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.3105,
+                "ci95": [
+                  0.30062,
+                  0.32
+                ]
+              }
+            },
+            "0.1": {
+              "n_silent_energy": 1074,
+              "silent_energy": {
+                "est": 0.10284,
+                "ci95": [
+                  0.0971,
+                  0.10878
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.03974,
+                "ci95": [
+                  0.0361,
+                  0.04357
+                ]
+              },
+              "guard_load": {
+                "est": 0.06275,
+                "ci95": [
+                  0.0575,
+                  0.068
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.34125,
+                "ci95": [
+                  0.331,
+                  0.35088
+                ]
+              }
+            }
+          }
+        },
+        "SPOOFING": {
+          "n_known_test": 140551,
+          "n_unknown_test": 7078,
+          "n_benign_test": 8000,
+          "n_silent_alarm_only": 776,
+          "silent_alarm_only": {
+            "est": 0.10964,
+            "ci95": [
+              0.10257,
+              0.11698
+            ]
+          },
+          "q": {
+            "0.01": {
+              "n_silent_energy": 750,
+              "silent_energy": {
+                "est": 0.10596,
+                "ci95": [
+                  0.09904,
+                  0.11331
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.00367,
+                "ci95": [
+                  0.0024,
+                  0.00509
+                ]
+              },
+              "guard_load": {
+                "est": 0.006,
+                "ci95": [
+                  0.00438,
+                  0.00775
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.2075,
+                "ci95": [
+                  0.19825,
+                  0.21625
+                ]
+              }
+            },
+            "0.05": {
+              "n_silent_energy": 667,
+              "silent_energy": {
+                "est": 0.09424,
+                "ci95": [
+                  0.0876,
+                  0.10116
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.0154,
+                "ci95": [
+                  0.01257,
+                  0.01851
+                ]
+              },
+              "guard_load": {
+                "est": 0.03675,
+                "ci95": [
+                  0.03275,
+                  0.041
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.23825,
+                "ci95": [
+                  0.22862,
+                  0.24738
+                ]
+              }
+            },
+            "0.1": {
+              "n_silent_energy": 615,
+              "silent_energy": {
+                "est": 0.08689,
+                "ci95": [
+                  0.08039,
+                  0.09367
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.02275,
+                "ci95": [
+                  0.01935,
+                  0.02642
+                ]
+              },
+              "guard_load": {
+                "est": 0.05887,
+                "ci95": [
+                  0.05387,
+                  0.06425
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.26038,
+                "ci95": [
+                  0.25075,
+                  0.26975
+                ]
+              }
+            }
+          }
+        },
+        "WEB": {
+          "n_known_test": 147251,
+          "n_unknown_test": 378,
+          "n_benign_test": 8000,
+          "n_silent_alarm_only": 67,
+          "silent_alarm_only": {
+            "est": 0.17725,
+            "ci95": [
+              0.14021,
+              0.21693
+            ]
+          },
+          "q": {
+            "0.01": {
+              "n_silent_energy": 63,
+              "silent_energy": {
+                "est": 0.16667,
+                "ci95": [
+                  0.13228,
+                  0.20635
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.01058,
+                "ci95": [
+                  0.00265,
+                  0.02116
+                ]
+              },
+              "guard_load": {
+                "est": 0.00737,
+                "ci95": [
+                  0.00562,
+                  0.00925
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.23525,
+                "ci95": [
+                  0.22625,
+                  0.24513
+                ]
+              }
+            },
+            "0.05": {
+              "n_silent_energy": 56,
+              "silent_energy": {
+                "est": 0.14815,
+                "ci95": [
+                  0.11376,
+                  0.18525
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.0291,
+                "ci95": [
+                  0.01323,
+                  0.04762
+                ]
+              },
+              "guard_load": {
+                "est": 0.0375,
+                "ci95": [
+                  0.03338,
+                  0.04175
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.26538,
+                "ci95": [
+                  0.256,
+                  0.27537
+                ]
+              }
+            },
+            "0.1": {
+              "n_silent_energy": 51,
+              "silent_energy": {
+                "est": 0.13492,
+                "ci95": [
+                  0.10317,
+                  0.16938
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.04233,
+                "ci95": [
+                  0.02381,
+                  0.06349
+                ]
+              },
+              "guard_load": {
+                "est": 0.06863,
+                "ci95": [
+                  0.06313,
+                  0.07425
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.2965,
+                "ci95": [
+                  0.28637,
+                  0.30663
+                ]
+              }
+            }
+          }
+        },
+        "BRUTEFORCE": {
+          "n_known_test": 147427,
+          "n_unknown_test": 202,
+          "n_benign_test": 8000,
+          "n_silent_alarm_only": 41,
+          "silent_alarm_only": {
+            "est": 0.20297,
+            "ci95": [
+              0.14851,
+              0.25743
+            ]
+          },
+          "q": {
+            "0.01": {
+              "n_silent_energy": 41,
+              "silent_energy": {
+                "est": 0.20297,
+                "ci95": [
+                  0.14851,
+                  0.25743
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "guard_load": {
+                "est": 0.00813,
+                "ci95": [
+                  0.00625,
+                  0.01
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.183,
+                "ci95": [
+                  0.17475,
+                  0.19112
+                ]
+              }
+            },
+            "0.05": {
+              "n_silent_energy": 34,
+              "silent_energy": {
+                "est": 0.16832,
+                "ci95": [
+                  0.11881,
+                  0.21782
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.03465,
+                "ci95": [
+                  0.0099,
+                  0.06436
+                ]
+              },
+              "guard_load": {
+                "est": 0.03875,
+                "ci95": [
+                  0.0345,
+                  0.04312
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.21363,
+                "ci95": [
+                  0.20463,
+                  0.2225
+                ]
+              }
+            },
+            "0.1": {
+              "n_silent_energy": 30,
+              "silent_energy": {
+                "est": 0.14851,
+                "ci95": [
+                  0.09901,
+                  0.19802
+                ]
+              },
+              "diff_alarm_only_minus_energy": {
+                "est": 0.05446,
+                "ci95": [
+                  0.02475,
+                  0.08911
+                ]
+              },
+              "guard_load": {
+                "est": 0.07662,
+                "ci95": [
+                  0.071,
+                  0.08238
+                ]
+              },
+              "total_benign_load": {
+                "est": 0.2515,
+                "ci95": [
+                  0.242,
+                  0.26088
+                ]
+              }
+            }
+          }
+        }
+      },
+      "mean_over_families": {
+        "silent_alarm_only": {
+          "est": 0.10541,
+          "ci95": [
+            0.09424,
+            0.1169
+          ]
+        },
+        "q": {
+          "0.01": {
+            "silent_energy": {
+              "est": 0.10195,
+              "ci95": [
+                0.09119,
+                0.11343
+              ]
+            },
+            "diff_alarm_only_minus_energy": {
+              "est": 0.00346,
+              "ci95": [
+                0.00197,
+                0.00538
+              ]
+            },
+            "guard_load": {
+              "est": 0.00752,
+              "ci95": [
+                0.00679,
+                0.00829
+              ]
+            },
+            "ci95_half_width_silent_energy": 0.01112
+          },
+          "0.05": {
+            "silent_energy": {
+              "est": 0.08848,
+              "ci95": [
+                0.07846,
+                0.09929
+              ]
+            },
+            "diff_alarm_only_minus_energy": {
+              "est": 0.01693,
+              "ci95": [
+                0.01196,
+                0.02244
+              ]
+            },
+            "guard_load": {
+              "est": 0.03563,
+              "ci95": [
+                0.03398,
+                0.03733
+              ]
+            },
+            "ci95_half_width_silent_energy": 0.01041
+          },
+          "0.1": {
+            "silent_energy": {
+              "est": 0.07886,
+              "ci95": [
+                0.06925,
+                0.08966
+              ]
+            },
+            "diff_alarm_only_minus_energy": {
+              "est": 0.02655,
+              "ci95": [
+                0.0203,
+                0.03316
+              ]
+            },
+            "guard_load": {
+              "est": 0.06796,
+              "ci95": [
+                0.06567,
+                0.07035
+              ]
+            },
+            "ci95_half_width_silent_energy": 0.0102
+          }
+        }
+      }
+    }
+  },
+  "seed_vs_bootstrap": {
+    "0.01": {
+      "silent_energy_seed_sd": 0.01922,
+      "silent_energy_boot_half_width_mean": 0.01153
+    },
+    "0.05": {
+      "silent_energy_seed_sd": 0.01725,
+      "silent_energy_boot_half_width_mean": 0.01085
+    },
+    "0.1": {
+      "silent_energy_seed_sd": 0.01214,
+      "silent_energy_boot_half_width_mean": 0.01018
+    }
+  },
+  "criterion_q": 0.05,
+  "criterion_diff_ci_low": [
+    0.01776,
+    0.01493,
+    0.01196
+  ],
+  "verdict": "sağlandı (her tohumda farkın %95 alt ucu > 0)",
+  "settings": {
+    "dataset": "dataset_23",
+    "runs": [
+      "outputs/dataset_23/two_signal",
+      "outputs/dataset_23/two_signal/s1",
+      "outputs/dataset_23/two_signal/s2"
+    ],
+    "condition": "C_ttl_yok",
+    "out_dir": "outputs/dataset_23/bootstrap_ci",
+    "B": 2000
+  },
+  "runtime": {
+    "python": "3.14.8",
+    "os": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "cpu_count": 16,
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "in_colab": false,
+    "in_kaggle": false,
+    "libraries": {
+      "numpy": "2.5.4",
+      "pandas": "3.0.6",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "xgboost": "3.4.1",
+      "lightgbm": "4.7.0",
+      "shap": "0.54.1",
+      "torch": "2.11.0+cu128",
+      "tabm": "0.0.3"
+    }
+  }
+}

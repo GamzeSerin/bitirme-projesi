@@ -1,0 +1,40 @@
+5 dosya okunuyor: ['Merged01.csv', 'Merged02.csv', 'Merged03.csv', 'Merged04.csv', 'Merged05.csv']
+Örneklem: 738144 satır, 36 özellik, 8 kategori (A_tam_nodisc)
+RF test macro-F1 = 0.7056
+Drop-one önceki çalıştırmadan alındı: outputs/dataset_23/xai_faithfulness/faithfulness_RF_A_tam.json
+Permütasyon önemi tamam
+SHAP tamam (800 satır)
+LIME tamam (400 satır, 12 s)
+LIME kararlılığı: {'rows': 24, 'seeds': [0, 1, 2], 'num_samples': 1000, 'top5_jaccard_mean': 0.768, 'top5_jaccard_min': 0.429, 'weight_spearman_mean': 0.641}
+  bozma SHAP k=1: olasılık düşüşü 0.3002 / rastgele 0.039  karar değişti 0.3425 / 0.0435  p=2.5221927855853402e-107
+  bozma SHAP k=3: olasılık düşüşü 0.4992 / rastgele 0.0998  karar değişti 0.6438 / 0.1025  p=1.4495605366523357e-124
+  bozma SHAP k=5: olasılık düşüşü 0.5734 / rastgele 0.1682  karar değişti 0.7662 / 0.1817  p=6.703006805625591e-127
+  bozma LIME k=1: olasılık düşüşü 0.1613 / rastgele 0.037  karar değişti 0.1675 / 0.041  p=4.124733628613595e-15
+  bozma LIME k=3: olasılık düşüşü 0.3508 / rastgele 0.1076  karar değişti 0.4075 / 0.1175  p=1.9614005686133387e-45
+  bozma LIME k=5: olasılık düşüşü 0.4574 / rastgele 0.1584  karar değişti 0.59 / 0.162  p=1.4114495596840504e-55
+
+İlk 5 özellik:
+  Drop-one     ['Min', 'SSH', 'Max', 'HTTPS', 'Time_To_Live']
+  Permütasyon  ['Tot sum', 'AVG', 'HTTPS', 'Max', 'Std']
+  SHAP         ['Tot sum', 'AVG', 'ack_flag_number', 'IAT', 'Max']
+  LIME         ['Tot sum', 'Min', 'ack_count', 'AVG', 'SSH']
+
+Sıra uyumu (Spearman | Kendall | ilk-5 Jaccard | ilk-10 Jaccard):
+  Drop-one ~ Permütasyon       +0.341 | +0.251 | 0.25 | 0.43
+  Drop-one ~ SHAP              +0.297 | +0.208 | 0.11 | 0.33
+  Drop-one ~ LIME              +0.272 | +0.199 | 0.25 | 0.33
+  Permütasyon ~ SHAP           +0.918 | +0.775 | 0.43 | 0.67
+  Permütasyon ~ LIME           +0.860 | +0.705 | 0.25 | 0.67
+  SHAP ~ LIME                  +0.935 | +0.794 | 0.25 | 0.82
+
+Sınıf bazında SHAP ve LIME ilk-3 uyumu:
+  BENIGN      J=0.00  SHAP ['Max', 'HTTPS', 'ack_flag_number']  LIME ['Min', 'Tot sum', 'SSH']
+  RECON       J=0.20  SHAP ['Tot sum', 'HTTPS', 'IAT']  LIME ['Min', 'Tot sum', 'SSH']
+  SPOOFING    J=0.50  SHAP ['Min', 'Max', 'Tot sum']  LIME ['Tot sum', 'Min', 'ack_count']
+  BRUTEFORCE  J=0.50  SHAP ['SSH', 'Tot sum', 'ack_flag_number']  LIME ['Min', 'SSH', 'Tot sum']
+  WEB         J=0.00  SHAP ['HTTPS', 'Max', 'IAT']  LIME ['Min', 'Tot sum', 'SSH']
+  DOS         J=0.50  SHAP ['AVG', 'ack_flag_number', 'Tot sum']  LIME ['AVG', 'Tot sum', 'ack_count']
+  DDOS        J=0.50  SHAP ['AVG', 'Tot sum', 'ack_flag_number']  LIME ['AVG', 'ack_count', 'Tot sum']
+  MIRAI       J=0.20  SHAP ['Tot sum', 'ack_flag_number', 'AVG']  LIME ['Tot sum', 'Min', 'Std']
+
+Çıktılar: outputs/dataset_23/xai_faithfulness  (1717 s)
