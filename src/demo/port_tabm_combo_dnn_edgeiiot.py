@@ -96,7 +96,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run", type=int, required=True)
     ap.add_argument("--db", default=None)
-    ap.add_argument("--full-profile", default=None, help="Kaggle port_profile.json (R2)")
+    ap.add_argument("--full-profile", default=None, help="Kaggle port_profile.json ya da port_profile_tables.md (R2)")
     ap.add_argument("--out", default=os.path.join("outputs", "dnn_edgeiiot", "port_profile"))
     a = ap.parse_args()
     db = dbm.DB(dbm.database_url(a.db))
@@ -105,7 +105,11 @@ def main():
     R1 = set(zip(s0["server"], s0["port"].astype(int)))
     profs = {"R1 (1. sahne)": R1, "R1 + C80": R1 | {C80}}
     if a.full_profile:
-        P1 = json.load(open(a.full_profile, encoding="utf-8"))["profile"]["P1"]
+        if a.full_profile.endswith(".md"):   # port_profile_tables.md: "P1 profili (...): tcp|...|..., ..." (TCP'ler tam; liste sıralı)
+            line = [l for l in open(a.full_profile, encoding="utf-8") if l.startswith("P1 profili")][0]
+            P1 = [k.strip() for k in line.split(":", 1)[1].split(",")]
+        else:
+            P1 = json.load(open(a.full_profile, encoding="utf-8"))["profile"]["P1"]
         R2 = {(k.split("|")[1], int(k.split("|")[2])) for k in P1 if k.startswith("tcp|")}
         profs.update({"R2 (tam veri P1)": R2, "R2 + C80": R2 | {C80}})
     res = {"run": a.run, "profiles": {k: table(gc, v) for k, v in profs.items()},
