@@ -24,7 +24,7 @@ ya da açıkça yazılmış protokol bilgisine dayanır; doğrudan kanıtı olma
 | **E** | Portsuz bekçi (26.10.2026) ve #9 zaman bölmesi, koşul E (26.11.2026) | Portlar + sayaçlar çıkınca W2'de görülmemiş normal vektör payı %21,1 → %5,5, kontrol yükü %4,4 → %1,5, ama bilinen macro-F1 0,757 → 0,640 ve normal trafikte skor bağları (kontrol düşük bütçede kör) |
 | **SIZ** | Sızıntı denetimi #24 (26.11.2026) | Koşul C'de bilinen test satırlarının %63,7'sinin eğitimde birebir eşi var; eşlerin %21–37'si başka kategoride (etiket karışıklığı) |
 | **ÇIK** | Canlı demo, özellik ön kontrolü (29.10.2026) | tshark çıkarımı DNN dosyasını XSS'te %100 birebir üretiyor; `dns.qry.name` CSV'de sayısal, tshark'ta metin; DNN dosyasında XSS için `udp.port` ve `udp.time_delta` hep 0 (yazarlar TCP dışı paketleri atmış) |
-| **DEMO** | Run 3 ekranı ve kapı oltası ön kontrolü (04.12.2026; ilk 2.000 paket) | Bir normal cihazın bağlantılarında hizmet kapısı tek (1883), istemci tarafında yüzlerce farklı geçici port; her normal cihaz kendi alt ağında; saldırıların hedefi 192.168.0.128:80 ve 192.168.0.170:4321/3333 |
+| **DEMO** | Run 3 ekranı, kapı oltası ön kontrolü (04.12; ilk 2.000 paket) ve tam veri deneyi (10.12; 24 PCAP, README) | Bir normal cihazın bağlantılarında hizmet kapısı tek (1883), istemci tarafında yüzlerce farklı geçici port; her normal cihaz kendi alt ağında; saldırıların hedefi 192.168.0.128:80 ve 192.168.0.170:4321/3333 |
 | **USE** | Kullanım verisi (usage_data, 29.10.2026) | Koşul C'de satırların %16,25'i birden çok etiketle geçen vektörlerde (aynı 32 özellik, farklı saldırı/normal) |
 
 ## Tablo
@@ -103,4 +103,8 @@ patladığı gösterilecek.
    veri setinin kayıt düzeninden gelir; başka bir ağda bu alanların ayırt ediciliği farklı olur.
 3. Paket düzeyi veri: akış düzeyinde özellikler (süre, paket sayısı, bayt oranları) yok; bağlantı ve olay düzeyi demoda
    sonradan kuruluyor.
-4. Kapı oltası ön kontrolü yalnız her kaydın ilk 2.000 paketine dayanıyor (DEMO); tam tarama sonucu bu tabloyu güncelleyecek.
+4. DEMO satırı ilk 2.000 pakete dayanıyordu; tam veri (10.12.2026, 24 PCAP; README "Kapı oltası: deney sonuçları") bunu
+   doğruladı: normal TCP hizmetleri 12 (sunucu, kapı) çifti, kapı numarası olarak yalnız 1883 / 502 / 5900; hizmet kuralıyla
+   yanlış alarm %0,08, ham hedef portla %97,69 (`tcp.dstport`'un ikiye ayrılması gerekçesi). Hizmet kapısı TCP saldırılarının
+   %100'ünü ayırıyor ama "80 normalde açık olsaydı" web/DDoS/tarama %0'a düşüyor: `tcp.dstport`'un ayırt ediciliğinin büyük
+   kısmı test yatağının izi (yalnız yeni kapı/hedefe giden aileler: Backdoor, Ransomware, Uploading, Fingerprinting kalıyor).

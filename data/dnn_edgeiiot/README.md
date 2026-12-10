@@ -1055,6 +1055,65 @@ Sınırlılıklar: tek test yatağı; zaman bölmesi kayıt içi (kayıtlar fark
 bağlantılarının hepsinin saldırı olduğu varsayımı; UDP saldırı etiketsiz. TabM ile birleşim (kapı oltası VEYA model) bu
 deneyde değil; Run 3 oynatma verisinde ayrıca, tanımlayıcı olarak raporlanır.
 
+## Kapı oltası: deney sonuçları (10.12.2026; Kaggle Version #6, 24 PCAP tamamı; tablolar `outputs/dnn_edgeiiot/port_profile/port_profile_tables.md`)
+
+Birim bağlantı. Normal kayıtlar zamanla ikiye: ilk yarı profil (P1 = 67 hizmet: 12 TCP, 55 UDP), ikinci yarı test.
+
+**Normal trafiğin ikinci yarısında yanlış alarm (toplam):**
+
+| Proto | Bağlantı | P1 (sunucu + kapı) | P2 (yalnız kapı) | NEG (ham hedef) | C80 |
+|---|---|---|---|---|---|
+| TCP | 6.493 | %0,08 (5) | %0,00 | %97,69 | %0,08 |
+| UDP | 2.492 | %38,44 | %0,00 | %85,23 | %38,44 |
+
+TCP'deki 5 yanlış alarmın hepsi Modbus kaydının ikinci yarısından (5/5 bağlantı; o hizmet ilk yarıda hiç görülmemiş).
+UDP'de P1'in yanlış alarmı çoğunlukla Soil_Moisture'dan (942 bağlantının %99,58'i; değişen dış sunucular), P2'de %0.
+Not: MQTT bağlantıları uzun ömürlü; bazı kayıtların ikinci yarısında çok az TCP bağlantısı var (Distance, Sound,
+Water_Level 1'er), yani bağlantı başına oran kaba.
+
+**Saldırı kayıtlarında TCP bağlantılarının yakalanması:**
+
+| Saldırı | Aile | TCP bağlantı | P1 | C80 (80 normalde açık olsaydı) |
+|---|---|---|---|---|
+| DDoS_HTTP | DDOS | 12.114 | %100 | %0,01 |
+| DDoS_TCP | DDOS | 1.176.006 | %100 | %0,11 |
+| Password | BRUTEFORCE | 14.116 | %100 | %0,00 |
+| Port_Scanning | RECON | 9.987 | %100 | %0,00 |
+| SQL_injection | WEB | 4.383 | %100 | %0,00 |
+| Vulnerability_scanner | RECON | 2.609 | %100 | %0,31 |
+| XSS | WEB | 1.150 | %100 | %0,17 |
+| Uploading | WEB | 7.580 | %100 | %74,87 |
+| Backdoor | MALWARE | 833 | %100 | %100 |
+| Ransomware | MALWARE | 573 | %100 | %100 |
+| Fingerprinting | RECON | 135 | %100 | %100 |
+
+TCP'siz: DDoS_UDP (UDP 2,9 M bağlantı, P1 ve C80 %100: hedef 0.128 UDP kapı 0), DDoS_ICMP ve MITM kapsam dışı
+(MITM UDP'nin %4,4'ü profilde yok). Modbus yeni cihaz (profil Modbus'suz): ikinci yarının 5 TCP bağlantısının %100'ü
+yeni; ama aynı profille diğer 9 kaydın TCP yanlış alarmı %2,31'e çıkıyor (Modbus kaydından öğrenilen bir hizmet diğer
+kayıtlarda da kullanılıyor).
+
+**Ölçütler:**
+- K1 (P1 TCP yanlış alarm ≤ %1, toplam VE her kayıt): **TUTMADI**. Toplam %0,08 tutuyor; her kayıt koşulu Modbus'ta
+  (5/5, %100) bozuluyor. Neden: zaman bölmesi; Modbus'un ikinci yarıda kullandığı hizmet ilk yarıda yok. Okuma:
+  profil öğrenme dönemi her hizmeti görmezse o hizmet ilk kullanıldığında analiste gider (demodaki "cihazı tanıt" bunun
+  için). Gerçek kurulumda öğrenme dönemi cihazın bütün işlevlerini kapsamalı.
+- K2 (NEG ≥ 10 × P1 ve ≥ %10): **TUTTU** (%97,69 ve %0,08). Hizmet kuralı olmadan geçici portlar her bağlantıyı yeni yapar.
+- K3a (P1'de her TCP ailesi ≥ %95): **TUTTU** (11/11 aile %100).
+- K3b (C80'de 80'e giden 7 aile ≤ %5): **TUTTU** (%0,00–0,31).
+- K3c (C80'de Backdoor ve Ransomware ≥ %95): **TUTTU** (%100, %100).
+- Öngörü "Uploading C80 ≈ %38": TUTMADI, %74,87. %38 PAKET payıydı (ön kontrol); bağlantı sayısında 3333'e giden kısa
+  bağlantılar çoğunlukta. Fingerprinting de C80'de %100 (öngörü yazılmamıştı; hedef 0.170, normalde yok).
+- UDP öngörüsü (P1 > %1, P2 < %1): TUTTU (%38,44 ve %0,00).
+
+**Okuma (tezin ana satırı):** Edge-IIoTset'te (sunucu, kapı) profili TCP saldırılarının %100'ünü %0,08 yanlış alarmla
+yakalıyor; ama bunun neredeyse tamamı test yatağının izi: kurban sunucunun 80'i normal kayıtlarda hiç kullanılmamış.
+"80 normalde de açık olsaydı" (C80) tanıdık hizmete gelen 7 aile (web, DDoS, Password, tarama) %0'a düşüyor; yeni bir
+hedefe / kapıya giden saldırılar (Backdoor, Ransomware: 0.170:4321; Uploading'in 3333 kısmı; Fingerprinting) yakalanmaya
+devam ediyor. Yani kapı oltası "yeni hedef / yeni kapı" saldırılarını (ör. kötü amaçlı yazılımın komuta kanalı) yakalar,
+tanıdık bir hizmete gelen saldırıyı yakalamaz; o iş içeriğe bakan modelin (TabM). UDP'de sunucu adresi değişken (NTP,
+DNS), orada yalnız kapı (P2) kullanılabilir. Sınırlılıklar: tek test yatağı; kayıt içi zaman bölmesi; saldırı kaydındaki
+her TCP bağlantısı saldırı sayıldı; Fingerprinting'de hizmet tarafı belirsiz (SYN uyumu %0).
+
 ## Kapı oltası + TabM birleşimi (Run 3). Analiz planı (sonuçlardan ÖNCE yazıldı, 09.12.2026)
 
 Soru (danışmanın hikâyesi): "ağ" (TabM) ile "olta"yı (kapı profili) birlikte kullanınca ne kazanılıyor, ne kaybediliyor?
