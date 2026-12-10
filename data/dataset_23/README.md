@@ -438,3 +438,29 @@ Edge-IIoTset için yazılan üç araç (`trivial_baselines.py`, `leakage_check.p
 - Sessiz kaçışı asıl azaltan TabM'in anlaşmazlık alarmı (AUROC 0,92).
 - Enerji kontrolünün ek katkısı Edge-IIoTset'te belirgin (rastgeleden 3,6 kat iyi), CICIoT2023'te küçük (1,1 kat).
 - İki veri setinde aynı yönde ama farklı büyüklükte bir etki olarak raporlanmalı; "enerji kontrolü kaçışı yarıya indirir" genellemesi CICIoT2023 için geçerli değil.
+
+**Sıra notu (10.12.2026):** Bu bölümdeki üç denetim, README'ye ayrı bir plan yazılmadan çalıştırıldı. Ölçütler ve eşikler Edge-IIoTset'in sonuçlardan önce yazılan planından (26.11.2026) olduğu gibi alındı, CICIoT2023 sonuçlarına bakılarak değiştirilmedi. Tutmayan iki ölçüt (baz kurallar, sızıntı 2) "tutmadı" olarak yazıldı.
+
+**1,37 milyon tekrar ve sızıntı:** Tam satır tekrarları temizlikte atıldığı için, birebir eş yalnızca koşul C'de Time_To_Live çıkınca önceden farklı olan satırlar aynılaşınca oluşabiliyor. Ölçülen pay da bu yüzden küçük (%0,06–0,25).
+
+## Açıklama doğrulama (XAI-1) planı ve ölçütü (10.12.2026, sonuçlardan önce)
+
+Kod: `src/xai_faithfulness_dnn_edgeiiot.py --dataset dataset_23` (Edge-IIoTset'teki betik genelleştirildi; Edge davranışı aynı, yalnızca yeni bir alan ekleniyor). Çıktı: `outputs/dataset_23/xai_faithfulness/`.
+
+**Kurulum** (Edge ile aynı):
+- Koşul A (36 özellik), asıl deneyin satırları ve 80/20 bölmesi.
+- RF ve DT, resmi koşudaki ayarlı parametrelerle (`work/dataset_23/3ed30bf6/result_<model>_*.joblib`), kapalı küme.
+- SHAP TreeExplainer: sınıf başına 100 test satırı. LIME: sınıf başına 50 satır.
+- Referans önemler: drop-one ve permütasyon.
+- LIME kararlılığı: 30 satır, 3 tohum.
+- Koşular: DT, RF ve RF'de ayrıklaştırmasız LIME (drop-one ilk RF koşusundan alınır). Edge'deki "LIME 5000 örnek" koşusu yapılmayacak: Edge'de sonucu değiştirmedi ve RF'de SHAP tek başına ~45 dk sürüyor.
+
+**Ana ölçüt: bozma sınaması (Gamze'nin tarifi; Edge'de bu ölçüt yoktu, aynı betik onda da üretiyor):**
+- Her açıklanan satırda, açıklamanın en önemli k özelliği bozulur: değerleri rastgele bir eğitim satırınınkiyle değiştirilir.
+- Aynı satırda rastgele k özellik aynı değiştirme satırıyla bozulur. Rastgele seçim 5 kez tekrarlanır ve ortalanır.
+- Ölçülenler: tahmin edilen sınıfın olasılık düşüşü ve kararın değişme oranı.
+- **SHAP için ölçüt:** k = 3'te, RF'de ve DT'de olasılık düşüşü rastgeleden büyük, eşleştirilmiş tek yönlü Wilcoxon p < 0,01, karar değişme oranı da rastgeleden yüksek. İki modelde tutarsa "sağlandı", birinde tutarsa "kısmen", hiçbirinde tutmazsa "tutmadı".
+- **LIME için:** aynı sınama yapılır, sonuç tamamlayıcı olarak raporlanır.
+- k = 1 ve k = 5 yalnızca betimleyici.
+
+**Betimleyici karşılaştırma (eşik yok):** Edge tablosundaki satırlar: SHAP ~ permütasyon / drop-one Spearman, LIME ~ permütasyon, SHAP ~ LIME, LIME kararlılığı.

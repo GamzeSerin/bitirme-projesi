@@ -1,4 +1,4 @@
-"""Açıklama Doğrulama özet grafiği (Edge-IIoTset / dnn_edgeiiot).
+"""Açıklama Doğrulama özet grafiği (Edge-IIoTset / dnn_edgeiiot; --dataset dataset_23 ile CICIoT2023).
 
 xai_faithfulness_dnn_edgeiiot.py çıktılarındaki faithfulness_*.json dosyalarını okur ve tek
 figürde iki soruyu yanıtlar:
@@ -8,6 +8,8 @@ SHAP (TreeExplainer) deterministiktir; kararlılığı tanım gereği 1'dir.
 
 Çalıştırma (eğitim gerektirmez, saniyeler sürer):
   python src/xai_faithfulness_summary_dnn_edgeiiot.py
+  python src/xai_faithfulness_summary_dnn_edgeiiot.py --dataset dataset_23
+Bulunmayan koşular (ör. dataset_23'te LIME 5000) grafikte atlanır.
 """
 
 import argparse
@@ -16,7 +18,7 @@ import os
 
 import numpy as np
 
-OUT_DIR = "outputs/dnn_edgeiiot/xai_faithfulness"
+DATASET_NAMES = {"dnn_edgeiiot": "Edge-IIoTset", "dataset_23": "CICIoT2023"}
 RUNS = [  # (dosya etiketi, grafikteki ad)
     ("DT_A_tam", "DT, LIME varsayılan"),
     ("RF_A_tam", "RF, LIME varsayılan"),
@@ -27,8 +29,10 @@ RUNS = [  # (dosya etiketi, grafikteki ad)
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--dir", default=OUT_DIR)
+    p.add_argument("--dataset", default="dnn_edgeiiot", choices=sorted(DATASET_NAMES))
+    p.add_argument("--dir", help="varsayılan outputs/<veri>/xai_faithfulness")
     args = p.parse_args()
+    args.dir = args.dir or f"outputs/{args.dataset}/xai_faithfulness"
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -88,9 +92,9 @@ def main():
     a2.set_title("Açıklama kararlılığı (30 satır, 3 tohum)", fontsize=10)
     a2.spines[["top", "right"]].set_visible(False)
 
-    fig.suptitle("Edge-IIoTset, RF ve DT: SHAP ve LIME açıklamalarının doğrulanması", fontsize=11)
+    fig.suptitle(f"{DATASET_NAMES[args.dataset]}, RF ve DT: SHAP ve LIME açıklamalarının doğrulanması", fontsize=11)
     fig.tight_layout()
-    out = os.path.join(args.dir, "fig_xai_faithfulness_summary_dnn_edgeiiot_RF_DT.png")
+    out = os.path.join(args.dir, f"fig_xai_faithfulness_summary_{args.dataset}_RF_DT.png")
     fig.savefig(out, dpi=200)
     print("Kaydedildi:", out)
 
