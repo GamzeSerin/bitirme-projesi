@@ -1165,6 +1165,13 @@ getiriyor (soru oranı %12 → %29), yanlış alarmı artırmadan (normal %0,21 
 birimler (ikisi de içerik / kapı görmüyor). Sınırlılık: tek oynatma, 6 PCAP, kayıt başına 20.000 paket; R2 (tam veri P1)
 Kaggle sonucundan sonra aynı betikle tekrarlanır.
 
+R2 (tam veri P1, 12 TCP hizmet; 10.12.2026, `--full-profile .../port_profile_tables.md`): normal, bilinen ve görülmemiş
+satırları R1 ile AYNI (yanlış alarm %0,21; saldırı %98,72; C80'de olta %0, birleşim = TabM; ölçüt (a) ve (b) tuttu).
+Fark yalnız Modbus'ta: olta 152 → 2 bağlantı (%0,38). Neden: tam veri profili 10 normal kaydın HEPSİNİN ilk yarısından,
+Modbus dahil; 0.128:502 profilde, yalnız 7.55:502'nin 2 bağlantısı yeni (deneydeki K1'in Modbus 5/5'iyle aynı hizmet).
+Yani R2'de Modbus "yeni cihaz" değil, ağın tanıdık bir parçası; demodaki "yeni cihaz" sahnesi R1'e (1. sahne profili)
+dayanır. Sonuç değişmiyor: saldırıda olta katkısı 0; oltanın katkısı yalnız profilde olmayan hizmetlerde.
+
 ## Zaman bölmesinde iki sinyal kuralı. Analiz planı (sonuçlardan ÖNCE yazıldı, 29.10.2026)
 
 Soru: Tezin ana sonucu (iki sinyal kuralı; koşul C, q = %5'te sessiz kaçış %2,52 → %0,53) rastgele bölmeyle ölçüldü. Kapalı kümede

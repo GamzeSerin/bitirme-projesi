@@ -31,7 +31,7 @@ yapılacağı, sırası ve kimde olduğu durur. Teslim: 25 Aralık 2026.
     Water_Level vb. 192.168.3.x / 4.x alt ağlarında: cihaz ya da ağ (alt ağ) bazlı profil kararı ön kontrolde verilir.
 - 10.12: kapı oltası tam deney sonucu README'de (K1 tutmadı: Modbus 5/5; K2, K3a/b/c tuttu; C80 ana satır).
 - 09.12: kapı oltası + TabM birleşimi (Run 3) README'de: saldırıda kazanç 0 (kaçırılan 45 bağlantı kapısız), yeni
-  cihazda olta +89 bağlantı (%12 → %29), yanlış alarm aynı. R2 (tam veri P1) Kaggle sonucundan sonra tekrar.
+  cihazda olta +89 bağlantı (%12 → %29), yanlış alarm aynı. R2 (tam veri P1) 10.12 yapıldı: aynı sonuç; Modbus R2'de tanıdık.
 - Analiz planı + ölçüt (sonuçlardan önce, ayrı commit):
   - Bağlantı = protokol + sırasız uç noktalar. Hizmet portu = SYN'i alan tarafın portu, yoksa ≤ 49151 olan; hangi
     kuralın kaç bağlantıda kullanıldığı raporlanır (PCAP'ler 20.000 pakette kesildiği için SYN eksik olabilir).
